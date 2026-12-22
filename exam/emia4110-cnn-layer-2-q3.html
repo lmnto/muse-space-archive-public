@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>EMIA4110 CNN Layer 2 Q3</title>
+<style>
+  :root{
+    --bg:#ffffff; --ink:#14181d; --muted:#3d4652; --line:#c9d1da;
+    --panel:#f4f6f8; --panel2:#eef1f4;
+    --ch1:#1d4ed8; --ch1-bg:#dbeafe;
+    --ch2:#b45309; --ch2-bg:#fef3c7;
+    --ch3:#6d28d9; --ch3-bg:#ede9fe;
+    --out:#0f766e; --out-bg:#ccfbf1;
+    --bad:#b91c1c; --bad-bg:#fee2e2;
+    --keep:#14181d;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111418; --ink:#f2f5f8; --muted:#c3ccd6; --line:#3a434e;
+      --panel:#1a1f26; --panel2:#222932;
+      --ch1:#93c5fd; --ch1-bg:#1e3a5f;
+      --ch2:#fcd34d; --ch2-bg:#4a3510;
+      --ch3:#c4b5fd; --ch3-bg:#372a5e;
+      --out:#5eead4; --out-bg:#134e4a;
+      --bad:#fca5a5; --bad-bg:#571f1f;
+      --keep:#f2f5f8;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:1020px;margin:0 auto;padding:20px 16px 48px}
+  h1{font-size:clamp(24px,5vw,36px);line-height:1.15;margin:4px 0 6px;letter-spacing:-.02em}
+  h2{font-size:clamp(19px,4vw,25px);margin:0 0 6px;letter-spacing:-.01em}
+  p{margin:6px 0;color:var(--muted);max-width:72ch}
+  p strong, li strong{color:var(--ink)}
+  section{padding:26px 0 6px;border-top:2px solid var(--line);margin-top:26px}
+  section:first-of-type{border-top:none;margin-top:10px;padding-top:10px}
+  .step{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:700;color:var(--out);margin:0 0 2px}
+  .big{font-size:clamp(17px,3.6vw,21px);color:var(--ink);font-weight:650}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .row{display:flex;flex-wrap:wrap;gap:18px 22px;align-items:flex-start;margin:16px 0}
+  .row.center{align-items:center}
+  .op{font-size:26px;font-weight:700;align-self:center;color:var(--muted)}
+  .arrow{font-size:26px;font-weight:700;color:var(--muted);margin:2px 0}
+  .mat-wrap{text-align:center}
+  .mat-label{font-weight:750;font-size:15px;margin:0 0 6px}
+  .mat-sub{font-size:13px;color:var(--muted);margin:5px 0 0}
+  .mat{
+    display:inline-grid;gap:3px;padding:7px 9px;
+    border-left:3px solid var(--ink);border-right:3px solid var(--ink);
+    border-radius:10px/14px;
+  }
+  .cell{
+    min-width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:18px;font-weight:700;border-radius:6px;background:var(--panel2);color:var(--ink);
+    position:relative;
+  }
+  .mat.small .cell{min-width:36px;height:36px;font-size:16px}
+  .mat.ch1 .cell{background:var(--ch1-bg)} .mat.ch2 .cell{background:var(--ch2-bg)} .mat.ch3 .cell{background:var(--ch3-bg)}
+  .mat.out .cell{background:var(--out-bg)}
+  .cell.skip{opacity:.32}
+  .cell.keep{box-shadow:inset 0 0 0 3px var(--keep)}
+  .cell.missed{background:var(--bad-bg)!important;opacity:1;color:var(--bad);text-decoration:line-through;text-decoration-thickness:3px}
+  .c1{color:var(--ch1)} .c2{color:var(--ch2)} .c3{color:var(--ch3)} .co{color:var(--out)}
+  table{border-collapse:collapse;margin:16px 0;width:100%;max-width:680px}
+  th,td{border:1.5px solid var(--line);padding:10px 8px;text-align:center;font-size:16px}
+  th{background:var(--panel);color:var(--ink)}
+  td{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:650}
+  td.rowhead{font-family:inherit;font-weight:800;background:var(--panel)}
+  td.hl{background:var(--bad-bg);color:var(--bad);box-shadow:inset 0 0 0 3px var(--bad)}
+  .callout{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0}
+  .callout p{color:var(--ink)}
+  .callout .big{margin-top:0}
+  ul{margin:8px 0;padding-left:22px;color:var(--muted)}
+  li{margin:5px 0}
+  .pos-grid{display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:10px;margin:16px 0}
+  button.pos{
+    min-height:64px;padding:10px;border-radius:12px;cursor:pointer;text-align:left;
+    border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;
+  }
+  button.pos .where{font-weight:800;display:block}
+  button.pos .stack{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;color:var(--muted)}
+  button.pos[aria-pressed="true"]{border-color:var(--keep);background:var(--panel2);box-shadow:inset 0 0 0 2px var(--keep)}
+  .calc{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0;overflow-wrap:anywhere}
+  .calc div{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:clamp(15px,3.8vw,19px);font-weight:650;margin:9px 0;color:var(--ink)}
+  .calc .ans{color:var(--out);font-weight:850}
+  details{margin:22px 0 0;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--panel)}
+  summary{min-height:36px;display:flex;align-items:center;cursor:pointer;font-weight:750;color:var(--ink)}
+  details p{color:var(--muted)}
+  .eq-label{font-weight:800;font-size:17px;margin:22px 0 0}
+  @media (max-width:560px){
+    main{padding:16px 12px 40px}
+    .cell{min-width:34px;height:36px;font-size:16px}
+    .mat.small .cell{min-width:31px;height:33px;font-size:14.5px}
+    .row{gap:14px 12px}
+    .op{font-size:20px}
+    th,td{padding:8px 4px;font-size:14.5px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Layer 2 only — from your O<sub>1</sub> to O<sub>2</sub></h1>
+  <p class="big">9 kernels ≠ 9 outputs. It is <strong>3 inputs × 3 outputs = 9</strong>.</p>
+  <p>Layer 2: 1×1 kernels, stride 2, padding 0, biases B<sub>1</sub>=−2, B<sub>2</sub>=4, B<sub>3</sub>=3. No ReLU in layer 2, so negatives stay.</p>
+
+  <section>
+    <p class="step">STEP 1</p>
+    <h2>You already have this: O<sub>1</sub>, 3 channels, each 4×4</h2>
+    <div class="row" id="o1"></div>
+    <p>Call them <strong class="c1">A</strong> (channel 1), <strong class="c2">B</strong> (channel 2), <strong class="c3">C</strong> (channel 3). Layer 2 only mixes A, B, C together. It never looks at neighbouring cells, because the kernel is 1×1.</p>
+  </section>
+
+  <section>
+    <p class="step">STEP 2</p>
+    <h2>Group the 9 kernels: 3 per output</h2>
+    <p><strong>Read across a row</strong> = the recipe for one output channel. <strong>Read down a column</strong> = the same input channel being reused in all 3 outputs.</p>
+    <table aria-label="Layer 2 kernels grouped by output">
+      <thead>
+        <tr><th></th><th class="c1">× A (ch 1)</th><th class="c2">× B (ch 2)</th><th class="c3">× C (ch 3)</th><th>+ bias</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="rowhead">Output 1</td><td>K1 = 1</td><td class="hl">K2 = 0</td><td>K3 = 1</td><td>−2</td></tr>
+        <tr><td class="rowhead">Output 2</td><td>K4 = −1</td><td>K5 = 1</td><td>K6 = 2</td><td>4</td></tr>
+        <tr><td class="rowhead">Output 3</td><td>K7 = −2</td><td>K8 = 1</td><td>K9 = 1</td><td>3</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <p class="big">Your K2 question: yes — but only for Output 1.</p>
+      <p>Output 1 multiplies B by <strong>0</strong>, so B is wiped out there. But look down the B column: Output 2 multiplies B by <strong>1</strong> (K5) and Output 3 multiplies B by <strong>1</strong> (K8). K2 is not “the B kernel” — each output has its own B kernel.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="step">STEP 3</p>
+    <h2>Stride 2: only 4 positions are ever looked at</h2>
+    <p>Output size = ⌊(4 − 1) / 2⌋ + 1 = <strong>2</strong>, so each output is 2×2. The kernel lands on rows 1 and 3, columns 1 and 3 only. Ringed cells are kept; faded cells are never looked at.</p>
+    <div class="row" id="o1-stride"></div>
+    <p class="arrow" aria-hidden="true">↓ keep only the ringed cells</p>
+    <div class="row" id="sampled"></div>
+    <div class="callout">
+      <p class="big">This is why B and C both become zero matrices — for two different reasons.</p>
+      <p><strong class="c2">B is not all zero.</strong> Its four 1s are real, but every one of them sits in a skipped row or column, so stride 2 misses all of them. Sampled B = all zeros.</p>
+      <p><strong class="c3">C is all zero everywhere</strong> already in O<sub>1</sub>, so sampled C = all zeros too.</p>
+      <p>So in <em>this</em> question only A actually changes the numbers. That is luck from the stride, not the rule.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="step">STEP 4</p>
+    <h2>One position at a time</h2>
+    <p>At each kept position you have a stack of 3 numbers: one from A, one from B, one from C. Layer 2 mixes that stack using the 3 rows from Step 2. Tap a position:</p>
+    <div class="pos-grid" id="pos-buttons"></div>
+    <div class="calc" id="pos-calc" aria-live="polite"></div>
+    <p>The top two positions have the same stack (2, 0, 0) and the bottom two have (1, 0, 0). That is why every output matrix below has two identical columns.</p>
+  </section>
+
+  <section>
+    <p class="step">STEP 5</p>
+    <h2>All 4 positions at once = matrix maths</h2>
+    <p>Same thing as Step 4, done for the whole 2×2 at once. The bias is added to <strong>every</strong> cell.</p>
+    <div id="equations"></div>
+  </section>
+
+  <section>
+    <p class="step">ANSWER</p>
+    <h2>O<sub>2</sub>: 3 channels, each 2×2</h2>
+    <div class="row" id="o2"></div>
+    <details>
+      <summary>Exam note: the reference answer also accepts the other grouping</summary>
+      <p>The question lists K1…K9 without saying the grouping order, so the reference answer accepts grouping them as (K1,K4,K7), (K2,K5,K8), (K3,K6,K9) instead. That gives Output 1 = [[0,0],[−1,−1]], Output 2 = [[4,4],[4,4]], Output 3 = [[5,5],[4,4]]. Everything above uses the (K1,K2,K3), (K4,K5,K6), (K7,K8,K9) grouping. Either is accepted — just state your grouping.</p>
+    </details>
+  </section>
+</main>
+
+<script>
+  var A4 = [[2,0,2,0],[0,2,0,2],[1,1,1,1],[1,1,1,1]];
+  var B4 = [[0,0,0,0],[0,0,0,0],[0,1,0,1],[1,0,1,0]];
+  var C4 = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+  var A = [[2,2],[1,1]], B = [[0,0],[0,0]], C = [[0,0],[0,0]];
+  var OUT = [
+    [[0,0],[-1,-1]],
+    [[2,2],[3,3]],
+    [[-1,-1],[1,1]]
+  ];
+
+  function fmt(n){ return n < 0 ? "−" + Math.abs(n) : String(n); }
+
+  function matrix(data, cls, cellClass){
+    var cols = data[0].length;
+    var html = '<div class="mat ' + (cls||"") + '" style="grid-template-columns:repeat(' + cols + ',auto)">';
+    for (var r = 0; r < data.length; r++){
+      for (var c = 0; c < cols; c++){
+        var extra = cellClass ? cellClass(r, c, data[r][c]) : "";
+        html += '<div class="cell ' + extra + '">' + fmt(data[r][c]) + '</div>';
+      }
+    }
+    return html + '</div>';
+  }
+  function labelled(label, sub, matHtml){
+    return '<div class="mat-wrap"><p class="mat-label">' + label + '</p>' + matHtml +
+      (sub ? '<p class="mat-sub">' + sub + '</p>' : '') + '</div>';
+  }
+  function scale(m, k){
+    return m.map(function(row){ return row.map(function(v){ return v * k; }); });
+  }
+  function constMat(v){ return [[v,v],[v,v]]; }
+
+  /* Step 1: O1 */
+  document.getElementById("o1").innerHTML =
+    labelled('<span class="c1">A — channel 1</span>', "4×4", matrix(A4, "ch1")) +
+    labelled('<span class="c2">B — channel 2</span>', "4×4 — has four 1s", matrix(B4, "ch2")) +
+    labelled('<span class="c3">C — channel 3</span>', "4×4 — all zero", matrix(C4, "ch3"));
+
+  /* Step 3: stride highlight. Kept = rows 0,2 and cols 0,2 (0-indexed). */
+  function strideClass(isB){
+    return function(r, c, v){
+      var kept = (r % 2 === 0) && (c % 2 === 0);
+      if (kept) return "keep";
+      if (isB && v === 1) return "missed";
+      return "skip";
+    };
+  }
+  document.getElementById("o1-stride").innerHTML =
+    labelled('<span class="c1">A</span>', "", matrix(A4, "ch1", strideClass(false))) +
+    labelled('<span class="c2">B</span>', "its 1s are all skipped", matrix(B4, "ch2", strideClass(true))) +
+    labelled('<span class="c3">C</span>', "", matrix(C4, "ch3", strideClass(false)));
+
+  document.getElementById("sampled").innerHTML =
+    labelled('<span class="c1">A kept</span>', "2×2", matrix(A, "ch1")) +
+    labelled('<span class="c2">B kept</span>', "2×2 — all zero now", matrix(B, "ch2")) +
+    labelled('<span class="c3">C kept</span>', "2×2 — all zero", matrix(C, "ch3"));
+
+  /* Step 4: position picker */
+  var positions = [
+    { where: "Row 1, Col 1", a: 2, b: 0, c: 0 },
+    { where: "Row 1, Col 3", a: 2, b: 0, c: 0 },
+    { where: "Row 3, Col 1", a: 1, b: 0, c: 0 },
+    { where: "Row 3, Col 3", a: 1, b: 0, c: 0 }
+  ];
+  var recipes = [
+    { name: "Output 1", w: [1, 0, 1], bias: -2 },
+    { name: "Output 2", w: [-1, 1, 2], bias: 4 },
+    { name: "Output 3", w: [-2, 1, 1], bias: 3 }
+  ];
+  var btnWrap = document.getElementById("pos-buttons");
+  var calc = document.getElementById("pos-calc");
+
+  function term(w, v, cls){
+    return '<span class="' + cls + '">' + fmt(w) + '×' + fmt(v) + '</span>';
+  }
+  function showPosition(i){
+    var p = positions[i];
+    var buttons = btnWrap.querySelectorAll("button");
+    for (var j = 0; j < buttons.length; j++){
+      buttons[j].setAttribute("aria-pressed", j === i ? "true" : "false");
+    }
+    var html = '<div>Stack at ' + p.where + ':&nbsp; <span class="c1">A=' + p.a +
+      '</span>, <span class="c2">B=' + p.b + '</span>, <span class="c3">C=' + p.c + '</span></div>';
+    recipes.forEach(function(r){
+      var ans = r.w[0]*p.a + r.w[1]*p.b + r.w[2]*p.c + r.bias;
+      html += '<div>' + r.name + ' = ' + term(r.w[0], p.a, "c1") + ' + ' +
+        term(r.w[1], p.b, "c2") + ' + ' + term(r.w[2], p.c, "c3") +
+        ' + (' + fmt(r.bias) + ') = <span class="ans">' + fmt(ans) + '</span></div>';
+    });
+    calc.innerHTML = html;
+  }
+  positions.forEach(function(p, i){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pos";
+    btn.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    btn.innerHTML = '<span class="where">' + p.where + '</span>' +
+      '<span class="stack">A=' + p.a + '  B=' + p.b + '  C=' + p.c + '</span>';
+    btn.addEventListener("click", function(){ showPosition(i); });
+    btnWrap.appendChild(btn);
+  });
+  showPosition(0);
+
+  /* Step 5: matrix equations */
+  var eqHtml = "";
+  recipes.forEach(function(r, i){
+    eqHtml += '<p class="eq-label">' + r.name + ' = ' +
+      fmt(r.w[0]) + '·A + ' + fmt(r.w[1]) + '·B + ' + fmt(r.w[2]) + '·C + (' + fmt(r.bias) + ')</p>';
+    eqHtml += '<div class="row center">' +
+      labelled(fmt(r.w[0]) + '·<span class="c1">A</span>', "", matrix(scale(A, r.w[0]), "small ch1")) +
+      '<span class="op">+</span>' +
+      labelled(fmt(r.w[1]) + '·<span class="c2">B</span>', "", matrix(scale(B, r.w[1]), "small ch2")) +
+      '<span class="op">+</span>' +
+      labelled(fmt(r.w[2]) + '·<span class="c3">C</span>', "", matrix(scale(C, r.w[2]), "small ch3")) +
+      '<span class="op">+</span>' +
+      labelled("bias " + fmt(r.bias), "every cell", matrix(constMat(r.bias), "small")) +
+      '<span class="op">=</span>' +
+      labelled('<span class="co">' + r.name + '</span>', "", matrix(OUT[i], "out")) +
+      '</div>';
+  });
+  document.getElementById("equations").innerHTML = eqHtml;
+
+  /* Answer */
+  document.getElementById("o2").innerHTML =
+    labelled('<span class="co">O<sub>2</sub> channel 1</span>', "2×2", matrix(OUT[0], "out")) +
+    labelled('<span class="co">O<sub>2</sub> channel 2</span>', "2×2", matrix(OUT[1], "out")) +
+    labelled('<span class="co">O<sub>2</sub> channel 3</span>', "2×2", matrix(OUT[2], "out"));
+</script>
+</body>
+</html>
