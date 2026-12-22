@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Local LLM Optimizations — Aug–Nov 2026, fitted to your machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f2ec; --bg2:#ece9e0; --surface:#fffdf8; --surface2:#f8f6ef;
+    --ink:#161a1e; --ink2:#3d454e; --muted:#6b7280; --line:#ddd8cb; --line2:#c9c3b2;
+    --teal:#0b6e5d; --teal-bg:#e2f0ec; --teal-ink:#084c40;
+    --amber:#9a5b00; --amber-bg:#fbeecd; --amber-ink:#6d4100;
+    --red:#a62b1f; --red-bg:#f9e6e2; --red-ink:#7c1d14;
+    --blue:#1d4f91; --blue-bg:#e3ecf7;
+    --code-bg:#141a1f; --code-ink:#dbe7dd; --code-dim:#8fa398;
+    --bar-a:#0b6e5d; --bar-b:#c98a1b; --bar-c:#b0a892; --bar-d:#a62b1f;
+    --shadow:0 1px 2px rgba(20,20,10,.06),0 8px 24px -12px rgba(20,20,10,.18);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1114; --bg2:#12161a; --surface:#171c21; --surface2:#1c232a;
+      --ink:#e8ecf0; --ink2:#c3ccd4; --muted:#8b96a1; --line:#2a323a; --line2:#39434d;
+      --teal:#3ec9ae; --teal-bg:#12332c; --teal-ink:#a9e8d8;
+      --amber:#f0b64a; --amber-bg:#3a2c10; --amber-ink:#f6d488;
+      --red:#f0826f; --red-bg:#3c1f1a; --red-ink:#f6b3a6;
+      --blue:#7fb0e8; --blue-bg:#1c2f47;
+      --code-bg:#0a0e11; --code-ink:#d7e6da; --code-dim:#7d9184;
+      --bar-a:#3ec9ae; --bar-b:#e0a83c; --bar-c:#5c665f; --bar-d:#e0684f;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  a{color:var(--teal);text-underline-offset:3px}
+  @media (prefers-color-scheme: dark){ a{color:var(--teal)} }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{font-family:"Archivo",sans-serif;line-height:1.12;letter-spacing:-.01em;margin:0}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  .small{font-size:.86rem;color:var(--muted)}
+  .src{font-size:.78rem;color:var(--muted)}
+  .src a{color:inherit}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar-in{display:flex;align-items:center;gap:14px;padding:10px 0;flex-wrap:wrap}
+  .topbar .brand{font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);white-space:nowrap}
+  .topbar nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:auto}
+  .topbar nav a{color:var(--ink2);text-decoration:none;font-size:.86rem;font-weight:500;padding:8px 10px;border-radius:8px;min-height:36px;display:inline-flex;align-items:center}
+  .topbar nav a:hover{background:var(--surface2);color:var(--ink)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:52px 0 8px}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:600;margin-bottom:14px}
+  .hero h1{font-size:clamp(2rem,5.2vw,3.4rem);font-weight:800;max-width:16ch}
+  .hero h1 em{font-style:normal;color:var(--teal)}
+  .lede{font-size:clamp(1.02rem,2vw,1.2rem);color:var(--ink2);max-width:68ch;margin:18px 0 0}
+  .lede strong{color:var(--ink)}
+  .specrow{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 6px}
+  .spec{font-family:"IBM Plex Mono",monospace;font-size:.8rem;border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:7px 13px;color:var(--ink2)}
+  .spec b{color:var(--ink)}
+  .spec.warn{border-color:var(--amber);background:var(--amber-bg);color:var(--amber-ink)}
+  .spec.warn b{color:var(--amber-ink)}
+
+  /* verdict strip */
+  .verdicts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:30px 0 8px}
+  .vcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .vcard h3{font-size:1.25rem;margin-bottom:2px}
+  .vcard .sub{font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .vcard p{margin:10px 0 0;font-size:.94rem;color:var(--ink2)}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:4px 10px;margin-top:12px}
+  .badge.no{background:var(--red-bg);color:var(--red-ink)}
+  .badge.exp{background:var(--amber-bg);color:var(--amber-ink)}
+  .badge.yes{background:var(--teal-bg);color:var(--teal-ink)}
+  @media (prefers-color-scheme: dark){ .badge.no{color:var(--red)} .badge.exp{color:var(--amber)} .badge.yes{color:var(--teal)} }
+  .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+
+  /* ---------- sections ---------- */
+  section{padding:46px 0 6px}
+  .sec-head{margin-bottom:8px}
+  .sec-head .num{font-family:"IBM Plex Mono",monospace;color:var(--teal);font-size:.85rem;font-weight:600}
+  .sec-head h2{font-size:clamp(1.5rem,3.4vw,2.1rem);font-weight:700;margin-top:4px}
+  .sec-intro{color:var(--ink2);max-width:72ch;margin:10px 0 0}
+  .callout{border:1px solid var(--line2);border-radius:var(--radius);padding:18px 20px;margin:22px 0;background:var(--surface2)}
+  .callout.red{border-color:var(--red);background:var(--red-bg)}
+  .callout.teal{border-color:var(--teal);background:var(--teal-bg)}
+  .callout.amber{border-color:var(--amber);background:var(--amber-bg)}
+  .callout p{margin:0;font-size:.96rem}
+  .callout p+p{margin-top:8px}
+  .callout .ttl{font-family:"Archivo",sans-serif;font-weight:700;font-size:.95rem;margin-bottom:4px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+  @media (max-width:860px){ .verdicts,.grid3{grid-template-columns:1fr} .grid2{grid-template-columns:1fr} }
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .card h3{font-size:1.08rem;margin-bottom:6px}
+  .card p{margin:6px 0;font-size:.93rem;color:var(--ink2)}
+  .card p strong{color:var(--ink)}
+  .card ul{margin:8px 0 0;padding-left:18px;font-size:.93rem;color:var(--ink2)}
+  .card li{margin:5px 0}
+  .card li strong{color:var(--ink)}
+
+  /* how-it-works diagram */
+  .diagram{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin:20px 0}
+  .diagram .dtitle{font-family:"IBM Plex Mono",monospace;font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (max-width:700px){ .tiers{grid-template-columns:1fr} }
+  .tier{border:1.5px solid var(--line2);border-radius:10px;padding:14px}
+  .tier.gpu{border-color:var(--teal)} .tier.ram{border-color:var(--amber)} .tier.ssd{border-color:var(--line2)}
+  .tier .tname{font-family:"Archivo",sans-serif;font-weight:700;font-size:1rem}
+  .tier .tsize{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--muted)}
+  .tier p{font-size:.88rem;color:var(--ink2);margin:6px 0 0}
+  .flowline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ink2)}
+  .flowline .arr{color:var(--teal);font-weight:700}
+
+  /* tables */
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);margin:18px 0}
+  table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:560px}
+  th{font-family:"IBM Plex Mono",monospace;font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;text-align:left;color:var(--muted);padding:12px 14px;border-bottom:2px solid var(--line2);background:var(--surface2);white-space:nowrap}
+  td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+  td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td .mono{font-size:.84rem}
+  .fit-yes{color:var(--teal);font-weight:700}.fit-no{color:var(--red);font-weight:700}.fit-maybe{color:var(--amber);font-weight:700}
+  @media (prefers-color-scheme: dark){ .fit-yes{color:var(--teal)} .fit-no{color:var(--red)} .fit-maybe{color:var(--amber)} }
+
+  /* charts */
+  .chart{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin:18px 0}
+  .chart h4{font-family:"Archivo",sans-serif;margin:0 0 4px;font-size:1rem}
+  .chart .cap{font-size:.82rem;color:var(--muted);margin:0 0 14px}
+  .bars{display:flex;flex-direction:column;gap:10px}
+  .bar-row{display:grid;grid-template-columns:170px 1fr 86px;gap:12px;align-items:center;font-size:.86rem}
+  @media (max-width:640px){ .bar-row{grid-template-columns:110px 1fr 70px;font-size:.8rem} }
+  .bar-row .bl{color:var(--ink2);font-weight:500;line-height:1.3}
+  .bar-track{height:20px;background:var(--bg2);border-radius:5px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:5px}
+  .bar-val{font-family:"IBM Plex Mono",monospace;font-size:.82rem;text-align:right;color:var(--ink)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:12px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+  /* RAM visualiser */
+  .ramviz .packbtns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+  .packbtn{font-family:"IBM Plex Mono",monospace;font-size:.82rem;border:1.5px solid var(--line2);background:var(--surface2);color:var(--ink2);border-radius:9px;padding:9px 14px;cursor:pointer;min-height:40px}
+  .packbtn[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-bg);color:var(--teal-ink);font-weight:600}
+  .ramtrack{position:relative;height:44px;background:var(--bg2);border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+  .ramfill{position:absolute;inset:0 auto 0 0;background:var(--bar-a);opacity:.85;transition:width .35s ease}
+  .ramfill.over{background:var(--bar-d)}
+  .rammark{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.55}
+  .ramlabels{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--muted);margin-top:6px}
+  .ramread{font-size:.94rem;color:var(--ink2);margin-top:12px}
+  .ramread strong{color:var(--ink)}
+
+  /* KV calculator */
+  .kvcalc .sliderrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:10px 0 16px}
+  input[type="range"]{flex:1;min-width:200px;accent-color:var(--teal);min-height:36px}
+  .kv-out{font-family:"IBM Plex Mono",monospace;font-size:1rem;font-weight:600}
+  .kvstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (max-width:640px){ .kvstats{grid-template-columns:1fr} }
+  .kvstat{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface2)}
+  .kvstat .k{font-size:.76rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+  .kvstat .v{font-size:1.25rem;font-weight:700;font-family:"Archivo",sans-serif;margin-top:2px}
+  .kvstat .v.bad{color:var(--red)} .kvstat .v.ok{color:var(--teal)}
+  @media (prefers-color-scheme: dark){ .kvstat .v.bad{color:var(--red)} .kvstat .v.ok{color:var(--teal)} }
+
+  /* command block */
+  .cmdblock{background:var(--code-bg);border-radius:var(--radius);padding:18px 18px 14px;margin:16px 0;position:relative}
+  .cmdblock pre{margin:0;overflow-x:auto;font-family:"IBM Plex Mono",monospace;font-size:.84rem;line-height:1.65;color:var(--code-ink);white-space:pre}
+  .cmdblock .cm{color:var(--code-dim)}
+  .copybtn{position:absolute;top:12px;right:12px;background:#232d33;color:#cfe0d4;border:1px solid #37454d;font-family:"IBM Plex Mono",monospace;font-size:.76rem;border-radius:8px;padding:8px 12px;cursor:pointer;min-height:36px}
+  .copybtn:hover{background:#2c383f}
+  .copybtn.done{border-color:var(--teal);color:#7fe3cb}
+
+  /* ranked list */
+  .rank{display:flex;flex-direction:column;gap:14px;margin:20px 0}
+  .ritem{display:grid;grid-template-columns:52px 1fr;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  @media (max-width:560px){ .ritem{grid-template-columns:40px 1fr;padding:16px;gap:12px} }
+  .rnum{font-family:"Archivo",sans-serif;font-size:1.7rem;font-weight:800;color:var(--teal);line-height:1;padding-top:2px}
+  .ritem h3{font-size:1.08rem;margin-bottom:4px}
+  .ritem p{margin:5px 0;font-size:.94rem;color:var(--ink2)}
+  .ritem code,.card code,.callout code,td code{font-family:"IBM Plex Mono",monospace;font-size:.85em;background:var(--surface2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--ink)}
+  .cmdblock code{background:none;border:none;padding:0;color:inherit}
+  .gain{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.76rem;font-weight:600;background:var(--teal-bg);color:var(--teal-ink);border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+  @media (prefers-color-scheme: dark){ .gain{color:var(--teal)} }
+
+  .avoid li::marker{color:var(--red)}
+  .tag{font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;border-radius:5px;padding:2px 7px;white-space:nowrap}
+  .tag.vendor{background:var(--amber-bg);color:var(--amber-ink)}
+  .tag.indep{background:var(--blue-bg);color:var(--blue)}
+  @media (prefers-color-scheme: dark){ .tag.vendor{color:var(--amber)} .tag.indep{color:var(--blue)} }
+
+  footer{border-top:1px solid var(--line);margin-top:56px;padding:28px 0 48px}
+  footer h3{font-size:1rem;margin-bottom:10px}
+  footer ul{columns:2;column-gap:32px;padding-left:18px;font-size:.85rem;color:var(--muted)}
+  @media (max-width:640px){ footer ul{columns:1} }
+  footer li{margin:4px 0;break-inside:avoid}
+  .fnote{font-size:.82rem;color:var(--muted);margin-top:16px;max-width:70ch}
+
+  /* phone: wide tables become stacked rows, no sideways scroll */
+  @media (max-width:700px){
+    .tblwrap{overflow-x:visible}
+    .tblwrap table{min-width:0;display:block}
+    .tblwrap thead{display:none}
+    .tblwrap tbody,.tblwrap tr{display:block}
+    .tblwrap tr{padding:8px 0;border-bottom:2px solid var(--line2)}
+    .tblwrap tr:last-child{border-bottom:none}
+    .tblwrap td{display:block;border-bottom:none;padding:5px 14px;white-space:normal}
+    .tblwrap td:first-child{white-space:normal;font-size:.98rem;padding-top:8px}
+    .tblwrap td::before{content:attr(data-label);display:block;font-family:"IBM Plex Mono",monospace;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:1px}
+    .tblwrap td:first-child::before{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap topbar-in">
+  <span class="brand">Local LLM Optimizations</span>
+  <nav>
+    <a href="#verdict">Verdict</a><a href="#strata">Strata</a><a href="#freetoken">FreeToken</a><a href="#infer">“Infer”?</a><a href="#wave">The wider wave</a><a href="#plan">Your plan</a><a href="#sources">Sources</a>
+  </nav>
+</div></div>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">Research briefing · Aug – Nov 2026 · checked 12 Nov 2026</div>
+  <h1>The last three months of local-LLM speed tricks, <em>fitted to your machine.</em></h1>
+  <p class="lede">You asked about <strong>Strata</strong>, <strong>“Infer”</strong> and <strong>“Freetoke”</strong> — plus anything else recent. Short version: the two headline engines are real and clever, but both are built for giant MoE models and eat the one resource you can't spare — RAM. <strong>What actually speeds up your setup is already inside current llama.cpp</strong>: the right quant, a sane context size, prefix caching, and speculative decoding. This page explains how each technique works, what it measured, and exactly what to take from it.</p>
+  <div class="specrow">
+    <span class="spec">Your RAM <b>32 GB</b></span>
+    <span class="spec">Your VRAM <b>8 GB</b> — may max out</span>
+    <span class="spec warn">Hard rule: <b>RAM must NOT fill up</b> — machine lags</span>
+    <span class="spec">Main model <b>Ornith 1.5 9B</b> (dense, Qwen3.5 stack)</span>
+    <span class="spec">Job <b>coding subagents</b> — read-only commands, error checks, patch proposals</span>
+  </div>
+  <p class="small">Every number below is labelled <span class="tag vendor">Vendor claim</span> (the project's own README / paper, on hardware they chose) or <span class="tag indep">Independent</span> (a third party re-measured it). Where they disagree, both are shown. No benchmark here was run for this page.</p>
+</header>
+
+<!-- ============ VERDICT ============ -->
+<section id="verdict" style="padding-top:26px">
+  <div class="verdicts">
+    <article class="vcard">
+      <div class="sub">Strata · Niko1221</div>
+      <h3>125B MoE on a gaming PC</h3>
+      <p>Real, fast, MIT-licensed — and the wrong daily driver for you. On 32 GB RAM only the pruned Coder / Gyro-S packs fit, using ~23–28 GB of RAM: essentially all of it. 8 GB VRAM is officially “runs, slowly.”</p>
+      <span class="badge no">Not your main engine</span>
+    </article>
+    <article class="vcard">
+      <div class="sub">FreeToken · Berkeley / MIT / UT Austin</div>
+      <h3>Bandwidth-adaptive MoE serving</h3>
+      <p>“Freetoke” is <strong>FreeToken</strong> (arXiv, 17 Aug 2026). Brilliant MoE trick — but Ornith 9B is <em>dense</em>: it has no experts to cache or split, so FreeToken does literally nothing for it. Relevant only if you switch to a 35B MoE.</p>
+      <span class="badge exp">Only with an MoE model</span>
+    </article>
+    <article class="vcard">
+      <div class="sub">“Infer” · ambiguous name</div>
+      <h3>Five projects, none fits</h3>
+      <p>There is no single runnable engine called “Infer.” The recent ones split five ways — DeepSeek's DeepInfer (datacentre GPUs only) and inferd (Mac-only) are the likeliest candidates. Neither runs on Windows + 8 GB VRAM.</p>
+      <span class="badge no">Dead end — don't chase it</span>
+    </article>
+  </div>
+
+  <div class="callout teal">
+    <div class="ttl">What does help — the one-paragraph version</div>
+    <p>Update to <strong>llama.cpp v0.9.0</strong> (4 Nov 2026), run Ornith 9B at <strong>Q4_K_M (5.8 GB)</strong> with a <strong>16–32K working context</strong> (not 262K — the KV cache alone would eat ~8 GB), turn on <strong>FlashAttention + q8_0 KV cache</strong>, enable <strong>prefix caching</strong> so your agent doesn't re-read the same preamble every turn, and add <strong>speculative decoding</strong> (built-in MTP if your GGUF kept the head, otherwise the Ornith DFlash draft, thinking off) — independently measured at ~<strong>1.6× on code</strong>. Full ranked plan with the exact command is at the <a href="#plan">bottom of this page</a>.</p>
+  </div>
+</section>
+
+<!-- ============ STRATA ============ -->
+<section id="strata">
+  <div class="sec-head"><span class="num">01</span><h2>Strata — a 125B model, split across GPU, RAM and SSD</h2></div>
+  <p class="sec-intro">A free, MIT-licensed C++ inference engine and desktop/terminal app by a single author (Niko1221), built partly on llama.cpp/ggml, exposing OpenAI- and Anthropic-compatible APIs at <span class="mono">127.0.0.1:8080</span>. Verified live 12 Nov 2026: <strong>43.4k GitHub stars</strong>, latest release 0.2.13 (~9 Nov 2026), created ~24 Sep 2026 — about six weeks old, releasing every few days, 652 open issues. Its one target model is <strong>Qwen3.8-Flash-Next: 125B parameters, but only ~6B active per token</strong>. That gap between “total” and “active” is the whole trick.</p>
+
+  <div class="diagram">
+    <div class="dtitle">How Strata works — three tiers, one token at a time</div>
+    <div class="tiers">
+      <div class="tier gpu">
+        <div class="tname">VRAM — the hot set</div><div class="tsize">GPU · fast, tiny</div>
+        <p>Attention + DeltaNet mixers, routers, shared experts, output head — plus a <strong>cache of the most-used experts</strong> that adapts to your conversation. Every extra GB of VRAM holds ~700 more experts.</p>
+      </div>
+      <div class="tier ram">
+        <div class="tname">RAM — the full pool</div><div class="tsize">CPU · all 24,576 experts, pinned</div>
+        <p>Flash-Next has 512 routed experts × 48 layers. All of them live in system RAM. On a cache miss, the <strong>CPU computes that expert in place, in parallel with the GPU</strong> (AVX-512/AVX2 kernels) — nothing crosses the bus. A low-RAM mode streams experts from SSD instead.</p>
+      </div>
+      <div class="tier ssd">
+        <div class="tname">SSD — the lookup table</div><div class="tsize">Disk · 28.8 GB n-gram table</div>
+        <p>A 28.8 GB n-gram table on disk; only a few rows are read per token, feeding <strong>prompt-lookup speculation</strong> (drafts up to 5 tokens). The model's own MTP layer drafts up to 3 more, verified in one pass over all 48 layers.</p>
+      </div>
+    </div>
+    <div class="flowline"><span>Prefill: chunked, up to 8,192 tokens at a time</span><span class="arr">→</span><span>Knobs: <span class="mono">--pcie-frac</span> (copy a miss to GPU vs compute on CPU), <span class="mono">--pool-workers</span>, <span class="mono">--calibrate</span> (auto-tunes per PC)</span><span class="arr">→</span><span>KV: <span class="mono">--kv int8</span> default; <span class="mono">q4_0</span> halves KV, ~4% faster at 128K, perplexity +8–12%</span></div>
+    <p class="small" style="margin-top:12px">Weights use <strong>GSQ-RCO</strong> quantisation from ISTA-DASLab (see the wider wave, §04): a learned per-tensor grid so 2–3.5-bit weights approach vector-quant accuracy. Strata also runs DeepSeek V4.1-Flash (since 0.2.4) and Qwen3.6-35B-A3B — the latter admittedly “not optimised yet”; Flash-Next is the focus.</p>
+  </div>
+
+  <h3 style="font-size:1.1rem;margin:26px 0 4px">The pack table is where your machine drops out</h3>
+  <p class="sec-intro" style="margin-top:4px">Vendor rule of thumb: 64 GB RAM runs every size; 48 GB only the two smallest; <strong>32 GB only Coder or Gyro-S</strong>. Minimum to start at all is 32 GB of RAM+VRAM <em>combined</em>, 12 GB+ VRAM recommended, ~80 GB free SSD. Pick a pack to see what it does to your 32 GB:</p>
+
+  <div class="chart ramviz">
+    <h4>RAM used by each Strata pack — against your 32 GB</h4>
+    <p class="cap">Expert RAM figures are the vendor's. Windows, your IDE, browser and the KV cache still need room on top — your rule is that RAM must not fill up.</p>
+    <div class="packbtns" role="group" aria-label="Strata model packs">
+      <button class="packbtn" data-pack="coder" aria-pressed="true">Coder · pruned</button>
+      <button class="packbtn" data-pack="gyro" aria-pressed="false">Gyro-S</button>
+      <button class="packbtn" data-pack="q2" aria-pressed="false">Q2_0</button>
+      <button class="packbtn" data-pack="iq2" aria-pressed="false">IQ2_XS</button>
+      <button class="packbtn" data-pack="iq3xxs" aria-pressed="false">IQ3_XXS</button>
+      <button class="packbtn" data-pack="iq3s" aria-pressed="false">IQ3_S</button>
+      <button class="packbtn" data-pack="iq4" aria-pressed="false">UD-IQ4_XS</button>
+    </div>
+    <div class="ramtrack"><div class="ramfill" id="ramFill" style="width:72%"></div><div class="rammark" style="left:100%"></div></div>
+    <div class="ramlabels"><span>0 GB</span><span>your total: 32 GB</span></div>
+    <p class="ramread" id="ramRead"></p>
+  </div>
+
+  <div class="chart">
+    <h4>Decode speed — vendor vs independent</h4>
+    <p class="cap">Tokens/second generating. Vendor: RTX 5070 12 GB + 64 GB DDR5-5200, Windows, MTP on. Independent (Pawel Dubiel): RTX 3060 12 GB + <em>121 GB</em> RAM — decode roughly reproduces the vendor number; his prefill was ~800 tok/s vs the vendor's 1,620, about half. Nobody has published numbers for 8 GB VRAM + 32 GB RAM — that combination is simply unmeasured.</p>
+    <div class="bars">
+      <div class="bar-row"><span class="bl">Q2_0 @ 4K ctx <span class="tag vendor">Vendor</span></span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--bar-b)"></div></div><span class="bar-val">93.0 t/s</span></div>
+      <div class="bar-row"><span class="bl">Q2_0 @ 32K ctx <span class="tag vendor">Vendor</span></span><div class="bar-track"><div class="bar-fill" style="width:88%;background:var(--bar-b)"></div></div><span class="bar-val">81.8 t/s</span></div>
+      <div class="bar-row"><span class="bl">Q2_0 @ 262K ctx <span class="tag vendor">Vendor</span></span><div class="bar-track"><div class="bar-fill" style="width:65%;background:var(--bar-b)"></div></div><span class="bar-val">60.3 t/s</span></div>
+      <div class="bar-row"><span class="bl">Coder @ 4K ctx <span class="tag vendor">Vendor</span></span><div class="bar-track"><div class="bar-fill" style="width:59%;background:var(--bar-b)"></div></div><span class="bar-val">55.1 t/s</span></div>
+      <div class="bar-row"><span class="bl">IQ3_S @ 4K ctx <span class="tag vendor">Vendor</span></span><div class="bar-track"><div class="bar-fill" style="width:57%;background:var(--bar-b)"></div></div><span class="bar-val">53.3 t/s</span></div>
+      <div class="bar-row"><span class="bl">IQ3_S, RTX 3060 <span class="tag indep">Independent</span></span><div class="bar-track"><div class="bar-fill" style="width:53%;background:var(--bar-a)"></div></div><span class="bar-val">49 t/s avg</span></div>
+      <div class="bar-row"><span class="bl">Same file in llama.cpp <span class="tag indep">Independent</span></span><div class="bar-track"><div class="bar-fill" style="width:17%;background:var(--bar-c)"></div></div><span class="bar-val">16 t/s</span></div>
+    </div>
+    <div class="legend"><span><span class="sw" style="background:var(--bar-b)"></span>Vendor claim</span><span><span class="sw" style="background:var(--bar-a)"></span>Independent measurement</span><span><span class="sw" style="background:var(--bar-c)"></span>Baseline (llama.cpp, experts in RAM, no MTP)</span></div>
+    <p class="cap" style="margin-top:12px">Prefill matters for agents that re-read files: vendor Q2_0 prefill is 1,299 tok/s @ 4K and 2,171 @ 32K — but time-to-first-token at 262K context is <strong>4.5 minutes</strong>. A second independent harness (ralmodiel, RTX 5060 Ti, low-RAM SSD mode) found Strata ~3–4× faster than llama.cpp on the same files, but slightly less accurate (74–77/80 bugs found vs 78/80). A secondary review (SortWell) claims ≤8 GB VRAM suffers “severe PCIe thrashing” at &lt;1 tok/s — treat that figure as unverified (no hardware or method given), though the direction agrees with the README's “8 GB runs, slowly.”</p>
+  </div>
+
+  <div class="callout red">
+    <div class="ttl">Verdict for your machine: experiment only, never the main subagent</div>
+    <p>RAM is the binding constraint, not VRAM. The only packs that fit 32 GB — Coder (~23 GB of experts) and Gyro-S (27.6 GB) — leave ~4–9 GB for Windows plus everything else: exactly the lag state you ruled out. The README also warns the PC “can be slow or stop responding for one to three minutes” at startup while tens of GB load and lock. There is <strong>no Strata configuration that runs the full 125B model in ~16 GB of RAM</strong>. If you try it: Coder pack, resident background server, 8–16K context, Task Manager open. If you ever move to 64 GB RAM + a 12 GB card, Strata becomes the single most interesting upgrade in this report. Coder quality note: 91% of the full model's SWE-bench Verified per its authors, weaker outside code, including CJK.</p>
+  </div>
+  <p class="src">Sources: <a href="https://github.com/Niko1221/Strata">github.com/Niko1221/Strata</a> (README, HOW_IT_WORKS.md, DETAILS.md, read live 12 Nov 2026) · <a href="https://paweldubiel.com/en/articles/strata-qwen-125b-on-rtx-3060">paweldubiel.com</a> (Oct 2026) · <a href="https://ralmodiel.github.io/local-ai-harness/">ralmodiel.github.io/local-ai-harness</a> (15–19 Oct 2026) · <a href="https://sortwell.net/en/ai-tools/strata-review">sortwell.net review</a></p>
+</section>
+
+<!-- ============ FREETOKEN ============ -->
+<section id="freetoken">
+  <div class="sec-head"><span class="num">02</span><h2>FreeToken — “Freetoke” is an MoE engine with a bandwidth rule</h2></div>
+  <p class="sec-intro"><em>FreeToken: Efficient Edge-Native MoE Serving with Bandwidth-Adaptive Execution</em> — a paper and engine from UC Berkeley / MIT / UT Austin (incl. Song Han, Matei Zaharia, Ion Stoica), arXiv 2608.16157, submitted <strong>17 Aug 2026</strong>. Code is Apache 2.0 (17,070 stars when checked 12 Nov); there's a Windows/Linux desktop app at flashml.ai, but the CLI is <strong>Linux + NVIDIA only</strong> (RTX 30/40/50, driver r580+ / CUDA 13 — no AMD, no Apple Silicon).</p>
+
+  <div class="diagram">
+    <div class="dtitle">How FreeToken works — treat the whole PC as one machine</div>
+    <div class="tiers">
+      <div class="tier ram">
+        <div class="tname">RAM = the source of truth</div><div class="tsize">Full expert pool lives here</div>
+        <p>Every expert of the MoE model sits in host RAM. Nothing is “offloaded and forgotten” — RAM is the model's home, and VRAM is demoted to a cache.</p>
+      </div>
+      <div class="tier gpu">
+        <div class="tname">VRAM = one big LRU cache</div><div class="tsize">Complete (layer, expert) slots</div>
+        <p>All of VRAM is a single least-recently-used cache of whole experts, shared by prefill and decode — experts that survive prefill seed decode for free. VRAM can even be re-split between expert cache and KV at runtime, no restart.</p>
+      </div>
+      <div class="tier ssd">
+        <div class="tname">The q* rule — the clever bit</div><div class="tsize">Measured, not guessed</div>
+        <p>On a cache miss it does <strong>not</strong> always copy the expert over PCIe. At startup it benchmarks real PCIe bandwidth (B<sub>p</sub>) and CPU memory bandwidth (B<sub>h</sub>), then splits each batch of misses: some cross the bus, the rest are <strong>computed on the CPU where the weights already are</strong>.</p>
+      </div>
+    </div>
+    <div class="flowline"><span>RTX 5090 desktop (B<sub>p</sub> 49.0, B<sub>h</sub> 53.8 GB/s) → only ~9% of misses go to CPU</span><span class="arr">→</span><span>RTX 4060 laptop, PCIe ×8 (B<sub>p</sub> 11.8, B<sub>h</sub> 47.5) → ~75% to CPU</span></div>
+    <p class="small" style="margin-top:12px">Also: full-layer double-buffered prefill streaming (layer N+1 streams in while the GPU computes layer N), and <strong>semantic-aware caching</strong> — recurrent state + KV are saved at logical task boundaries, so an agent's 10th turn doesn't re-pay the 1st turn's prompt processing (decode drift within 12% single-turn → agentic, vs KTransformers losing 31%). Crucially, GPU and CPU partial sums merge exactly — <strong>bit-faithful to the checkpoint, no quality loss by design</strong>, unlike HOBBIT/SiDA/SMoE which buy bandwidth by degrading fidelity.</p>
+  </div>
+
+  <div class="tblwrap"><table>
+    <thead><tr><th>Hardware</th><th>Model</th><th>FreeToken</th><th>Baseline</th><th>Tag</th></tr></thead>
+    <tbody>
+      <tr><td>RTX 5090</td><td>Qwen3.6-35B-A3B</td><td><span class="mono">77–83 tok/s decode</span></td><td>1.8–2.3× lower (llama.cpp)</td><td><span class="tag vendor">Paper</span></td></tr>
+      <tr><td>RTX 4060 laptop, 8 GB VRAM</td><td>Qwen3.6-35B-A3B</td><td><span class="mono">39.3 tok/s</span></td><td>92% of the RTX 4090 rate</td><td><span class="tag vendor">Paper</span></td></tr>
+      <tr><td>RTX 5090</td><td>DeepSeek-V4-Flash 284B (MXFP4)</td><td><span class="mono">22–25 tok/s</span></td><td>~12 tok/s llama.cpp (1.9×)</td><td><span class="tag vendor">Paper</span></td></tr>
+      <tr><td>RTX PRO 6000 (96 GB)</td><td>GLM-5.2 753B</td><td><span class="mono">14.9 tok/s</span></td><td>7.3 tok/s llama.cpp (2×)</td><td><span class="tag vendor">Paper</span></td></tr>
+      <tr><td>Worst-case TTFT, any workload</td><td>—</td><td><span class="mono">&lt;44 s</span></td><td>llama.cpp 232 s · Ollama 179 s · KTransformers 946 s</td><td><span class="tag vendor">Paper</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">All headline numbers are the authors' own — <strong>no independent controlled benchmark was found</strong>. One uncontrolled forum anecdote (Level1Techs, 25 Aug 2026) reported ~40 tok/s at 40K context on a 35B-A3B, “2× faster than my previous attempts” — but commenters note llama.cpp already does 39–41 tok/s on the same model. Also note the hidden cost: the expert pool lives in RAM (DeepSeek-V4-Flash's pool is ~140 GB at FP4). The 35B models are the ones that fit a 32 GB machine; the paper's 4060-laptop result implies it fits, but exact resident RAM wasn't stated — measure before adopting.</p>
+
+  <div class="callout amber">
+    <div class="ttl">Verdict for your machine: nothing for Ornith — everything if you switch models</div>
+    <p>FreeToken is <strong>MoE-only</strong>. Ornith 1.5 9B is dense — there are no experts to cache, split or compute on the CPU, so the engine simply doesn't apply. It becomes the most interesting option in this whole report <em>only</em> if your main model becomes <strong>Qwen3.6-35B-A3B</strong> (or Qwen3.5-35B-A3B): then the 39.3 tok/s-on-8-GB-VRAM paper result is directly about your card, via the Windows desktop app — with RAM use to be measured, and the expectation that a 35B NVFP4 pool + KV + OS is tight on 32 GB.</p>
+  </div>
+  <p class="src">Sources: <a href="https://arxiv.org/abs/2608.16157">arxiv.org/abs/2608.16157</a> (17 Aug 2026) · <a href="https://github.com/FlashML-org/FreeToken">github.com/FlashML-org/FreeToken</a> · <a href="https://www.snackonai.com/p/freetoken-or-why-your-laptop-was-never-the-bottleneck">SnackOnAI deep dive</a> (24 Aug 2026) · <a href="https://forum.level1techs.com/t/freetoken-an-llm-engine-to-max-the-bandwidth-of-all-the-things/254396">Level1Techs thread</a> (25 Aug 2026)</p>
+</section>
+
+<!-- ============ INFER ============ -->
+<section id="infer">
+  <div class="sec-head"><span class="num">03</span><h2>“Infer” — one name, five projects, zero that run here</h2></div>
+  <p class="sec-intro">There is <strong>no project simply called “Infer”</strong> that is a local-LLM engine for Windows + consumer NVIDIA. If you saw “Infer” in Oct–Nov 2026 news, it was almost certainly DeepInfer or inferd — the two biggest launches with that name. Both are unusable on your machine, for opposite reasons. The full split, so you don't chase any of them:</p>
+
+  <div class="tblwrap"><table>
+    <thead><tr><th>Candidate</th><th>What it is</th><th>Date / licence</th><th>Hardware</th><th>For you</th></tr></thead>
+    <tbody>
+      <tr><td>DeepInfer<br><span class="small">deepseek-ai</span></td><td>DeepSeek's production inference framework, open-sourced. Supports <strong>only DeepSeek-V4.1-Flash</strong>, offline inference only; the release even omits the KV-cache system, prefill/decode disaggregation and load balancing.</td><td>20 Oct 2026 · Apache 2.0</td><td>NVIDIA SM100 (B200/GB200) + Huawei Ascend 950 only; Linux, CUDA 13</td><td><span class="fit-no">None</span> — no consumer GPU, no Windows. (13k stars in under a day, though.)</td></tr>
+      <tr><td>inferd<br><span class="small">Incept5</span></td><td>Mac engine built for <strong>many concurrent agents</strong>, not single-stream speed: paged KV + prefix caching reimplemented for hybrid (Gated DeltaNet) models, DFlash2 drafter, an agent-contexts API.</td><td>v0.4.1, 5 Nov 2026 · Apache 2.0</td><td>Mac only (Metal). Vendor: 849 tok/s combined across 64 agents × 16K ctx on an M5 Ultra 256 GB; external test: 314.7 tok/s at 16 agents on M5 Max 128 GB</td><td><span class="fit-no">None on Windows</span> — but the <em>idea</em> transfers: an agent fleet shares context, so cache it. Its own README admits other Mac engines are faster single-stream.</td></tr>
+      <tr><td>NInfer / ninfer<br><span class="small">Neroued</span></td><td>From-scratch C++/CUDA engine for <strong>Qwen3.5/3.8 only</strong>; MTP/DFlash/DFlash2, NVFP4; its own <span class="mono">.ninfer</span> format (no GGUF). Credited as an influence in Strata's HOW_IT_WORKS.</td><td>2026, active</td><td>RTX 5090 in practice</td><td><span class="fit-no">None on 8 GB</span> — closest in spirit to Strata. Claimed 1.4–2.8× decode vs llama.cpp, but the comparison used NVFP4 vs Q5_K_M, so it's confounded; no JSON mode.</td></tr>
+      <tr><td>InferZero<br><span class="small">rizagp</span></td><td>Local engine focused on <strong>Intel Arc</strong> GPUs, with an XMX diagnostic and MoE packing (Gemma 4 26B: 27.7 → 14.8 GB).</td><td>v2026.11.11.3, 11 Nov 2026</td><td>Intel Arc</td><td><span class="fit-no">None</span> — unless your 8 GB card is an Arc (it's NVIDIA-class per your setup notes).</td></tr>
+      <tr><td>inferhost<br><span class="small">PyPI package</span></td><td>Not an engine — a wrapper putting llama.cpp behind one OpenAI-compatible API, with automatic speculative decoding (DFlash/MTP/n-gram), KV quant and MoE CPU offload.</td><td>2026 (v0.13.0 seen Nov)</td><td>Any llama.cpp hardware</td><td><span class="fit-maybe">Convenience only</span> — a layer over what §05 tells you to run directly.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Same pattern, also not for you: <strong>Splash</strong> (Inco AI, 17 Sep 2026 — Mac M3+ only; Qwen3.8-27B at 74 tok/s short-prompt on an M5 Pro 48 GB, vendor) and <strong>TensorFold</strong> (Zig, Metal+CUDA, listed Nov 2026). Model-specific engines are the fashion of this season; almost all of them are welded to hardware you don't have.</p>
+  <p class="src">Sources: <a href="https://dev.to/tokely/deepseek-open-sourced-the-engine-behind-its-api-is-self-hosting-v41-flash-cheaper-than-paying-per-3ki7">DeepInfer coverage</a> (20 Oct 2026) · <a href="https://github.com/Incept5-AI/inferd/issues/3">inferd issue #3</a> (9 Nov 2026) · <a href="https://www.indiekings.com/2026/11/inferzero-202611113-adds-dedicated.html">InferZero</a> (11 Nov 2026) · <a href="https://inco.ai/blog/splash/">Splash</a> (17 Sep 2026) · <a href="https://pypi.org/project/inferhost/0.13.0/">inferhost on PyPI</a></p>
+</section>
+
+<!-- ============ THE WIDER WAVE ============ -->
+<section id="wave">
+  <div class="sec-head"><span class="num">04</span><h2>The wider wave — everything else from Aug–Nov 2026</h2></div>
+  <p class="sec-intro">Underneath the headline engines, the quarter's real progress for a machine like yours happened in llama.cpp itself, in speculative decoding, and in understanding why hybrid models like Ornith are cheap to run long. Datacentre engines (vLLM, SGLang) shipped a lot too — almost none of it reaches a single 8 GB card.</p>
+
+  <div class="grid2">
+    <article class="card">
+      <h3>llama.cpp — the engine you actually run</h3>
+      <p><strong>v0.7.0 (15 Oct):</strong> <span class="mono">--moe-cache-mib</span> GPU cache for offloaded MoE experts; LiliCorr speculative decoding; llama-server default port moved to 9931. <strong>v0.8.0 (28 Oct):</strong> LFM3, Flint, DeepSeek V4.1, Muse Spark Open support. <strong>v0.9.0 (4 Nov):</strong> OCP FP8 E4M3 tensor type, <span class="mono">flash_attn_ext_rows</span> (unified KV cache, efficient for multi-sequence use), ggml 0.29.0 with initial NCCL multi-node tensor parallelism and fused MoE CUDA kernels. Rolling builds 7–8 Nov added CPU-share MoE offload and CUDA state-space fast paths.</p>
+      <p><strong>FP8 KV cache merged 11 Nov</strong> (PR #28392) — halves KV memory again for long context, but it landed days ago: test before trusting. The <strong>ik_llama.cpp</strong> fork (README updated 5 Nov) pushes SOTA IQ quants and CPU threading — CPU-focused, less relevant on your GPU box.</p>
+    </article>
+    <article class="card">
+      <h3>Speculative decoding — the highest-ROI trick you can use</h3>
+      <p>The mechanism: a cheap drafter proposes several tokens; the big model verifies them in <em>one</em> pass. Accepted tokens are free, and with standard verification the output is <strong>identical</strong> to the target alone — lossless. Speed depends entirely on acceptance rate on <em>your</em> prompts.</p>
+      <ul>
+        <li><strong>MTP (built-in heads):</strong> Qwen3.5-family models ship their own draft heads — no extra VRAM. Independent test, M1 Max, Qwen3.5-9B: code acceptance ~80%, <strong>37.07 → 60.22 tok/s (1.62×)</strong>; short Q&A 58%, summaries 48–52%; on long-context work the verification overhead raised TTFT and erased the gain. Jetson tutorial (vendor): Qwen3.8-27B, 13 → 35 tok/s. <strong>Catch:</strong> some community GGUF builds drop the MTP tensors — check your file before relying on it.</li>
+        <li><strong>DFlash (separate draft):</strong> a small block-diffusion drafter proposes a whole block in parallel. An Ornith-specific build exists (<span class="mono">audreyt/Ornith-1.5-9B-DFlash-GGUF</span>, distilled against Ornith): mean accepted length 2.50 → 2.77, <strong>16.24 → 18.97 tok/s</strong> on one small HF-card measurement. <strong>Warnings:</strong> acceptance collapses to ~5–14% with thinking/reasoning on — run thinking off; a DFlash draft can't run with a vision projector (<span class="mono">--mmproj</span>); and one Aug 2026 study found it 5.2× <em>slower</em> on a broken llama-server build — version matters, read acceptance in the server log.</li>
+        <li><strong>n-gram / prompt-lookup:</strong> model-free, harmless, ~1.1× in one Qwen3.5-9B test. The fallback when no draft exists.</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>Hybrid attention — why Ornith's context is cheap (but not free)</h3>
+      <p>Qwen3.5-9B's 32 layers split 3:1 — <strong>24 Gated DeltaNet linear layers</strong> keep a fixed-size state instead of a growing KV cache; only <strong>8 full-attention layers</strong> store KV. Measured in llama.cpp (independent): <strong>32 KiB of KV per token</strong> + 50.25 MiB fixed recurrent state; 128K context allocates 4,146 MiB. A pure-attention Qwen3-8B needed 4,608 MiB for just 32K.</p>
+      <p>Try it below: even at this cheap rate, the full 262K window costs ~8 GB of KV in FP16 — the whole card, before the model itself. That's why the plan in §05 runs 32K, not 262K.</p>
+    </article>
+    <article class="card">
+      <h3>Quantisation — Q4_K_M is still the sweet spot</h3>
+      <p><strong>GGUF:</strong> Q4_K_M ≈ 4.89 bits/weight, +0.175 perplexity vs FP16 (Llama 3 8B table), ~95–97% of FP16 quality at ~2–3× FP16 throughput. Q8_0 is near-lossless (+0.003) at twice the size. IQ4_XS (+0.228) is smaller than Q4_K_M at similar quality. <strong>Below Q3 there is a cliff</strong> (Q2_K: +3.52) — never for a coding main model. Unsloth's imatrix UD-Q4_K_XL / UD-Q5_K_XL are the higher-accuracy Q4 variants for Qwen models.</p>
+      <p><strong>GSQ-RCO</strong> (ISTA-DASLab — Strata's quantiser): learns a per-tensor grid and allocates one quant type per tensor under a size budget. Flash-Next at Q2_0 is 2.40 bpw / 37.6 GB of weights; IQ3_S 3.50 bpw / 54.8 GB “matches or exceeds the base on every task” (vendor card). The recipe is already appearing in community Ornith builds (GSQ-RCO IQ3_M). <strong>FP4 formats</strong> (NVFP4/MXFP4) are what the new engines ship; 1-bit/ternary is still research, not a practical coding choice.</p>
+    </article>
+    <article class="card">
+      <h3>KV-cache quantisation — context headroom for free-ish</h3>
+      <p><span class="mono">-ctk q8_0 -ctv q8_0</span> (needs <span class="mono">-fa on</span>) roughly <strong>halves</strong> KV memory: measured on Qwen3-8B at 32K, 4,608 → 2,448 MiB. FP8 KV (merged 11 Nov) halves it again in principle. Going further gets expensive in quality: Strata's <span class="mono">--kv q4_0</span> costs +8–12% perplexity on long documents. Measure, don't assume.</p>
+    </article>
+    <article class="card">
+      <h3>Prefix caching — the biggest TTFT win for an agent</h3>
+      <p>A coding subagent re-sends the same system prompt + repo preamble every turn. Prefix caching (llama-server <span class="mono">--cache-prompt</span> / <span class="mono">--cache-reuse</span> + slot save/restore) reuses that KV instead of re-prefilling it — <strong>zero quality cost</strong>. Scale of the effect: Splash's cached 32K TTFT went 96 s → 0.28 s (vendor, Mac); vLLM has automatic prefix caching by default and SGLang's RadixAttention is the same idea in tree form. Discipline matters: keep the preamble stable, put the changing part (latest command output, the error) at the <em>end</em> so the cached prefix stays valid. Chunked prefill (Strata: 8,192-token chunks; llama.cpp <span class="mono">-ub</span>) smooths the rest.</p>
+    </article>
+    <article class="card">
+      <h3>MoE offloading, the general version — know its price</h3>
+      <p>llama.cpp's <span class="mono">--cpu-moe</span> / <span class="mono">--n-cpu-moe</span> parks routed experts in RAM (irrelevant for dense Ornith — a no-op). Known gap: mainline has <strong>no persistent GPU expert cache</strong> — every decode step re-copies the same hot experts and discards them; v0.7.0's <span class="mono">--moe-cache-mib</span> is a step toward fixing it (exactly the gap Strata and FreeToken exist to close). <strong>KTransformers</strong> (Tsinghua): the viral “28×” is prefill vs pure-CPU llama.cpp, not decode — independent test on an RTX 4090, Qwen3-30B-A3B Q4: full-GPU 261.5 tok/s vs expert-offload <strong>12.0</strong> vs CPU 7.4. Offloading is how you run a model that can't fit — at ~20× slower than fitting. Strata competitors Colibri and AirLLM are slower still for this purpose.</p>
+    </article>
+    <article class="card">
+      <h3>vLLM / SGLang / Ollama / LM Studio — what to take, what to skip</h3>
+      <p><strong>vLLM v0.33.0 (2 Nov)</strong> and <strong>SGLang v0.5.23 (30 Oct)</strong> are datacentre releases (CUDA 13, multi-GPU): vLLM added an opt-in <em>lossy</em> speculative verifier, FLy (1.04–1.31×, but the PR itself says it “does not preserve the target distribution and may reduce output quality” — avoid for coding); SGLang added Paged Experts for MoE bigger than GPU memory and opt-in megakernel decode on GB300/MI350X. Continuous batching helps fleets, not one stream. <strong>Don't install either for a single 8 GB card.</strong></p>
+      <p><strong>Ollama v0.40.16 (10 Nov)</strong> — note Qwen3.5's Gated DeltaNet needs Ollama ≥ 0.17.4 — and <strong>LM Studio 0.4.28 (31 Oct)</strong> (speculative decoding, MTP stable since 0.4.14) are convenience layers over llama.cpp/MLX. Fine for chatting; the flags that matter in §05 are only reliably set in llama-server directly.</p>
+    </article>
+  </div>
+
+  <div class="chart kvcalc">
+    <h4>Your context budget — KV cache vs context size (Ornith 9B, FP16 KV)</h4>
+    <p class="cap">32 KiB/token, measured in llama.cpp. Model at Q4_K_M ≈ 5.8 GB. Your VRAM ceiling is 8 GB. Drag the context and watch when the card fills.</p>
+    <div class="sliderrow">
+      <input type="range" id="ctxSlider" min="4096" max="262144" step="4096" value="32768" aria-label="Context size in tokens">
+      <span class="kv-out" id="ctxOut">32,768 tokens</span>
+    </div>
+    <div class="kvstats">
+      <div class="kvstat"><div class="k">KV cache (FP16)</div><div class="v" id="kvFp">1.00 GiB</div></div>
+      <div class="kvstat"><div class="k">KV cache (q8_0)</div><div class="v" id="kvQ8">0.50 GiB</div></div>
+      <div class="kvstat"><div class="k">Model + KV (FP16) vs 8 GB VRAM</div><div class="v ok" id="kvFit">6.8 GB — fits</div></div>
+    </div>
+    <p class="cap" style="margin-top:12px" id="kvNote">The sweet spot: 32K covers a coding subagent's working set (a few files + a log + history) and leaves headroom. Reserve 128K for rare long reads, with q8_0 KV and some layers offloaded.</p>
+  </div>
+
+  <div class="tblwrap"><table>
+    <thead><tr><th>Technique</th><th>Speeds up</th><th>Measured</th><th>Trade-off</th><th>On your machine</th></tr></thead>
+    <tbody>
+      <tr><td>llama.cpp v0.9.0 + FP8 KV</td><td>Prefill, multi-sequence KV, long-context memory</td><td>No user-relevant 9B tok/s published</td><td>FP8 KV merged 11 Nov 2026 — test before trusting</td><td><span class="fit-yes">Use</span> (KV quant at q8_0 for now)</td></tr>
+      <tr><td>MTP speculative decoding</td><td>Decode only</td><td>37 → 60 tok/s, 1.62×, code, ~80% acceptance (M1 Max, Qwen3.5-9B) <span class="tag indep">Independent</span></td><td>Needs MTP tensors in the GGUF; long-context TTFT overhead can erase the gain; zero quality loss</td><td><span class="fit-yes">Use — check tensors first</span></td></tr>
+      <tr><td>DFlash draft</td><td>Decode only</td><td>Ornith draft 16.2 → 19.0 tok/s (single HF-card measurement)</td><td>Acceptance collapses with thinking on (5–14%); incompatible with <span class="mono">--mmproj</span>; ~0.5–1.2 GB extra VRAM</td><td><span class="fit-maybe">Try, thinking off</span></td></tr>
+      <tr><td>Hybrid attention (GDN)</td><td>Long-context memory + prefill</td><td>128K ctx = 4.1 GB KV vs 4.6 GB at 32K for a pure-attention 8B <span class="tag indep">Independent</span></td><td>Needs a recent runtime (llama.cpp current / Ollama ≥ 0.17.4)</td><td><span class="fit-yes">Already in Ornith</span></td></tr>
+      <tr><td>Q4_K_M / UD-Q4_K_XL</td><td>Fits in VRAM → decode</td><td>+0.175 PPL vs FP16 (Llama 3 8B table)</td><td>~3–5% quality; Q8_0 near-lossless if it fits</td><td><span class="fit-yes">Use</span></td></tr>
+      <tr><td>GSQ-RCO IQ2/IQ3</td><td>Makes 125B fit at all</td><td>IQ3_S “matches/exceeds base on every task” <span class="tag vendor">Vendor</span></td><td>2–3.5 bpw; some formats slower to decode</td><td><span class="fit-maybe">Only via Strata</span></td></tr>
+      <tr><td>KV q8_0 / FP8</td><td>Long context in 8 GB VRAM</td><td>Qwen3-8B 32K: 4,608 → 2,448 MiB (q8_0) <span class="tag indep">Independent</span></td><td>Small quality cost; FP8 KV too new to trust blindly; q4_0 KV +8–12% PPL</td><td><span class="fit-yes">Use q8_0</span></td></tr>
+      <tr><td>Prefix caching</td><td>TTFT + prefill on repeated prompts</td><td>Cached 32K TTFT 96 s → 0.28 s (Splash) <span class="tag vendor">Vendor</span></td><td>Cache invalidates on edits; memory for stored slots</td><td><span class="fit-yes">Use — biggest agent win</span></td></tr>
+      <tr><td>MoE offload (llama.cpp / KTransformers)</td><td>Makes big MoE run at all</td><td>Offload 12.0 vs 261.5 tok/s full-GPU (4090, 30B) <span class="tag indep">Independent</span></td><td>~20× slower than fitting in VRAM</td><td><span class="fit-no">No-op for dense 9B</span></td></tr>
+      <tr><td>Strata</td><td>Decode + prefill, 125B MoE</td><td>53–93 tok/s decode <span class="tag vendor">Vendor</span> · 49 tok/s <span class="tag indep">Independent</span></td><td>2–3.5-bit quants; 1–3 min RAM-locking cold start; ~all RAM on 32 GB</td><td><span class="fit-no">Experiment only</span></td></tr>
+      <tr><td>FreeToken</td><td>Decode + prefill + TTFT, MoE agents</td><td>77–83 tok/s (5090, 35B) · 39.3 tok/s (4060 8 GB, 35B) <span class="tag vendor">Paper</span></td><td>MoE only; early (v0.1.2); no independent controlled benchmark found; bit-faithful</td><td><span class="fit-no">Not for a dense model</span></td></tr>
+      <tr><td>vLLM 0.33 / SGLang 0.5.23</td><td>Throughput at concurrency</td><td>PR numbers on GB300/H200 only</td><td>Not for a single 8 GB card; FLy verifier is lossy (opt-in)</td><td><span class="fit-no">Skip</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">Sources: <a href="https://github.com/ggml-org/llama.cpp/releases/tag/v0.9.0">llama.cpp v0.9.0</a> (4 Nov 2026) · <a href="https://emergent.sh/news/llama-cpp-merges-fp8-kv-cache-long-context">FP8 KV merge</a> (11 Nov 2026) · <a href="https://lilting.ch/en/articles/m1-max-llm-engine-benchmark">M1 Max engine benchmark</a> (Oct 2026) · <a href="https://huggingface.co/audreyt/Ornith-1.5-9B-DFlash-GGUF">Ornith DFlash GGUF</a> · <a href="https://sotaaz.com/post/kv-cache-by-model-en">KV-cache measurements</a> · <a href="https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF">GSQ-RCO model card</a> · <a href="https://thakicloud.com/tech-blog/en/llmops/ktransformers-moe-offload-28x-validation/">KTransformers validation</a></p>
+</section>
+
+<!-- ============ PLAN ============ -->
+<section id="plan">
+  <div class="sec-head"><span class="num">05</span><h2>What to actually run — the ranked shortlist</h2></div>
+  <p class="sec-intro">Your model choice is already right: Ornith-1.5-9B is a dense 9B that fits an 8 GB card at Q4_K_M (5.8 GB) — the correct size class. The Qwen3.5-27B (dense, ~16 GB at Q4) and 35B-A3B MoE (~20 GB loaded) you considered don't fit 8 GB VRAM without heavy CPU offload, which runs 10–20× slower than fitting. Keep the 9B as the main model; treat 27B/35B as “only via Strata/FreeToken, only with more RAM.” Then, in this order:</p>
+
+  <div class="rank">
+    <div class="ritem"><div class="rnum">1</div><div>
+      <h3>Current llama.cpp + right quant + right context</h3>
+      <p>Update to v0.9.0 / a Nov 2026 rolling build. Run Ornith-1.5-9B-GGUF at <strong>Q4_K_M (5.8 GB)</strong> — step up to UD-Q4_K_XL imatrix if available; Q5_K_M/Q8_0 only if VRAM remains after KV. <strong>No mmproj</strong> unless you need vision — it costs VRAM and blocks DFlash. And <strong>do not set <code>-c 262144</code></strong>: 16–32K working context + summarise/compact is the correct operating point for a coding subagent.</p>
+      <div class="cmdblock"><button class="copybtn" data-copy="cmd1">Copy</button><pre id="cmd1">llama-server -hf ornith-ai/Ornith-1.5-9B-GGUF ^
+  --jinja -ngl 99 -fa on ^
+  -c 32768 -ctk q8_0 -ctv q8_0 ^
+  --host 127.0.0.1 --port 8080</pre></div>
+      <p class="small">Windows <span class="mono">cmd</span> line-continuation shown (<span class="mono">^</span>); in PowerShell use backticks, or just paste it as one line. <span class="mono">--jinja</span> matters for Ornith: without it, the default-on thinking block lands in the wrong field.</p>
+    </div></div>
+
+    <div class="ritem"><div class="rnum">2</div><div>
+      <h3>Prefix caching + prompt discipline <span class="gain">Biggest TTFT win</span></h3>
+      <p>Enable llama-server's prompt cache (<code>--cache-prompt</code> / <code>--cache-reuse</code>, slot save/restore) so the system prompt + repo preamble is not re-prefilled every turn. It costs <strong>no quality at all</strong> — for an agent that re-reads the same files each turn, this beats every decode trick on this page. Keep the preamble byte-stable; append the changing part (latest command output, the error) at the end.</p>
+    </div></div>
+
+    <div class="ritem"><div class="rnum">3</div><div>
+      <h3>Speculative decoding — measured, not assumed <span class="gain">~1.6× on code, if acceptance holds</span></h3>
+      <p>First check whether your Ornith GGUF contains the MTP/nextn tensors (some community builds drop them). If yes:</p>
+      <div class="cmdblock"><button class="copybtn" data-copy="cmd2">Copy</button><pre id="cmd2"><span class="cm"># add to the step-1 command:</span>
+--spec-type draft-mtp --spec-draft-n-max 3</pre></div>
+      <p>Read the acceptance rate from the server log — expect ~1.5× on code at 70–80% acceptance, ~nothing on long-context summarisation. If the GGUF dropped MTP, try the Ornith-specific DFlash draft (<code>audreyt/Ornith-1.5-9B-DFlash-GGUF</code>, ~1 GB, <code>--spec-type draft-dflash</code>) with <strong>thinking off</strong> — acceptance collapses to 5–14% with reasoning on — or fall back to n-gram speculation. Rule: if acceptance is &lt;50%, the draft costs more than it saves; turn it off.</p>
+    </div></div>
+
+    <div class="ritem"><div class="rnum">4</div><div>
+      <h3>A cheap 4B sidecar for triage — not a bigger main model</h3>
+      <p>Run a small model (e.g. Qwen3.5-4B UD-Q4_K_XL, ~2.7 GB; one Jun 2026 deployment note measured ~52 tok/s decode / ~1.3k tok/s prefill on a 12 GB A2000) as a <em>separate</em> subagent for read-only triage — “is this error new? which files are relevant?” — and keep the 9B for patch proposals. This is the only safe way to get “more agents” on 8 GB VRAM; running two 9B instances is not.</p>
+    </div></div>
+
+    <div class="ritem"><div class="rnum">5</div><div>
+      <h3>One MoE experiment — time-boxed, with a RAM guardrail</h3>
+      <p>If curiosity demands it, try <strong>either</strong> Strata Coder <strong>or</strong> FreeToken + Qwen3.6-35B-A3B NVFP4 (desktop app) — one at a time, as a resident server, Task Manager open. <strong>Abort if committed RAM stays above ~28 GB or the machine lags.</strong> Expect ~42–60 tok/s (Strata Coder) or ~39 tok/s (FreeToken) on paper-equivalent hardware — both slower per token than a well-tuned 9B on your card, both buying quality with RAM you don't have to spare. Neither becomes the daily subagent unless you upgrade to 64 GB RAM.</p>
+    </div></div>
+  </div>
+
+  <div class="grid2">
+    <article class="card">
+      <h3>Avoid — wrong hardware, wrong model class, or a quality cliff</h3>
+      <ul class="avoid">
+        <li>Strata full packs (IQ2/IQ3) and DeepSeek V4.1 via Strata (4–11 tok/s on a 12 GB card — vendor table)</li>
+        <li>KTransformers, vLLM, SGLang, DeepInfer, inferd, NInfer, Splash</li>
+        <li>IQ1 / IQ2 / Q2_K quants for the coding main model (quality cliff below Q3)</li>
+        <li>FLy lossy speculative verification (vLLM 0.33, opt-in — “may reduce output quality”)</li>
+        <li>FP8 KV cache as a default (merged 11 Nov 2026, unproven)</li>
+        <li><span class="mono">--cpu-moe</span> for a dense model (no-op)</li>
+        <li>262K context “because the model supports it”</li>
+        <li>Ollama / LM Studio defaults when you want control — fine for chatting, but KV quant, MTP, cache-reuse and exact <span class="mono">-c</span> are only reliably set in llama-server directly</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h3>Open questions — honestly unresolved</h3>
+      <ul>
+        <li><strong>Which “Infer” did you mean?</strong> No project with that exact name fits; DeepInfer (20 Oct) and inferd (5 Nov) are the likeliest candidates. Worth one clarification before anyone researches it further.</li>
+        <li><strong>Strata on exactly 8 GB VRAM + 32 GB RAM:</strong> no vendor table and no independent benchmark exists for that combination — only “8 GB runs, slowly” and one unverified thrashing claim. The Coder/Gyro-S RAM figures are the best available proxy.</li>
+        <li><strong>FreeToken's RAM use</strong> for Qwen3.6-35B-A3B NVFP4 on a 32 GB machine was not stated in the sources — measure before adopting.</li>
+        <li><strong>Does the official Ornith-1.5-9B-GGUF keep its MTP tensors?</strong> The model card says the model has an MTP layer; some community builds drop it. Check the file's tensor list — or just try <span class="mono">--spec-type draft-mtp</span> and watch for “model doesn't contain MTP layers.”</li>
+        <li><strong>Ornith DFlash gain</strong> rests on one small HF-card measurement (16.2 → 19.0 tok/s); no independent benchmark.</li>
+        <li><strong>FreeToken has no independent controlled benchmarks</strong> — every headline number is the authors' paper.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<footer id="sources">
+  <h3>Sources</h3>
+  <ul>
+    <li><a href="https://github.com/Niko1221/Strata">Strata — GitHub (README, HOW_IT_WORKS, DETAILS)</a></li>
+    <li><a href="https://paweldubiel.com/en/articles/strata-qwen-125b-on-rtx-3060">Strata on an RTX 3060 — Pawel Dubiel (Oct 2026)</a></li>
+    <li><a href="https://ralmodiel.github.io/local-ai-harness/">Local AI harness benchmarks — ralmodiel (Oct 2026)</a></li>
+    <li><a href="https://sortwell.net/en/ai-tools/strata-review">Strata review — SortWell</a></li>
+    <li><a href="https://arxiv.org/abs/2608.16157">FreeToken paper — arXiv 2608.16157 (17 Aug 2026)</a></li>
+    <li><a href="https://github.com/FlashML-org/FreeToken">FreeToken — GitHub</a></li>
+    <li><a href="https://www.snackonai.com/p/freetoken-or-why-your-laptop-was-never-the-bottleneck">FreeToken deep dive — SnackOnAI (24 Aug 2026)</a></li>
+    <li><a href="https://dev.to/tokely/deepseek-open-sourced-the-engine-behind-its-api-is-self-hosting-v41-flash-cheaper-than-paying-per-3ki7">DeepInfer release coverage (20 Oct 2026)</a></li>
+    <li><a href="https://github.com/Incept5-AI/inferd/issues/3">inferd external benchmark — GitHub issue #3 (9 Nov 2026)</a></li>
+    <li><a href="https://github.com/ggml-org/llama.cpp/releases/tag/v0.9.0">llama.cpp v0.9.0 release (4 Nov 2026)</a></li>
+    <li><a href="https://emergent.sh/news/llama-cpp-merges-fp8-kv-cache-long-context">llama.cpp FP8 KV cache merge (11 Nov 2026)</a></li>
+    <li><a href="https://lilting.ch/en/articles/m1-max-llm-engine-benchmark">MTP / engine benchmark — M1 Max (Oct 2026)</a></li>
+    <li><a href="https://huggingface.co/audreyt/Ornith-1.5-9B-DFlash-GGUF">Ornith-1.5-9B DFlash draft — Hugging Face</a></li>
+    <li><a href="https://huggingface.co/ornith-ai/Ornith-1.5-9B-GGUF">Ornith-1.5-9B GGUF — Hugging Face</a></li>
+    <li><a href="https://sotaaz.com/post/kv-cache-by-model-en">KV cache by model — measured</a></li>
+    <li><a href="https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF">GSQ-RCO quants — ISTA-DASLab</a></li>
+    <li><a href="https://thakicloud.com/tech-blog/en/llmops/ktransformers-moe-offload-28x-validation/">KTransformers offload validation</a></li>
+    <li><a href="https://www.jetson-ai-lab.com/tutorials/speculative-decoding/">Speculative decoding tutorial — Jetson AI Lab</a></li>
+  </ul>
+  <p class="fnote">Research compiled 12 Nov 2026 (HKT) from the sources above. Dates shown are the dates on the source pages. “Vendor claim” = measured by the project's own authors on hardware they chose; “Independent” = re-measured by a third party. Nothing on this page was benchmarked on your machine — step 3 of the plan exists precisely because acceptance rates and RAM use have to be measured on your hardware, not assumed.</p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* ---- label table cells with their column header (for the phone stacked layout) ---- */
+  var tables = document.querySelectorAll(".tblwrap table");
+  for (var t=0;t<tables.length;t++){
+    var heads = tables[t].querySelectorAll("thead th");
+    var rows = tables[t].querySelectorAll("tbody tr");
+    for (var r=0;r<rows.length;r++){
+      var cells = rows[r].children;
+      for (var c=0;c<cells.length && c<heads.length;c++){
+        cells[c].setAttribute("data-label", heads[c].textContent.trim());
+      }
+    }
+  }
+  /* ---- Strata pack RAM visualiser ---- */
+  var packs = {
+    coder:  { ram: 23.0, dl: "58.4 GB total download", note: "<strong>Coder (pruned to 256/512 experts)</strong> — 23 GB of experts in RAM. The only full-featured pack that fits 32 GB at all: ~9 GB left for Windows + IDE + browser + KV. Tight, and the README's 1–3 minute RAM-locking startup still applies. Quality: 91% of full SWE-bench Verified (vendor), weaker outside code incl. CJK." },
+    gyro:   { ram: 27.6, dl: "58.5 GB download", note: "<strong>Gyro-S</strong> — 27.6 GB RAM+VRAM combined. Leaves ~4 GB for the entire rest of your PC. This is the lag state you ruled out. (Vendor also cites 9 tok/s on a 32 GB Mac mini.)" },
+    q2:     { ram: 40.0, dl: "66 GB download", note: "<strong>Q2_0</strong> — ~34 GB for experts + ~6 GB overhead = ~40 GB. Does not fit 32 GB RAM, full stop. Fastest pack where it does fit (93 tok/s @ 4K, vendor)." },
+    iq2:    { ram: 42.0, dl: "68 GB download", note: "<strong>IQ2_XS</strong> — ~36 GB experts + ~6 GB = ~42 GB. Needs a 48 GB machine. Slightly better quality than Q2_0, slightly slower (78.6 tok/s @ 4K, vendor)." },
+    iq3xxs: { ram: 49.0, dl: "76 GB download", note: "<strong>IQ3_XXS</strong> — ~43 GB experts + ~6 GB = ~49 GB. Best quality of the three small quants, slowest of them. A 64 GB machine's pack." },
+    iq3s:   { ram: 55.0, dl: "83.6 GB download", note: "<strong>IQ3_S</strong> — ~55 GB of RAM. The pack that “matches the full model on the published tests” (vendor) — and needs nearly double your RAM." },
+    iq4:    { ram: 72.0, dl: "111 GB download", note: "<strong>Unsloth UD-IQ4_XS</strong> — 72 GiB of experts in RAM (budget = RAM minus 24 GB, the rest streams from SSD). Closest to the full model; a 96 GB+ machine's pack." }
+  };
+  var fill = document.getElementById("ramFill"), read = document.getElementById("ramRead");
+  function showPack(key){
+    var p = packs[key]; if(!p) return;
+    var pct = Math.min(100, p.ram / 32 * 100);
+    fill.style.width = pct + "%";
+    fill.classList.toggle("over", p.ram > 28);
+    read.innerHTML = p.note + " <span class='small'>(" + p.dl + ".)</span>";
+    var btns = document.querySelectorAll(".packbtn");
+    for (var i=0;i<btns.length;i++) btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-pack")===key ? "true":"false");
+  }
+  var btns = document.querySelectorAll(".packbtn");
+  for (var i=0;i<btns.length;i++){ btns[i].addEventListener("click", function(){ showPack(this.getAttribute("data-pack")); }); }
+  showPack("coder");
+
+  /* ---- KV / context calculator ---- */
+  var slider = document.getElementById("ctxSlider"), out = document.getElementById("ctxOut"),
+      kvFp = document.getElementById("kvFp"), kvQ8 = document.getElementById("kvQ8"),
+      kvFit = document.getElementById("kvFit"), kvNote = document.getElementById("kvNote");
+  var MODEL_GB = 5.8;
+  function fmt(n){ return n.toLocaleString("en-US"); }
+  function calc(){
+    var ctx = parseInt(slider.value, 10);
+    var kv = ctx * 32 / 1024 / 1024; /* 32 KiB/token -> GiB */
+    out.textContent = fmt(ctx) + " tokens";
+    kvFp.textContent = kv.toFixed(2) + " GiB";
+    kvQ8.textContent = (kv/2).toFixed(2) + " GiB";
+    var total = MODEL_GB + kv;
+    if (total <= 8){
+      kvFit.textContent = total.toFixed(1) + " GB — fits";
+      kvFit.className = "v ok";
+    } else {
+      kvFit.textContent = total.toFixed(1) + " GB — over 8 GB";
+      kvFit.className = "v bad";
+    }
+    if (ctx <= 16384) kvNote.textContent = "Comfortable. Plenty of VRAM headroom — you could step the quant up to Q5_K_M, or run the 4B sidecar alongside.";
+    else if (ctx <= 32768) kvNote.textContent = "The sweet spot: 32K covers a coding subagent's working set (a few files + a log + history) and leaves headroom. Reserve 128K for rare long reads, with q8_0 KV and some layers offloaded.";
+    else if (ctx <= 65536) kvNote.textContent = "Workable with q8_0 KV (halves the KV column). In FP16 you're close to the ceiling once the runtime's own buffers are counted.";
+    else if (ctx <= 131072) kvNote.textContent = "Only with q8_0 KV and likely some layers offloaded to CPU — which costs decode speed. For a subagent, summarise/compact instead of stretching context.";
+    else kvNote.textContent = "The full 262K window: ~8 GiB of FP16 KV alone — the entire card, before the 5.8 GB model. It cannot fit in 8 GB VRAM even with this hybrid architecture. This is why “the model supports 262K” is not a setting you should use.";
+  }
+  slider.addEventListener("input", calc);
+  calc();
+
+  /* ---- copy buttons ---- */
+  var cps = document.querySelectorAll(".copybtn");
+  for (var j=0;j<cps.length;j++){
+    cps[j].addEventListener("click", function(){
+      var el = document.getElementById(this.getAttribute("data-copy"));
+      var btn = this;
+      if (!el) return;
+      var text = el.innerText;
+      function done(){ btn.textContent = "Copied"; btn.classList.add("done"); setTimeout(function(){ btn.textContent="Copy"; btn.classList.remove("done"); }, 1800); }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+      } else { fallback(); }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch(e){}
+        document.body.removeChild(ta);
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
