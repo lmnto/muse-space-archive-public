@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>8GB VRAM Local Models — Top 50 Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,700;6..72,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F4F0; --surface:#FFFFFF; --surface2:#EFECE6; --ink:#171A1E; --muted:#6E6A61; --line:#E2DDD3;
+  --accent:#C2410C; --accent-bg:#FFF1E6; --teal:#0F766E; --teal-bg:#E6F4F1; --amber:#92400E; --amber-bg:#FEF3C7; --red:#991B1B; --red-bg:#FEE2E2;
+  --mono:"IBM Plex Mono",ui-monospace,monospace; --serif:"Newsreader",Georgia,serif; --sans:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#121315;--surface:#1B1D20;--surface2:#24262A;--ink:#EDE8DF;--muted:#9C968B;--line:#2E3033;--accent:#FB923C;--accent-bg:#2A1E12;--teal:#2DD4BF;--teal-bg:#122A27;--amber-bg:#2A2110;--red-bg:#2A1515}
+}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 64px}
+.topbar{border-bottom:1px solid var(--line);padding:14px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.hero{padding:36px 0 8px}
+.hero h1{font-family:var(--serif);font-size:clamp(36px,6vw,64px);line-height:.95;letter-spacing:-.02em;margin:0 0 16px;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.lede{font-size:18px;line-height:1.6;max-width:720px;color:#3A3E44}
+@media(prefers-color-scheme:dark){.lede{color:#CFC9BE}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.chip{font-family:var(--mono);font-size:12px;padding:7px 10px;border:1px solid var(--line);background:var(--surface);border-radius:999px}
+.chip b{color:var(--accent)}
+.verdict{background:var(--ink);color:#FFF7ED;border-radius:16px;padding:24px;margin:24px 0}
+@media(prefers-color-scheme:dark){.verdict{background:#FFF7ED;color:#171A1E}}
+.verdict h2{font-family:var(--serif);font-size:28px;margin:0 0 6px;line-height:1.1}
+.verdict p{margin:0;opacity:.9;max-width:680px}
+.verdict-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;margin-top:18px}
+@media(max-width:760px){.verdict-grid{grid-template-columns:1fr}}
+.vcard{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:16px}
+@media(prefers-color-scheme:dark){.vcard{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.12)}}
+.vcard label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.vcard strong{display:block;font-size:18px;line-height:1.2;margin:6px 0 4px}
+.vcard span{font-family:var(--mono);font-size:12px;opacity:.85;display:block}
+.vcard p{font-size:13px;margin-top:8px}
+h2.section{font-family:var(--serif);font-size:32px;line-height:1.05;margin:44px 0 8px;letter-spacing:-.01em}
+h3{font-size:16px;margin:0 0 6px}
+.sub{color:var(--muted);max-width:700px;margin:0 0 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card p{font-size:14px;color:var(--muted);margin:6px 0 0}
+/* VRAM bars */
+.bar-row{margin:14px 0}
+.bar-head{display:flex;justify-content:space-between;font-size:13px}
+.bar-head b{font-family:var(--mono);font-weight:600}
+.bar-track{height:12px;background:var(--surface2);border-radius:999px;position:relative;overflow:hidden;margin-top:6px}
+.bar-fill{height:100%;border-radius:999px}
+.bar-limit{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.7}
+.bar-note{font-size:12px;color:var(--muted)}
+/* chart */
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.chart-row{display:grid;grid-template-columns:170px 1fr 52px;gap:10px;align-items:center;margin:10px 0;font-size:13px}
+@media(max-width:600px){.chart-row{grid-template-columns:120px 1fr 44px}}
+.chart-track{height:18px;background:var(--surface2);border-radius:6px;overflow:hidden}
+.chart-fill{height:100%}
+.mono{font-family:var(--mono)}
+/* top10 */
+.top10{display:flex;flex-direction:column;gap:12px}
+.rank-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rank-head{display:flex;gap:14px;padding:16px;align-items:flex-start;cursor:pointer;min-height:56px;width:100%;text-align:left;background:none;border:none;color:inherit;font:inherit}
+.rank-num{font-family:var(--serif);font-size:32px;line-height:1;font-weight:800;color:var(--accent);min-width:36px}
+.rank-meta{flex:1}
+.rank-meta strong{font-size:17px}
+.rank-meta span{display:block;font-size:13px;color:var(--muted)}
+.pill{font-family:var(--mono);font-size:11px;padding:4px 7px;border-radius:999px;white-space:nowrap}
+.pill.clean{background:var(--teal-bg);color:var(--teal)} .pill.tight{background:var(--amber-bg);color:var(--amber)} .pill.spill{background:var(--red-bg);color:var(--red)}
+.rank-body{display:none;padding:0 16px 16px 66px;border-top:1px solid var(--line)}
+@media(max-width:600px){.rank-body{padding-left:16px}}
+.rank-card.open .rank-body{display:block}
+.rank-body p{font-size:14px}
+code.cmd{display:block;background:#111827;color:#E5E7EB;padding:12px;border-radius:8px;font-family:var(--mono);font-size:12.5px;line-height:1.6;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:10px 0}
+.copy-btn{font-family:var(--mono);font-size:12px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;min-height:36px}
+/* filters + table */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.fbtn{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;font-size:13px;min-height:38px}
+.fbtn.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:15px}
+.table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:12px;border-bottom:1px solid var(--line);background:var(--surface2)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-family:var(--mono);color:var(--muted);width:32px}
+.model-name{font-weight:700;font-size:14px}
+.repo{font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all;display:block;margin-top:2px}
+.score{font-family:var(--mono);font-size:12px;line-height:1.5}
+@media(max-width:760px){
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr{padding:10px 0;border-bottom:1px solid var(--line)}
+  td{border:none;padding:4px 14px}
+  td:first-child{display:none}
+}
+/* finetune */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.step b{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.06em}
+.step h4{margin:6px 0;font-size:15px}
+.step p, .step li{font-size:13.5px;color:var(--muted)}
+.hp{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hp th,.hp td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+.hp th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--surface2)}
+.warn{background:var(--amber-bg);border:1px solid #FDE68A;border-radius:12px;padding:16px;font-size:14px}
+@media(prefers-color-scheme:dark){.warn{border-color:#44403C}}
+.notdo{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.notdo li{margin:6px 0;font-size:14px}
+/* fine-tune directions per model */
+.ft-intro{font-size:14.5px;color:var(--muted);max-width:760px;margin:0 0 18px;line-height:1.65}
+.ft-intro strong{color:var(--ink)}
+.ft-list{display:flex;flex-direction:column;gap:14px}
+.ft-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px}
+.ft-head{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.ft-num{font-family:var(--serif);font-size:28px;line-height:1;font-weight:800;color:var(--accent);min-width:30px}
+.ft-title{flex:1;min-width:220px}
+.ft-title strong{font-size:17px;line-height:1.25;display:block}
+.ft-spec{font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--muted);margin-top:4px}
+.ft-badge{font-family:var(--mono);font-size:11px;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.ft-badge.vendor{background:var(--amber-bg);color:var(--amber)}
+.ft-badge.unknown{background:var(--surface2);color:var(--muted)}
+.ft-badge.spill{background:var(--red-bg);color:var(--red)}
+.ft-dirs{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.ft-dirs li{padding-left:14px;border-left:3px solid var(--line)}
+.ft-dirs li b{font-size:14.5px}
+.ft-dirs p{font-size:14px;color:#3A3E44;margin:3px 0 0;line-height:1.6}
+@media(prefers-color-scheme:dark){.ft-dirs p{color:#CFC9BE}}
+.ft-dirs p em{font-style:normal;color:var(--accent);font-weight:600}
+.dataset{font-size:13px !important;background:var(--surface2);border-radius:8px;padding:8px 10px;margin-top:6px !important}
+.dataset b{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ft-not{margin-top:14px;background:var(--red-bg);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.6}
+.ft-not b{color:var(--red)}
+.ft-howto{background:var(--ink);color:#FFF7ED;border-radius:14px;padding:20px;margin-top:16px}
+@media(prefers-color-scheme:dark){.ft-howto{background:#FFF7ED;color:#171A1E}}
+.ft-howto h3{font-family:var(--serif);font-size:22px;margin:0 0 8px}
+.ft-howto p{font-size:14.5px;line-height:1.65;margin:0;opacity:.92}
+.ft-howto .mono{font-size:13px}
+footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.sources{columns:2;column-gap:24px;font-size:13px}
+@media(max-width:700px){.sources{columns:1}}
+.sources li{break-inside:avoid;margin:6px 0}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:600;padding:8px 0;min-height:36px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><span>Research • Updated 21 Nov 2026 • Models Nov 2025 – Nov 2026</span><span>8 GB VRAM / 32 GB RAM • Leave headroom</span></div>
+
+  <header class="hero">
+    <h1>Every model that actually fits in <em>8 GB VRAM</em> — ranked.</h1>
+    <p class="lede">50 models checked against one hard budget — 47 released Nov 2025–Nov 2026, plus 3 flagged † pre-cutoff bases still in active 2026 use: <strong>7.0–7.3 GB usable VRAM</strong> at 8K context, and <strong>under ~20 GB RAM</strong> for the whole stack so Windows, Chrome and VS Code still have room. Dense and MoE, any quant. Then narrowed to a top 10 for a coding / security subagent — and one clear setup to run today.</p>
+    <div class="chips">
+      <span class="chip">Usable VRAM <b>7.0–7.3 GB</b></span>
+      <span class="chip">Context for sizing <b>8K</b></span>
+      <span class="chip">RAM budget <b>&lt;20 GB stack</b></span>
+      <span class="chip">Use case <b>coding + tool calls + short diffs</b></span>
+      <span class="chip">Sources <b>Hugging Face + vendor / independent benches</b></span>
+    </div>
+  </header>
+
+  <section class="verdict" aria-label="Verdict">
+    <h2>The answer, first</h2>
+    <p>Run Ornith as the driver, Qwen3.5-4B as the always-on sidecar. Only spill to RAM if you want an experiment — not a daily driver.</p>
+    <p style="margin-top:10px"><strong>21 Nov update:</strong> Bonsai 2 27B (ternary, 5.95 GB) is now the #1 clean-fit 27B to run daily — borderline at 8K and fork-only; Inkling-2-Mini is the new top spill experiment; Bolt takes over conversational routing from Qwen3.5-4B. Full detail in the update section below.</p>
+    <div class="verdict-grid">
+      <div class="vcard"><label>#1 Daily driver — Clean fit</label><strong>Ornith-1.5-9B</strong><span>ornith-ai/Ornith-1.5-9B • IQ4_XS ~5.2 GB • ~6.7 GB VRAM @8K</span><p>SWE-bench Verified 70.6, Terminal-Bench 2.1 47.0, MCP-Atlas 54.2 — all vendor-reported on Ornith's harness, no independent reproduction found yet. MIT. If you don't trust vendor-only numbers, use #2.</p></div>
+      <div class="vcard"><label>#1 Sidecar — Triage / router</label><strong>Qwen3.5-4B</strong><span>Qwen/Qwen3.5-4B • Q4_K_M 2.74 GB • ~4.1 GB VRAM</span><p>TAU2 79.9 actually beats the 9B, BFCL-V4 50.3, LiveCodeBench 55.8. Same family as the driver, so handoff is clean. Apache 2.0.</p></div>
+      <div class="vcard"><label>#1 Stretch — Spill experiment</label><strong>GLM-4.7-Flash</strong><span>IQ2_XXS ~9–11 GB file • ~4 GB RAM spill</span><p>SWE-Ver 59.2 (vendor), 3B active. Expect 5–15 tok/s spilled vs 30–50 clean. Alt: Qwen3.6-35B-A3B at IQ2. Test, don't adopt blind.</p></div>
+    </div>
+  </section>
+
+  <h2 class="section">21 Nov update — Inkling, Bolt &amp; Bonsai 27</h2>
+  <p class="sub">Three models landed after the Top 50 cutoff. Researched 21 Nov 2026 from the vendor announcements, Hugging Face cards and GGUF repos linked in the footer. All benchmark figures are <strong>vendor-reported</strong> unless labelled otherwise — none of the three has independent replication yet.</p>
+
+  <div class="card" style="margin-bottom:16px">
+    <h3>What “spill” means</h3>
+    <p style="color:var(--ink)">Spill = the part of the model that <strong>doesn't fit in VRAM runs from your system RAM instead</strong>. The GPU still does the work it can, but every token has to pull the spilled weights across the PCIe bus at RAM speed, so decode slows sharply — that's why spilled models here are estimated at 5–15 tok/s instead of 30–50 clean.</p>
+    <p><strong>MoE spill (Inkling, Qwen3.6-35B-A3B):</strong> llama.cpp can keep just the <em>expert</em> weights in RAM — <span class="mono">--n-cpu-moe N</span> puts the first N layers' experts in RAM, and <span class="mono">--moe-cache-mib</span> adds a small GPU cache for hot experts — while attention and the KV cache stay on the GPU. It hurts less because an MoE only reads its ~3B active params per token.</p>
+    <p><strong>Dense spill (Bonsai, Bolt):</strong> there is no <span class="mono">--n-cpu-moe</span> for dense models — spill is whole-layer offload (<span class="mono">-ngl N</span>, the remaining layers run on CPU), and a dense model reads <em>every</em> weight on <em>every</em> token, so it hurts most.</p>
+    <p style="margin-bottom:0">RAM cost = spilled weights + OS / Chrome / VS Code. That's why the 32 GB RAM budget matters as much as the 8 GB VRAM one — a spill that eats your RAM headroom makes the whole machine lag, not just the model.</p>
+  </div>
+
+  <div class="ft-list">
+    <article class="ft-card">
+      <div class="ft-head"><span class="ft-num">★</span><div class="ft-title"><strong>Bonsai 2 27B — yes, it (just) fits. New #1 clean-fit 27B</strong><div class="ft-spec">PrismML · 17 Sep 2026 · Qwen3.8-27B base · 27.36B total · 262K ctx · Apache 2.0 · multimodal<br>LiveCodeBench 90.07 · BFCL-v3 74.92 · Tau2 80.2 · SWE-bench Verified 60.8 (all vendor)</div></div><span class="ft-badge vendor">Vendor · borderline fit</span></div>
+      <p style="font-size:14.5px;line-height:1.65"><strong>First, the “3-bit thing”:</strong> it's not 3-bit quantisation — it's <em>ternary</em> weights. Every weight is one of three <em>values</em> — −1, 0 or +1 — which works out to ~1.7 bits per weight in practice. There is no Bonsai Q3 file, and Bonsai doesn't use llama.cpp's generic <span class="mono">TQ2_0</span> ternary type either; it uses PrismML's own <span class="mono">PTQ1_0</span> / <span class="mono">PQ2_0</span> types.</p>
+      <p style="font-size:14.5px;line-height:1.65"><strong>Does it fit?</strong> The recommended file, <strong>PTQ1_0 at 5.95 GB</strong>, is a <strong>borderline clean fit at 8K context only, with KV quantisation</strong> — estimated ~7.35 GB loaded with 4-bit/Q8 KV, ~7.75 GB with FP16 KV (fail). Not guaranteed: the report's fit figures are estimates derived from the v1 peak table, because PrismML publishes no Bonsai 2 peak-VRAM table. The other files don't fit: PQ2_0 (7.21 GB) loads at ~8.5 GB, Q2_0 (7.63 GB) exceeds usable VRAM on weights alone, and the Ollama <span class="mono">bonsai-2:27b</span> container (8.3 GB) is listed as a 12 GB-VRAM model. Don't load the vision tower (+0.63 GB) on 8 GB.</p>
+      <p style="font-size:14.5px;line-height:1.65"><strong>The catch is the runtime, not the size:</strong> PTQ1_0 / PQ2_0 run <strong>only in PrismML's llama.cpp fork</strong> (private ggml type ids 143/142 — stock llama.cpp rejects them, stock Ollama 0.34.2 reports them unsupported, and stock LM Studio rejects them too; only a community binary-swap workaround exists). The stock-compatible Q2_0 file needs llama.cpp ≥ b11556 / Ollama ≥ 0.40.6 — and older stock builds load it silently and produce garbage, so check <span class="mono">llama-cli --version</span> first. Speed on 8 GB is real but community-only: <strong>29.3 tok/s on an RTX 5060 Laptop 8GB</strong> and 28.0 tok/s on an RTX 4060 Laptop 8GB, both PTQ1_0, single unreplicated reports via llamaperf. No vendor 8 GB figure exists.</p>
+      <p style="font-size:14.5px;line-height:1.65"><strong>Verdict:</strong> Bonsai 2 PTQ1_0 becomes the #1 thing to actually run daily at 27B quality — ~98.2% of its FP16 base across 14 vendor benches (84.78 vs 86.32) in 5.95 GB, no spill complexity. It does <em>not</em> displace Inkling or Qwen3.6-35B-A3B as the max-quality spill experiment: its SWE-Verified 60.8 trails both, and long-horizon SWE repair is exactly where it loses ~20 points vs its own FP16 base (60.8 vs 80.6). If the fork is unacceptable, the no-fork fallback is <strong>Bonsai v1 1-bit (3.9 GB, Qwen3.6-27B base)</strong> — fits cleanly even at 32K (~7.1 GB FP16 KV) on mainline llama.cpp / LM Studio, but weaker agentic scores (BFCL 70.7, Tau2 61.3, no SWE reported). Note the July v1 <em>ternary</em> build does <strong>not</strong> fit cleanly: its headline 5.9 GB is the information-theoretic size; the deployed file is ~7.2 GB and loads at ~8.4 GB.</p>
+      <code class="cmd"># PrismML fork binary ONLY (not stock llama.cpp):
+# https://github.com/PrismML-Eng/llama.cpp/releases/latest
+llama-server.exe -m Ternary-Bonsai-2-27B-PTQ1_0.gguf --host 127.0.0.1 --port 8080 -c 8192 -ngl 99 -fa on --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.05
+# Add -ctk q8_0 -ctv q8_0 for KV headroom at 8K. No --mmproj on 8 GB.</code>
+      <ul class="ft-dirs">
+        <li><b>Fine-tune direction — daily-driver coding: FYP + COMP4021 HTML/JS + tank-duel</b><p>Single-shot codegen and tool use are near-lossless (LiveCodeBench 90.07, BFCL 74.92) at 27B quality in ~6 GB. Keep thinking at xhigh/medium — medium-effort degradation is documented and low effort is unsupported — and fine-tune on your own repo conventions.</p></li>
+        <li><b>Fine-tune direction — FYP writing / long-doc review</b><p>262K ctx + hybrid attention keeps long documents cheap; fine-tune a concise-review style, since the base is verbose at xhigh by default.</p></li>
+      </ul>
+      <div class="ft-not"><b>唔啱：</b>long-horizon SWE repair (60.8 vs 80.6 base — hand those to Inkling), or acting as the security-audit authority — no published safety evaluations were found for Bonsai.</div>
+    </article>
+
+    <article class="ft-card">
+      <div class="ft-head"><span class="ft-num">★</span><div class="ft-title"><strong>Inkling-2-Mini — highest ceiling, spill-only, day-1 runtime</strong><div class="ft-spec">Thinking Machines · 20 Nov 2026 · Apache 2.0 · text + image in · up to 1M ctx<br>Looped MoE: 26.4B total / 3.4B active / 5.4B effective · SWE-Verified 79.2 · DeepSWE 48.2 · MCP Atlas 82.7 (all vendor)</div></div><span class="ft-badge spill">SPILL · Vendor only</span></div>
+      <p style="font-size:14.5px;line-height:1.65"><strong>Architecture:</strong> a looped transformer — 24 stored layers, but the middle 12 run 3× with shared weights, giving 48 layer applications per token. Looping is why “effective” params (5.4B) exceed active (3.4B): per-token weight traffic is ~5.4B-params worth, not 3.4B. The vendor's counter-claim is quality-per-compute — a non-looped baseline needed 140% more inference compute to match its loss on agentic traces. Native checkpoint is ~20 GB (NVFP4 + MXFP8); the vendor recommends 32 GB+ VRAM.</p>
+      <p style="font-size:14.5px;line-height:1.65"><strong>Fit: no Inkling GGUF fits cleanly in 7.0–7.3 GB.</strong> Unsloth's smallest, UD-IQ1_S, is 7.76 GB — the file alone exceeds usable VRAM. The smallest file anywhere is AtomicChat's <strong>AD-IQ1_S at 6.88 GB</strong>, but loaded memory is file + KV + ~1 GB buffers ≈ 8.0–8.2 GB at 8K, so it still needs <strong>~1 GB of experts spilled</strong> (<span class="mono">--n-cpu-moe 4</span> — each layer's experts ≈ 0.27 GB at IQ1_S — plus <span class="mono">--moe-cache-mib 256</span>). KV is not the blocker: only 4 of 24 layers use full attention. Q4_K_M (16.61 GB) is the quality experiment with ~10 GB spilled — fits the RAM budget (~18 GB of 32 GB total) but heavy. <strong>No tok/s on any 8 GB consumer GPU has been published — unmeasured.</strong></p>
+      <p style="font-size:14.5px;line-height:1.65"><strong>Runtime is the biggest risk — support is split and day-1.</strong> AtomicChat's files need draft llama.cpp PR #32695; mainline merged a <em>different</em> implementation (#32694, release b12600) with its own GGUF layout (ggml-org IQ4_NL / Q8_0, file sizes not verified), and b12600+ doesn't load the AtomicChat files yet. Whether Unsloth's GGUFs match the merged layout is <strong>not verified — check before downloading 8–17 GB</strong>. Whether <span class="mono">--n-cpu-moe</span> / <span class="mono">--moe-cache-mib</span> even work on the looped build is also unverified. Ollama is listed by the vendor for Apple silicon 32 GB+ only; Ollama / LM Studio support on Windows is unconfirmed.</p>
+      <p style="font-size:14.5px;line-height:1.65"><strong>Verdict:</strong> on paper it <strong>displaces Qwen3.6-35B-A3B as the #1 MoE spill experiment</strong> (SWE-Verified 79.2 vs 73.4, DeepSWE 48.2, SWE-bench Pro Hard 77.9, Terminal-Bench v2.1 71.6) — but only conditionally. Until it is verified loading and generating coherently on this machine, Qwen3.6-35B-A3B stays the #1 <em>proven</em> spill experiment. No BFCL / Tau2 score is published for Inkling, and it trails Qwen3.8-27B on Terminal-Bench 2.1, MultiChallenge (50.0) and ComplexConstraints (33.4).</p>
+      <code class="cmd"># Experimental: build llama.cpp from PR #32695 first (AtomicChat layout)
+llama-server.exe -m Inkling-2-Mini-AD-IQ1_S.gguf --mmproj mmproj-Inkling-2-Mini-F16.gguf --host 127.0.0.1 --port 8080 -c 8192 -ngl 99 --jinja --n-cpu-moe 4 --moe-cache-mib 256
+# Tune --n-cpu-moe up if OOM, down if it fits. Verify coherent output before any benchmark.</code>
+      <ul class="ft-dirs">
+        <li><b>Fine-tune direction — agentic coding traces: climbing app + tank-duel</b><p>Multi-file edit → run tests → read failure → repair trajectories play to its DeepSWE / SWE-Pro strength. Cap agent turns and output tokens — the vendor warns it can fall into repetitive reasoning loops when debugging.</p></li>
+        <li><b>Fine-tune direction — security-audit subagent: Perihel + Aphelion</b><p>Read-only log triage and diff proposals, with a strict “propose, never apply” behaviour and a confirmation gate — built specifically to counter the destructive-action risk below.</p></li>
+      </ul>
+      <div class="ft-not"><b>Vendor-admitted risk — read before any agentic use:</b> Inkling “may take destructive actions, such as deleting or overwriting files, without confirmation, and may not report the outcome of its work accurately.” Vendor internal evals put destructive actions at 10.2% — best in its table, still ~1 in 10. Sandbox it, require confirmation before destructive or irreversible actions, keep human oversight. Also not for EMIA4110 factual tutoring or long multi-turn chat: looping adds no facts, and MultiChallenge is only 50.0.</div>
+    </article>
+
+    <article class="ft-card">
+      <div class="ft-head"><span class="ft-num">★</span><div class="ft-title"><strong>Nemotron-3.5-Bolt-E4B — clean-fit sidecar, not a coder</strong><div class="ft-spec">NVIDIA · GA 23 Oct 2026 · OpenMDW-1.1 licence · text-only · 64K ctx<br>Post-train of Gemma-4-E4B-it · 8B total / 4B effective · Q4_K_M only</div></div><span class="ft-badge vendor">Vendor · borderline at 8K</span></div>
+      <p style="font-size:14.5px;line-height:1.65"><strong>Fit — ignore the “4GB” in the name:</strong> that's a VRAM target for target workloads, not the file size. The only quant NVIDIA ships, Q4_K_M, is <strong>6.18 GB on disk</strong> (5.74 GiB, independently measured). At <strong>8K it's a borderline fit (~7.0 GB estimated)</strong> with Q8 KV; at 32K it's ~8.0 GB — doesn't fit, so run <span class="mono">-c 8192</span> and don't copy the vendor docker command's <span class="mono">-c 65536</span>. Skip the 737 MB DFlash drafter — no headroom. <strong>Flagged discrepancy:</strong> NVIDIA reports 3.5 GB VRAM (3K in / 50 out) and 4.3 GB (32K cache) on an RTX 5070 12 GB, which can't be reconciled with a 6.18 GB weight file — budget on file size + KV, not on those figures. The Ollama tag (7.2–7.9 GB, bundles projector + drafter) will partial-offload on 8 GB; prefer the raw GGUF in llama-server. Vendor tok/s: 133.4 on an RTX 5070 12 GB, 15.5 on a Jetson Orin Nano 8 GB — <strong>desktop 8 GB tok/s is unmeasured</strong>.</p>
+      <p style="font-size:14.5px;line-height:1.65"><strong>Scores (NVIDIA, NeMo Gym harness, Q4_K_M):</strong> it beats Qwen3.5-4B on MultiChallenge 55.6 vs 52.2, When2Call 60.5 vs 42.9, IHEval 82.4 vs 66.6, RoleBench 71.2 vs 52.4 and RelyToolBench 69.3 vs 38.3 — but loses on BFCL 67.3 vs 70.6, Tau2 52.3 vs 61.7, RULER 64K 85.8 vs 95.4, LongBench v2 and LongMemEval. <strong>No SWE-bench, DeepSWE or Terminal-Bench is published for Bolt — it is not a coding model.</strong> An independent hands-on (goremy.ai) failed an agentic bug hunt: it never opened the file containing the bug and falsely declared success. NVIDIA also publishes no safety evaluations for it.</p>
+      <p style="font-size:14.5px;line-height:1.65"><strong>Verdict:</strong> Bolt <strong>displaces Qwen3.5-4B as the conversational router / sidecar</strong> — multi-turn judgement, when-to-call, persona and instruction hierarchy are its strengths, plus thinking on/off, a conversational mode and a runtime thinking budget. It does <em>not</em> displace Qwen3.5-4B for Tau2-style multi-turn tasks or long-context retrieval, where Qwen still wins — and note Bonsai 2 beats both on BFCL / Tau2, so Bolt's edge is speed and conversational control, not raw tool accuracy.</p>
+      <code class="cmd">llama-server.exe -m Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf --alias nemotron-bolt --host 127.0.0.1 --port 8080 -c 8192 -ngl 99 --jinja --reasoning on --reasoning-budget 512
+# Add -ctk q8_0 -ctv q8_0 only if trying 32K. Omit the DFlash drafter.</code>
+      <ul class="ft-dirs">
+        <li><b>Fine-tune direction — Perihel sync bot router / persona</b><p>When2Call judgement (call / clarify / abstain) + IHEval 82.4 instruction hierarchy + conversational mode for concise replies; fine-tune on Perihel's actual sync-tool schemas and state format.</p></li>
+        <li><b>Fine-tune direction — food-truck game NPCs</b><p>Persona consistency (RoleBench 71.2) + state grounding (RelyToolBench 69.3) — dialogue that stays grounded in supplied game state instead of inventing inventory.</p></li>
+      </ul>
+      <div class="ft-not"><b>唔啱：</b>agentic coding / SWE repair (no SWE evidence, independent bug-hunt failure), 64K RAG (trails Qwen3.5-4B by ~10 points), or EMIA4110-style long-context ML study.</div>
+    </article>
+  </div>
+
+  <h2 class="section">How the VRAM maths works</h2>
+  <p class="sub">Est. VRAM @8K = GGUF file + KV cache at 8,192 tokens + 0.5–1.0 GB llama.cpp / Ollama overhead. Qwen3.5's hybrid cache is cheap — only 8 of 32 layers keep full KV. A model that only fits by spilling most layers to RAM is <em>not</em> a clean fit.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Clean fits — weights stay on GPU</h3>
+      <div class="bar-row"><div class="bar-head"><span>Ornith-1.5-9B IQ4_XS</span><b>~6.7 / 8.0 GB</b></div><div class="bar-track"><div class="bar-fill" style="width:84%;background:var(--teal)"></div><div class="bar-limit" style="left:91%"></div></div><div class="bar-note">5.2 GB file + ~0.5 GB KV + overhead. Headroom left.</div></div>
+      <div class="bar-row"><div class="bar-head"><span>Qwen3.5-9B IQ4_XS</span><b>~6.7 / 8.0 GB</b></div><div class="bar-track"><div class="bar-fill" style="width:84%;background:var(--teal)"></div><div class="bar-limit" style="left:91%"></div></div><div class="bar-note">5.17 GB file. Q4_K_M (5.3–5.7 GB) is tight at 7.3–7.4 GB — use IQ4_XS.</div></div>
+      <div class="bar-row"><div class="bar-head"><span>Qwen3.5-4B Q4_K_M</span><b>~4.1 / 8.0 GB</b></div><div class="bar-track"><div class="bar-fill" style="width:51%;background:var(--teal)"></div><div class="bar-limit" style="left:91%"></div></div><div class="bar-note">Leaves room for a second model or larger context.</div></div>
+      <div class="bar-row"><div class="bar-head"><span>Mellum2.1-12B MXFP4</span><b>~7.3 / 8.0 GB</b></div><div class="bar-track"><div class="bar-fill" style="width:91%;background:#D97706"></div><div class="bar-limit" style="left:91%"></div></div><div class="bar-note">7.0 GB file — tight. Q4_K_M at 8.1 GB does not fit.</div></div>
+    </div>
+    <div class="card">
+      <h3>Why bigger models fail here</h3>
+      <p><strong>Dense spill is the worst:</strong> a 27B dense at IQ2 is still a ~9–10 GB file, spills 2–3 GB, and <em>every</em> token reads <em>every</em> weight — a few tok/s. Qwen3.8-27B scores 86.0 on SWE-Ver (Vals AI, independent) and still isn't usable daily on this card.</p>
+      <p><strong>MoE spill hurts less:</strong> a 35B-A3B MoE spills ~5 GB but only reads ~3B active per token, so 5–15 tok/s is plausible. That's why the spill experiments in the top 10 are MoEs, not dense models.</p>
+      <p><strong>Hard RAM fails:</strong> Qwen3.8-Flash-Next needs 75 GB total memory even at 1-bit. Ornith-122B is 76 GB at Q4. Qwen3-Coder-Next needs a 23–25 GB stack. On a 32 GB machine, those aren't slow — they're impossible as daily drivers.</p>
+    </div>
+  </div>
+
+  <h2 class="section">SWE-bench Verified — read the harness, not just the number</h2>
+  <p class="sub">Scores from different harnesses are <strong>not comparable</strong>. (V) = vendor-reported, (I) = independent. Qwen3.5-9B alone is 53.2 on Ornith's OpenHands table, 50.0 on JetBrains' Pi harness, and Qwen doesn't publish SWE for the 9B at all. The chart below keeps the source attached.</p>
+  <div class="chart" aria-label="SWE bench chart">
+    <div class="chart-row"><span>Ornith-1.5-9B <span class="mono" style="color:var(--muted)">(V)</span></span><div class="chart-track"><div class="chart-fill" style="width:82%;background:var(--accent)"></div></div><b class="mono">70.6</b></div>
+    <div class="chart-row"><span>Qwen3.6-35B-A3B <span class="mono" style="color:var(--muted)">(V, spill)</span></span><div class="chart-track"><div class="chart-fill" style="width:85%;background:#78716C"></div></div><b class="mono">73.4</b></div>
+    <div class="chart-row"><span>Qwen3.8-27B <span class="mono" style="color:var(--muted)">(I, spill)</span></span><div class="chart-track"><div class="chart-fill" style="width:100%;background:#78716C"></div></div><b class="mono">86.0</b></div>
+    <div class="chart-row"><span>GLM-4.7-Flash <span class="mono" style="color:var(--muted)">(V, spill)</span></span><div class="chart-track"><div class="chart-fill" style="width:69%;background:#78716C"></div></div><b class="mono">59.2</b></div>
+    <div class="chart-row"><span>Qwen3.5-9B <span class="mono" style="color:var(--muted)">(I-ish)</span></span><div class="chart-track"><div class="chart-fill" style="width:58%;background:var(--teal)"></div></div><b class="mono">50.0</b></div>
+    <div class="chart-row"><span>Mellum2.1-12B <span class="mono" style="color:var(--muted)">(V)</span></span><div class="chart-track"><div class="chart-fill" style="width:55%;background:var(--teal)"></div></div><b class="mono">47.0</b></div>
+    <div class="chart-row"><span>Granite 4.2 8B <span class="mono" style="color:var(--muted)">(V)</span></span><div class="chart-track"><div class="chart-fill" style="width:55%;background:var(--teal)"></div></div><b class="mono">47.7</b></div>
+    <p style="font-size:12px;color:var(--muted);margin:12px 0 0">Grey = spill / not clean fit. Teal / orange = clean fit. The highest bar (Qwen3.8-27B) is the one you shouldn't run daily — leaderboard ≠ VRAM arithmetic.</p>
+  </div>
+
+  <h2 class="section">Top 10 for this job</h2>
+  <p class="sub">Ranked for a coding subagent: tool-calling reliability + short, accurate diffs matter more than long chat or 262K context bragging. Tap a row for the exact run command, speed note, strengths and risks. Speeds are <strong>unmeasured on 8 GB Windows</strong> unless a source is named — treat them as estimates.</p>
+  <div class="top10" id="top10"></div>
+
+  <h2 class="section">Top 50 — the full sweep</h2>
+  <p class="sub">Every model released Nov 2025–Nov 2026 that plausibly has a runnable GGUF path, plus three flagged † pre-cutoff bases still in active 2026 use. FAIL rows are kept on purpose — so you can see <em>why</em> they don't belong on this machine.</p>
+  <input class="search" id="search" type="search" placeholder="Search model, family, repo — e.g. Qwen, Gemma, Ornith, GLM…" aria-label="Search top 50">
+  <div class="filters" role="group" aria-label="Filter by fit">
+    <button class="fbtn active" data-filter="ALL">All 50</button>
+    <button class="fbtn" data-filter="CLEAN">Clean fit</button>
+    <button class="fbtn" data-filter="TIGHT">Tight</button>
+    <button class="fbtn" data-filter="SPILL">Spill</button>
+    <button class="fbtn" data-filter="FAIL">Fail — don't run</button>
+  </div>
+  <p class="mono" style="font-size:12px;color:var(--muted)" id="countLabel">Showing 50 models</p>
+  <div class="table-wrap"><table><thead><tr><th>#</th><th>Model</th><th>Type / Released</th><th>Recommended quant → VRAM</th><th>Key scores</th><th>Verdict</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  <p style="font-size:13px;color:var(--muted);margin-top:12px">Excluded by the date rule: Qwen2.5-Coder (2024), Qwen3-8B/32B (Apr–Jul 2025), Llama 4 (Apr 2025), Gemma 3 (Mar 2025), Phi-4-mini, SmolLM3, Mistral Small 3.2 (Jun 2025 — some roundups misdate it to Dec 2025). Qwen 4 was announced in training 22 Sep 2026 with no weights as of 14 Nov 2026.</p>
+
+  <h2 class="section">Fine-tune the pick — the ccore pattern, done realistically</h2>
+  <p class="sub">Modelled on <a href="https://huggingface.co/ccore/Qwen3.5-4B-3D-Coder" target="_blank" rel="noopener">ccore/Qwen3.5-4B-3D-Coder</a>: 4,146 synthetic examples (3,933 train / 213 val, 41 domains), teacher MiniMax M3.1 Flash, each example = prompt + thinking trace + full code response, dataset MIT, base Qwen3.5-4B. Its lesson is the <em>shape</em>, not the topic.</p>
+
+  <div class="warn"><strong>⚠ Read this first:</strong> Full fine-tuning is <strong>not feasible on 8 GB VRAM</strong> — even a 4B full FT needs ~64–96 GB for weights + gradients + Adam states (9B: 150 GB+). ccore's own training time is conflicting in secondary sources (16h vs ~60h on a 96 GB RTX PRO 6000 — the full technical report wasn't fully read, so treat both as unverified). Your realistic route is <strong>QLoRA on free Colab T4 (16 GB)</strong>. Also note ccore's pitfalls: SFT imitates the teacher's format, not its reasoning — an independent test found 0/3 raw scenes ran unpatched, 3/3 only after a self-repair loop; no benchmark, gallery only; and the MTP head mismatch means LM Studio MTP must be disabled.</div>
+
+  <div style="height:16px"></div>
+  <div class="steps">
+    <div class="step"><b>STEP 1 — BASE</b><h4>Fine-tune Qwen3.5-4B, even if Ornith drives</h4><p>Start from the <em>instruct</em> checkpoint <span class="mono">Qwen/Qwen3.5-4B</span> (or Unsloth's 4-bit build). Ornith's custom <span class="mono">qwen3_xml</span> parser/template makes merging/export harder — use Qwen for round 1, A/B against Ornith, consider Ornith as FT base only in round 2. Train <strong>only a LoRA adapter</strong>, base frozen.</p></div>
+    <div class="step"><b>STEP 2 — DATA</b><h4>200–500 pairs from your own merged PRs</h4><ul style="margin:6px 0;padding-left:18px"><li>Issue + failing log / test → fixed diff (≤~200 lines), only red→green PRs</li><li>30–40% security pairs: SAST / audit alert → minimal fix + 1-line why</li><li>10–20% negative pairs: vulnerable code → why not + correct version</li><li>Format like ccore: prompt + short trace (3–8 lines: locate, reproduce, root cause, fix, verify) + diff only</li><li>80 / 10 / 10 split — never train on your 10 eval tasks</li></ul></div>
+    <div class="step"><b>STEP 3 — TRAIN ON COLAB</b><h4>QLoRA + Unsloth on T4</h4><p>Free T4 fits 4B QLoRA in ~10 GB (9B tight at 12–14 GB). Local 8 GB can do 4B at batch 1 / seq 2K but is 2–4× slower and OOM-prone with Chrome/VS Code open. Checkpoint to Drive every ~100 steps — Colab caps at ~12h, disconnects after ~90 min idle.</p></div>
+  </div>
+
+  <h3 style="margin:22px 0 10px">Hyperparameters — starting point, tune only LR + epochs</h3>
+  <div style="overflow:auto;border-radius:12px"><table class="hp"><thead><tr><th>Param</th><th>Value</th><th>Notes</th></tr></thead><tbody>
+    <tr><td class="mono">Base</td><td class="mono">unsloth/Qwen3.5-4B-bnb-4bit</td><td>NF4, load_in_4bit, fp16 on T4</td></tr>
+    <tr><td class="mono">LoRA r / α / dropout</td><td class="mono">16 / 32 / 0</td><td>r=32/α=64 only if &gt;400 pairs and val loss plateaus</td></tr>
+    <tr><td class="mono">Target modules</td><td class="mono">q,k,v,o,gate,up,down_proj</td><td>All linear. Don't train embeddings / lm_head on 200–500 pairs</td></tr>
+    <tr><td class="mono">LR / schedule</td><td class="mono">2e-4 (4B) · 1e-4 (9B), cosine</td><td>Warmup 0.05. Never &gt;5e-4 for QLoRA</td></tr>
+    <tr><td class="mono">Seq len</td><td class="mono">4096 (2048 if OOM)</td><td>Train on completion only — mask the prompt</td></tr>
+    <tr><td class="mono">Epochs / batch</td><td class="mono">2–3 epochs · eff. batch 16</td><td>Per-device 2 × grad accum 8. &gt;3 epochs memorises</td></tr>
+    <tr><td class="mono">Optimiser</td><td class="mono">adamw_8bit + grad ckpt</td><td>Saves ~30–60% VRAM — essential on T4</td></tr>
+  </tbody></table></div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div class="card"><h3>Eval before / after — same 10 tasks, not vibes</h3><p>Freeze 10 real repo tasks <em>before</em> training: 5 bug-fix, 3 security-fix, 2 refactor, each with a failing test / <span class="mono">tsc --noEmit</span> / linter gate. Same prompt, temp 0.6, 1 shot. Score: tests pass red→green with no regressions, tsc clean, diff size (smaller is better), tool-call success (valid JSON/XML, no hallucinated API), no new SAST finding or secret in the diff.</p><p><strong>Ship only if:</strong> ≥7/10 pass vs base, diff not larger, tool failures not worse, val loss improved. If format wins but general coding drops, add 20% general pairs and retrain — that's the ccore forgetting pitfall.</p></div>
+    <div class="notdo"><h3>What NOT to do</h3><ul style="margin:6px 0;padding-left:18px"><li>Full FT of 7B+ on 8 GB — OOM, won't finish</li><li>LoRA r=64+ / LR 5e-4+ on 200 pairs — memorisation + template drift</li><li>Training on eval tasks, or on unedited teacher output</li><li>Shipping a merge without re-exporting the chat template / disabling MTP</li><li>Training only on fixed code with no failing log — model never learns diagnosis</li><li>Judging by loss alone — loss can fall while diff quality falls</li></ul></div>
+  </div>
+
+  <h2 class="section">每部 Top 10 模型嘅 Fine-tune 方向</h2>
+  <p class="ft-intro">以下順序同數值同研究報告 Top 10 完全一致，唔重複 Top 50 表。每部列 2–3 個<strong>具體</strong>方向，原因扣連佢喺 8GB VRAM 嘅 size / quant fit、dense vs MoE active params、tool-calling / agentic 分數、context length、licence 或 template；方向全部對返你自己嘅 repos 同學習。標示為 vendor 嘅分數即係<strong>未有獨立驗證</strong>，未知即係報告搵唔到、冇作數。</p>
+  <div class="ft-list">
+
+    <article class="ft-card">
+      <div class="ft-head"><span class="ft-num">1</span><div class="ft-title"><strong>Ornith-1.5-9B</strong><div class="ft-spec">Dense 9B · IQ4_XS ~5.2 GB · ~6.7 GB VRAM @8K · 262K ctx · MIT<br>SWE-Ver 70.6 · Terminal-Bench 2.1 47.0 · MCP-Atlas 54.2 · Toolathlon 41.2 · BFCL 未知</div></div><span class="ft-badge vendor">全部 vendor-reported · 未驗證</span></div>
+      <ul class="ft-dirs">
+        <li><b>Climbing app bug-fix subagent — issue + failing log → 最細 diff</b><p>原因：同一個 harness 下 agentic 分數係 clean-fit 之中最高，Toolathlon / MCP-Atlas 顯示佢最識用工具。</p><p class="dataset"><b>Dataset</b> 你已 merge 嘅 climbing PR（例如 #536 / #534 / #541 同 20-PR run 嘅 fix），只取 test 由紅變綠嘅 pair。</p></li>
+        <li><b>Perihel / Aphelion harness 嘅 audit / security review — finding → minimal fix</b><p>原因：Terminal-Bench 分數最高，識跑 terminal check 再改 code；thinking mode 可以關閉，適合短 diff。</p><p class="dataset"><b>Dataset</b> CodeQL / npm audit finding → minimal fix + 一句 why。</p></li>
+        <li><b>COMP4021 tank-duel JS diff review — 短而準嘅 diff，temp 0.6</b><p>用嚟覆核 tank-duel 嘅細 JS 改動，唔使長篇解釋。</p></li>
+      </ul>
+      <div class="ft-not"><b>唔啱：</b>做第一個 FT base —— 佢嘅 custom template / parser 令 merge / export 較麻煩；第一輪 FT 應該用 Qwen3.5-4B 做 base。</div>
+    </article>
+
+    <article class="ft-card">
+      <div class="ft-head"><span class="ft-num">2</span><div class="ft-title"><strong>Qwen3.5-9B</strong><div class="ft-spec">Dense 9.7B · IQ4_XS 5.17 GB · ~6.7 GB VRAM @8K · 262K ctx · Apache 2.0<br>BFCL-V4 66.1 · TAU2 79.1 (vendor) · LiveCodeBench v6 65.6 vendor / 75.4 JetBrains Pi · SWE-Ver 50.0 JetBrains Pi / 53.2 Ornith table</div></div><span class="ft-badge vendor">Vendor 為主</span></div>
+      <ul class="ft-dirs">
+        <li><b>Perihel / Aphelion 嘅 tool-calling / agentic harness subagent</b><p>原因係 clean-fit 之中 tool 證據最強（BFCL 66.1、TAU2 79.1），而且 qwen3_coder parser 經過實戰。</p><p class="dataset"><b>Dataset</b> Perihel tick / sync 失敗嘅 tool-call trace → 正確嘅 tool 順序。</p></li>
+        <li><b>FYP backend（Supabase + JS）fix pairs</b><p>262K ctx 可以成個 repo 讀晒，啱要睇晒前後文嘅 backend fix。</p><p class="dataset"><b>Dataset</b> FYP 嘅 PR，issue + failing test → diff。</p></li>
+        <li><b>COMP4021 JS 學習 tutor</b><p>Explain-then-fix pair，嚟自你自己嘅 study notes —— 先解釋概念，再出修正。</p></li>
+      </ul>
+      <div class="ft-not"><b>唔啱：</b>單獨做 hard multi-file refactor —— SWE-Ver 約 50，喺 shared harness 上明顯低過 Ornith 嘅 70.6。</div>
+    </article>
+
+    <article class="ft-card">
+      <div class="ft-head"><span class="ft-num">3</span><div class="ft-title"><strong>Qwen3.5-4B</strong><div class="ft-spec">Dense 4.2B · Q4_K_M 2.74 GB · ~4.1 GB VRAM @8K · 262K ctx · Apache 2.0<br>BFCL-V4 50.3 · TAU2 79.9 · LiveCodeBench v6 55.8 (vendor)</div></div><span class="ft-badge vendor">Vendor</span></div>
+      <ul class="ft-dirs">
+        <li><b>Router / triage — 將任務分類（bug / security / refactor / 問題）再派去 driver</b><p>原因：TAU2 79.9 實際上高過 9B 嘅 79.1，而且只係用 4.1 GB VRAM，可以同 driver 一齊跑。</p><p class="dataset"><b>Dataset</b> 你嘅 issue label + routing 決定。</p></li>
+        <li><b>第一個 fine-tune base — 跟 ccore 模板，喺免費 Colab T4 做 QLoRA，200–500 個 pair</b><p>原因：最平嘅 FT base（4B，Q4_K_M 2.74 GB），同 driver 同一個 family / template，交接乾淨。</p><p class="dataset"><b>Dataset</b> Issue + failing log → fixed diff（climbing app、food-truck game）。</p></li>
+        <li><b>快速 autocomplete / commit message + PR description writer</b><p>細、快、常開，啱做呢啲短輸出。</p></li>
+      </ul>
+      <div class="ft-not"><b>唔啱：</b>單獨做 hard refactor（LiveCodeBench 55.8），亦唔可以做唯一嘅 security reviewer。</div>
+    </article>
+
+    <article class="ft-card">
+      <div class="ft-head"><span class="ft-num">4</span><div class="ft-title"><strong>Mellum2.1-12B-A2.5B-Thinking</strong><div class="ft-spec">MoE 12B / 2.5B active · MXFP4_MOE 7.0 GB · ~7.3 GB VRAM @8K，tight · 131K ctx · Apache 2.0<br>SWE-Ver 47.0 · LiveCodeBench v6 82.0 · BFCL v4 62.3 · Terminal-Bench 2.1 17.4</div></div><span class="ft-badge vendor">全部 vendor</span></div>
+      <ul class="ft-dirs">
+        <li><b>COMP3211 / EMIA4110 ML Python code generation</b><p>原因係 LiveCodeBench v6 82.0 係 Top 10 之中最高（vendor），而且只係用 2.5B active，decode 快。</p><p class="dataset"><b>Dataset</b> 你嘅 EMIA4110 / COMP3211 習作 → 可行 solution + 短 trace。</p></li>
+        <li><b>Climbing app 嘅 explore-repo-then-edit agent</b><p>JetBrains 用真實 repo 做 RL post-training，專為 explore / edit / shell / check 自己改動而設。</p><p class="dataset"><b>Dataset</b> Repo 探索 trace → 已驗證嘅 edit。</p></li>
+        <li><b>Thinking mode brainstorming</b><p>131K ctx + thinking checkpoint，啱要諗深啲嘅設計問題。</p></li>
+      </ul>
+      <div class="ft-not"><b>唔啱：</b>做 daily driver —— MXFP4_MOE 係 niche quant，要先驗證 llama.cpp 支援，~7.3 GB 完全冇 headroom；Terminal-Bench 2.1 得 17.4，terminal 工作較弱。</div>
+    </article>
+
+    <article class="ft-card">
+      <div class="ft-head"><span class="ft-num">5</span><div class="ft-title"><strong>Gemma 4 12B Unified</strong><div class="ft-spec">Dense 12.0B · IQ4_XS ~6.0 GB est · ~7.0 GB VRAM @8K · 256K ctx · Apache 2.0<br>LiveCodeBench v6 72.0 · MMLU-Pro 77.2 (vendor) · SWE-Ver 未知，Google 冇 publish</div></div><span class="ft-badge vendor">Vendor · SWE 未知</span></div>
+      <ul class="ft-dirs">
+        <li><b>Climbing app + food-truck game 嘅 UI / visual review — 餵一張 failing UI 截圖 → fix diff</b><p>原因：encoder-free multimodal，可以直接讀圖；LiveCodeBench 72.0 顯示一般 coding 唔弱。</p><p class="dataset"><b>Dataset</b> 截圖 + bug report → CSS / JS diff，嚟自你嘅 UI fix PR（#556–#562）。</p></li>
+        <li><b>寫作：study notes / COMP4021 解釋</b><p>MMLU-Pro 77.2，一般知識強。</p><p class="dataset"><b>Dataset</b> 你嘅 notes → polished explainer。</p></li>
+        <li><b>FYP design doc brainstorming</b><p>用 256K ctx 一次過睇晒設計文件再發想。</p></li>
+      </ul>
+      <div class="ft-not"><b>唔啱：</b>做 agentic tool-calling subagent —— 冇 SWE-bench 分數，agentic 能力係未知唔係已證明；Gemma 嘅 tool-calling 喺 OpenCode / Cline 冇 Qwen 咁經實戰。</div>
+    </article>
+
+    <article class="ft-card">
+      <div class="ft-head"><span class="ft-num">6</span><div class="ft-title"><strong>Ministral 3 8B</strong><div class="ft-spec">Dense 8.9B · Q4_K_M ~5.5 GB est · ~6.5 GB VRAM @8K · 256K ctx · Apache 2.0<br>Vision + native function calling + JSON · coding / agentic 分數完全搵唔到</div></div><span class="ft-badge unknown">分數未知 · 未驗證</span></div>
+      <ul class="ft-dirs">
+        <li><b>Aphelion / Perihel job dispatch 嘅 function-calling subagent</b><p>原因係 native function calling + JSON，256K ctx，clean fit。</p><p class="dataset"><b>Dataset</b> Job spec → tool-call sequence。</p></li>
+        <li><b>Vision-assisted triage — climbing app UI 截圖或者 error 截圖 → 分類 / routing</b><p class="dataset"><b>Dataset</b> 截圖 + issue → label。</p></li>
+        <li><b>短寫作 / brainstorming</b><p>輕量文字任務，唔使已證明嘅 coding 分數。</p></li>
+      </ul>
+      <div class="ft-not"><b>唔啱：</b>任何需要已證明 coding 分數嘅工作 —— 完全冇 coding / agentic 分數，要先喺你嘅 10 個任務上測試先可以採用；唔係 FT base。</div>
+    </article>
+
+    <article class="ft-card">
+      <div class="ft-head"><span class="ft-num">7</span><div class="ft-title"><strong>Granite 4.2 8B</strong><div class="ft-spec">Dense 8B · Q4_K_M ~4.8 GB est · ~5.8 GB VRAM @8K · 128K ctx，可擴至 512K · Apache 2.0<br>SWE-Ver 47.67 · BFCL v4 52.39 (vendor IBM) · reasoning-before-tool-calls 設計</div></div><span class="ft-badge vendor">Vendor IBM</span></div>
+      <ul class="ft-dirs">
+        <li><b>Security / audit review</b><p>原因係 reasoning-before-tool-calls 設計 + IBM 喺 SWE / terminal / search 做 agent RL；SWE-Ver 47.67 同 Mellum2.1 打和。</p><p class="dataset"><b>Dataset</b> SAST / CodeQL finding → minimal fix + why（Perihel、FYP Supabase RLS）。</p></li>
+        <li><b>Terminal-check subagent — 跑 read-only check（tsc、tests、npm audit）再提 diff</b><p class="dataset"><b>Dataset</b> Failing check output → fix。</p></li>
+        <li><b>COMP3211 reasoning 任務</b><p>內置 thinking，啱要逐步推理嘅功課題。</p></li>
+      </ul>
+      <div class="ft-not"><b>唔啱：</b>Multimodal —— 純文字，冇 vision，讀唔到 UI 截圖；BFCL 52.39 同 3B 版（52.41）差唔多，tool-calling 進步有限。</div>
+    </article>
+
+    <article class="ft-card">
+      <div class="ft-head"><span class="ft-num">8</span><div class="ft-title"><strong>Gemma 4 E4B</strong><div class="ft-spec">Dense 8B total / 4.5B effective · Q4_K_M ~4.5–5 GB est · ~5.5–6.5 GB VRAM @8K · 128K ctx · Apache 2.0<br>LiveCodeBench v6 69.4 (vendor) · SWE-Ver 23.0 (JetBrains Pi) —— 弱</div></div><span class="ft-badge vendor">Vendor + Pi</span></div>
+      <ul class="ft-dirs">
+        <li><b>Multimodal triage sidecar — audio + image + text；KV cache 最輕（32K ctx &lt;0.5 GB）</b><p>例如語音 bug report → 結構化 issue。</p></li>
+        <li><b>截圖分類 — UI bug 截圖 → 一句 issue summary</b><p>只做分類同摘要，唔寫 code。</p></li>
+        <li><b>同 Qwen3.5-4B router 並行嘅平價第二 sidecar</b><p>兩個 sidecar 分工：一個文字 routing，一個多模態分類。</p></li>
+      </ul>
+      <div class="ft-not"><b>唔啱：</b>寫 code / fix —— SWE-Ver 23.0，太弱，絕對唔可以無監督寫 diff。</div>
+    </article>
+
+    <article class="ft-card">
+      <div class="ft-head"><span class="ft-num">9</span><div class="ft-title"><strong>GLM-4.7-Flash</strong><div class="ft-spec">MoE 30B / 3B active · IQ2_XXS / Q2_K ~9–11 GB · ~7 GB VRAM + ~4 GB RAM spill · 202,752 ctx · MIT<br>SWE-Ver 59.2 · τ²-Bench 79.5 · LiveCodeBench v6 64.0 (vendor) · spill decode 預計 5–15 tok/s，未量度</div></div><span class="ft-badge spill">SPILL · Vendor</span></div>
+      <ul class="ft-dirs">
+        <li><b>Multi-step agentic audit 實驗 — τ²-Bench 79.5（multi-step tools）</b><p>用你嘅 10 個 eval 任務測試 3B-active MoE 係咪贏過 9B dense。</p><p class="dataset"><b>Dataset</b> 報告 §4 嘅 10 個真實 repo 任務。</p></li>
+        <li><b>長 context brainstorming — 202,752 ctx</b><p>可以一次過放晒 FYP + climbing app 嘅 context 做設計 brainstorming（spill 可以接受，離線、過夜跑）。</p></li>
+        <li><b>Teacher — 為 QLoRA dataset 起草 thinking trace（之後要人手逐條改）</b><p>慢 decode 換 trace 草稿，只做離線工序。</p></li>
+      </ul>
+      <div class="ft-not"><b>唔啱：</b>Daily driver —— spill decode 慢而且唔穩定、早期 GGUF 有 tool bug、長 context tool call 會散；引述嘅分數係 Q4，IQ2 會有質素下降。</div>
+    </article>
+
+    <article class="ft-card">
+      <div class="ft-head"><span class="ft-num">10</span><div class="ft-title"><strong>Qwen3.6-35B-A3B</strong><div class="ft-spec">MoE 36B / 3B active · IQ2_XXS ~12.3 GB · ~7 GB VRAM + ~5.3 GB RAM spill · 262K ctx · Apache 2.0<br>SWE-Ver 73.4 · Terminal-Bench 2.0 51.5 (vendor) · spill decode 預計 5–15 tok/s，未量度</div></div><span class="ft-badge spill">SPILL · Vendor</span></div>
+      <ul class="ft-dirs">
+        <li><b>Capability ceiling 實驗 — 同 Ornith 喺同一 10 個任務 A/B</b><p>睇 MoE 係咪值得 spill。SWE-Ver 73.4 係 spill 可行之中最強。</p></li>
+        <li><b>過夜 teacher — 機器閒置時起草 trace / review diff，為 FT dataset 服務</b><p>慢 decode 過夜可以接受。</p></li>
+        <li><b>最難嘅 multi-file refactor 測試 — 262K ctx（喺呢部機要 cap 喺 8K）</b><p>只做上限測試，唔做日常。</p></li>
+      </ul>
+      <div class="ft-not"><b>唔啱：</b>日常使用 —— ~5 GB spill、預計 5–15 tok/s、IQ2 質素下降；262K ctx 喺呢部機用唔到。</div>
+    </article>
+  </div>
+
+  <div class="ft-howto">
+    <h3>點樣 fine-tune（跟報告 §4）</h3>
+    <p>唔好 full FT —— 8GB VRAM 做唔到；用 <strong>QLoRA 喺免費 Colab T4（16GB）</strong>，第一輪 base 用 <strong>Qwen3.5-4B</strong>（就算 driver 係 Ornith）。Dataset <span class="mono">200–500</span> 個 pair（issue + failing log → fixed diff，嚟自自己已 merge 嘅 PR，<span class="mono">30–40%</span> 係 security fix pair，<span class="mono">10–20%</span> negative pair），<span class="mono">r=16、alpha=32、lr 2e-4、seq len 4096、2–3 epochs</span>，eval 用同一 10 個真實 repo 任務（tsc + tests 通過先算贏）。</p>
+  </div>
+
+  <h2 class="section">What couldn't be verified</h2>
+  <div class="card">
+    <ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7">
+      <li><strong>Ornith scores:</strong> no independent reproduction found; BenchLM keeps the family unranked. Treat all Ornith numbers as vendor claims.</li>
+      <li><strong>Tok/s on 8 GB Windows:</strong> no published measurement for Ornith-9B, Qwen3.5-9B/4B, Mellum2.1, Ministral 3 or Granite 4.2. Figures in the top 10 are labelled unmeasured / estimate or measured on other hardware (RTX 5090, Mac).</li>
+      <li><strong>ccore training time:</strong> 16h vs ~60h conflict — unresolved.</li>
+      <li><strong>Qwen3-Coder-30B SWE-Ver:</strong> 78.8% in some roundups vs ~50% (OpenHands-Eval, community) — conflicting, treated as unknown.</li>
+      <li><strong>IQ2/IQ3 file sizes</strong> for many MoEs are estimated (params × bits), not read from every HF file listing — verify the exact file before downloading. Rows marked “est” in the research are estimates.</li>
+      <li><strong>LFM licences:</strong> LiquidAI licence, not Apache/MIT — check the card before commercial use. Liquid's own card says LFM2.5-1.2B-Thinking is “not recommended for programming”.</li>
+      <li><strong>Qwen3.5-9B Q4_K_M VRAM:</strong> 6.8 GB vs 7.3–7.4 GB @8K in different calculators — IQ4_XS is the safe pick either way.</li>
+      <li><strong>Inkling (21 Nov):</strong> ggml-org IQ4_NL / Q8_0 file sizes unverified; whether Unsloth's GGUFs match the merged b12600 layout or the PR #32695 layout is unverified; whether --n-cpu-moe / --moe-cache-mib work on the looped build is unverified; no tok/s on any 8 GB consumer GPU; no independent benchmark (released 20 Nov 2026); Ollama / LM Studio support on Windows unconfirmed.</li>
+      <li><strong>Bolt (21 Nov):</strong> NVIDIA's 3.5 / 4.3 GB VRAM figures vs the 6.18 GB weight file — unresolved discrepancy; desktop 8 GB tok/s unmeasured (only Jetson Orin Nano 8 GB at 15.5 tok/s published); no safety evaluation published.</li>
+      <li><strong>Bonsai 2 (21 Nov):</strong> 8K / 32K peak VRAM on an 8 GB desktop GPU is estimated from the v1 peak table, not measured; whether the Q2_0 file lives in the main HF repo or a separate repo is conflicting (card vs docs); native LM Studio support not confirmed; no independent benchmark replication; 8 GB tok/s figures are single community reports.</li>
+      <li><strong>Exact GPU model unknown:</strong> tok/s varies significantly between e.g. an RTX 4060 (272 GB/s) and an RTX 5060 (448 GB/s); all fit estimates assume ~7.0–7.3 GB usable VRAM.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <h3>Sources — Hugging Face (top 10 + ccore)</h3>
+    <ul class="sources">
+      <li><a href="https://huggingface.co/ornith-ai/Ornith-1.5-9B" target="_blank" rel="noopener">ornith-ai/Ornith-1.5-9B</a> · <a href="https://huggingface.co/ornith-ai/Ornith-1.5-9B-GGUF" target="_blank" rel="noopener">GGUF</a></li>
+      <li><a href="https://huggingface.co/Qwen/Qwen3.5-9B" target="_blank" rel="noopener">Qwen/Qwen3.5-9B</a> · <a href="https://huggingface.co/unsloth/Qwen3.5-9B-GGUF" target="_blank" rel="noopener">GGUF (unsloth)</a></li>
+      <li><a href="https://huggingface.co/Qwen/Qwen3.5-4B" target="_blank" rel="noopener">Qwen/Qwen3.5-4B</a> · <a href="https://huggingface.co/unsloth/Qwen3.5-4B-GGUF" target="_blank" rel="noopener">GGUF (unsloth)</a></li>
+      <li><a href="https://huggingface.co/JetBrains/Mellum2.1-12B-A2.5B-Thinking" target="_blank" rel="noopener">JetBrains/Mellum2.1-12B-A2.5B-Thinking</a></li>
+      <li><a href="https://huggingface.co/google/gemma-4-12B-it" target="_blank" rel="noopener">google/gemma-4-12B-it</a> · <a href="https://huggingface.co/google/gemma-4-E4B-it" target="_blank" rel="noopener">Gemma 4 E4B</a></li>
+      <li><a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512" target="_blank" rel="noopener">mistralai/Ministral-3-8B-Instruct-2512</a></li>
+      <li><a href="https://huggingface.co/ibm-granite/granite-4.2-8b" target="_blank" rel="noopener">ibm-granite/granite-4.2-8b</a></li>
+      <li><a href="https://huggingface.co/zai-org/GLM-4.7-Flash" target="_blank" rel="noopener">zai-org/GLM-4.7-Flash</a></li>
+      <li><a href="https://huggingface.co/Qwen/Qwen3.6-35B-A3B" target="_blank" rel="noopener">Qwen/Qwen3.6-35B-A3B</a> · <a href="https://huggingface.co/Qwen/Qwen3.8-27B" target="_blank" rel="noopener">Qwen3.8-27B</a></li>
+      <li><a href="https://huggingface.co/ccore/Qwen3.5-4B-3D-Coder" target="_blank" rel="noopener">ccore/Qwen3.5-4B-3D-Coder</a> · <a href="https://huggingface.co/datasets/ccore/ThreeJS-3D-Scenes" target="_blank" rel="noopener">dataset: ccore/ThreeJS-3D-Scenes</a></li>
+    </ul>
+    <h3>Sources — 21 Nov update (Inkling, Bolt, Bonsai)</h3>
+    <ul class="sources">
+      <li><a href="https://thinkingmachines.ai/news/inkling-2-mini/" target="_blank" rel="noopener">Inkling-2-Mini announcement — Thinking Machines</a> · <a href="https://huggingface.co/thinkingmachines/Inkling-2-Mini" target="_blank" rel="noopener">HF card</a></li>
+      <li><a href="https://huggingface.co/unsloth/Inkling-2-Mini-GGUF" target="_blank" rel="noopener">Inkling GGUF (unsloth)</a> · <a href="https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF" target="_blank" rel="noopener">Inkling GGUF (AtomicChat — loop-support split, file sizes)</a></li>
+      <li><a href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB" target="_blank" rel="noopener">nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB</a> · <a href="https://research.nvidia.com/labs/nemotron/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB/" target="_blank" rel="noopener">NVIDIA research page (VRAM / tok/s)</a></li>
+      <li><a href="https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf" target="_blank" rel="noopener">prism-ml/Ternary-Bonsai-2-27B-gguf</a> · <a href="https://prismml.com/news/bonsai-2-27b" target="_blank" rel="noopener">Bonsai 2 launch — PrismML</a> · <a href="https://docs.prismml.com/get-started/introduction" target="_blank" rel="noopener">PrismML docs</a></li>
+      <li><a href="https://huggingface.co/prism-ml/Bonsai-27B-gguf" target="_blank" rel="noopener">Bonsai v1 1-bit</a> · <a href="https://huggingface.co/prism-ml/Ternary-Bonsai-27B-gguf" target="_blank" rel="noopener">Bonsai v1 ternary</a> · <a href="https://prismml.com/news/prismml-releases-bonsai-27b" target="_blank" rel="noopener">v1 launch (14 Jul 2026)</a></li>
+      <li><a href="https://ollama.com/library/bonsai-2:27b-q2_0" target="_blank" rel="noopener">Bonsai 2 on Ollama (Q2_0, 8.3 GB)</a> · <a href="https://llamaperf.com/model/bonsai-2" target="_blank" rel="noopener">Bonsai 2 8 GB community tok/s — llamaperf</a></li>
+    </ul>
+    <p>21 Nov update researched 21 Nov 2026. Inkling, Bolt and Bonsai 2 scores are vendor-reported with no independent replication found; Bonsai 2 fit figures are estimates from the v1 peak table; Inkling and Bolt desktop-8GB tok/s are unmeasured.</p>
+    <p>Benchmark sources as flagged in the text: Qwen / Ornith / GLM / Google / IBM / JetBrains model cards (vendor), Vals AI mini-SWE-agent sweep 2026-08-20, JetBrains Pi harness, Kwaipilot Claude Code harness, Atomic Chat RTX 5090 measurements, Unsloth memory tables. Research read 19–20 Nov 2026. File sizes marked est. are calculated, not measured — check the GGUF repo file list before you download.</p>
+    <p>Your current pick, Ornith 1.5 9B at Q4_K_M (~5.9 GB in your plan), still holds up — just switch to IQ4_XS (~5.2 GB) for real headroom at 8K context.</p>
+  </footer>
+</div>
+
+<script>
+var TOP10=[
+{n:1,name:"Ornith-1.5-9B — IQ4_XS",repo:"ornith-ai/Ornith-1.5-9B",pill:"CLEAN",cls:"clean",meta:"Dense 9B • MIT • 262K ctx • ~6.7 GB VRAM @8K",why:"Highest agentic scores of any clean fit on a shared harness: SWE-Ver 70.6, SWE-Pro 47.5, Terminal-Bench 2.1 47.0, MCP-Atlas 54.2, Toolathlon 41.2 (all vendor, Ornith/OpenHands + Claude Code). Official GGUF + Ollama tag.",cmd:"ollama run ornith-1.5:9b\nllama-server -hf ornith-ai/Ornith-1.5-9B-GGUF:IQ4_XS -c 8192 --temp 0.6 --top-p 0.95 --top-k 20 --jinja -fa on",speed:"Unmeasured on 8 GB Windows. Ceiling ~69 tok/s on a ~360 GB/s card ÷ 5.2 GB; expect 30–50 tok/s.",risk:"Vendor-only scores, no safety card, thinking-on-by-default can bloat short diffs — set enable_thinking=false / temp 0.6 for diff tasks and test tool calls in your harness first."},
+{n:2,name:"Qwen3.5-9B — IQ4_XS (conservative #1)",repo:"Qwen/Qwen3.5-9B",pill:"CLEAN",cls:"clean",meta:"Dense 9.7B • Apache 2.0 • 262K ctx • ~6.7 GB VRAM @8K",why:"Best tool evidence in the clean-fit class: BFCL-V4 66.1, TAU2 79.1 (vendor Qwen card). SWE-Ver 50.0 (JetBrains Pi, independent-ish), LiveCodeBench 65.6 (V) / 75.4 (JetBrains). Mature llama.cpp/Ollama support.",cmd:"ollama run qwen3.5:9b\nllama-server -hf unsloth/Qwen3.5-9B-GGUF:IQ4_XS -c 8192 --temp 0.6 --top-p 0.95 --top-k 20 --jinja -fa on",speed:"Unmeasured on 8 GB Windows. Aggregator lists 82–123 tok/s at Q4_K_M — hardware unstated, treat as estimate.",risk:"SWE ~50–53, well below Ornith on shared harnesses. Q4_K_M is tight — use IQ4_XS. Prefer llama.cpp/Ollama with --jinja."},
+{n:3,name:"Qwen3.5-4B — Q4_K_M (also #1 sidecar)",repo:"Qwen/Qwen3.5-4B",pill:"CLEAN",cls:"clean",meta:"Dense 4.2B • Apache 2.0 • 262K ctx • ~4.1 GB VRAM @8K",why:"TAU2 79.9 beats the 9B, BFCL 50.3, LCB 55.8 (vendor). Tiny, fast, cheap to fine-tune, same template family as #2 — ideal router that hands off to the driver.",cmd:"ollama run qwen3.5:4b\nllama-server -hf unsloth/Qwen3.5-4B-GGUF:Q4_K_M -c 8192 --temp 0.6 --top-p 0.95 --jinja -fa on",speed:"Unmeasured on 8 GB Windows. Expect 60–100+ tok/s (ceiling ~130 tok/s).",risk:"LCB 55.8 — triage/router, not a solo driver for hard multi-file refactors."},
+{n:4,name:"Mellum2.1-12B-A2.5B-Thinking — MXFP4_MOE",repo:"JetBrains/Mellum2.1-12B-A2.5B-Thinking",pill:"TIGHT",cls:"tight",meta:"MoE 12B / 2.5B active • Apache 2.0 • 131K ctx • ~7.3 GB VRAM (MXFP4 only)",why:"Only MoE that almost fits cleanly. JetBrains RL in real repos: SWE-Ver 47.0, LCB v6 82.0, BFCL v4 62.3 (vendor, Pi harness). Built for agent work: explore, edit, shell, check own changes.",cmd:"llama-server -hf JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF:MXFP4_MOE -c 8192 --temp 0.6 --top-p 0.95 --top-k 20 --jinja\nollama run hf.co/JetBrains/Mellum2.1-12B-A2.5B-Thinking-GGUF:MXFP4_MOE",speed:"Unmeasured. JetBrains claims ~2× Qwen3.5-9B serving throughput; no consumer-GPU tok/s published.",risk:"No official Ollama library tag found. MXFP4_MOE is niche — verify llama.cpp support on your build. Q4_K_M (8.1 GB) does not fit. All scores vendor-only."},
+{n:5,name:"Gemma 4 12B Unified — IQ4_XS",repo:"google/gemma-4-12B-it",pill:"TIGHT / CLEAN at IQ4_XS",cls:"tight",meta:"Dense 12B • Apache 2.0 • 256K ctx • ~7.0 GB VRAM @IQ4_XS",why:"LCB v6 72.0, MMLU-Pro 77.2 (vendor Google). Encoder-free text+image+audio — feed it a screenshot of a failing UI.",cmd:"ollama run gemma4:12b\nllama-server -hf unsloth/gemma-4-12B-it-GGUF:IQ4_XS -c 8192 --temp 0.6 --top-p 0.95 --jinja",speed:"Measured on RTX 5090 (not 8 GB): 145.4 tok/s at Q4_K_M (Atomic Chat). On 8 GB at IQ4_XS estimate 50–80 tok/s, unmeasured.",risk:"No SWE-bench published for 12B — agentic ability is unknown, not proven. Q4_K_M doesn't fit cleanly."},
+{n:6,name:"Ministral 3 8B — Q4_K_M",repo:"mistralai/Ministral-3-8B-Instruct-2512",pill:"CLEAN",cls:"clean",meta:"Dense 8.9B • Apache 2.0 • 256K ctx • ~6.5 GB VRAM",why:"Clean fit, vision + native function calling + JSON, official GGUF/Ollama. Ranked on fit + tool-calling design.",cmd:"ollama run ministral-3:8b\nllama-server -hf mistralai/Ministral-3-8B-Instruct-2512-GGUF:Q4_K_M -c 8192 --temp 0.6 --top-p 0.95 --jinja",speed:"Unmeasured.",risk:"No coding/agentic scores found at all — test on your 10 tasks before adopting."},
+{n:7,name:"Granite 4.2 8B — Q4_K_M",repo:"ibm-granite/granite-4.2-8b",pill:"CLEAN",cls:"clean",meta:"Dense 8B • Apache 2.0 • 128K ctx • ~5.8 GB VRAM",why:"Built-in thinking, reasoning-before-tool-calls. SWE-Ver 47.67, BFCL v4 52.39 (vendor IBM). Essentially tied with Mellum2.1 on SWE.",cmd:"ollama run granite4.2:8b\nllama-server -hf ibm-granite/granite-4.2-8b-GGUF:Q4_K_M -c 8192 --temp 0.6 --top-p 0.95 --jinja",speed:"Unmeasured.",risk:"BFCL 8B ≈ 3B (52.39 vs 52.41) — extra agent training didn't move tool-calling. Text-only, no vision."},
+{n:8,name:"Gemma 4 E4B — Q4_K_M",repo:"google/gemma-4-E4B-it",pill:"CLEAN — sidecar only",cls:"clean",meta:"8B total / 4.5B effective • Apache 2.0 • 128K ctx • ~5.5–6.5 GB VRAM",why:"Clean fit, audio+image+text, lightest KV measured (32K ctx <0.5 GB). Useful second sidecar when the router needs to hear/read something.",cmd:"ollama run gemma4:e4b\nllama-server -hf unsloth/gemma-4-E4B-it-GGUF:Q4_K_M -c 8192 --jinja",speed:"Unmeasured on 8 GB.",risk:"SWE-Ver 23.0 (JetBrains Pi) — too weak to be a coder. Sidecar only."},
+{n:9,name:"GLM-4.7-Flash — IQ2_XXS / Q2_K (spill)",repo:"zai-org/GLM-4.7-Flash",pill:"SPILL",cls:"spill",meta:"MoE 30B / 3B active • MIT • 202K ctx • ~4 GB RAM spill",why:"Best SWE-Ver (59.2, vendor) of any 30B MoE, τ²-Bench 79.5. Cheapest MoE spill test — stack ~16–18 GB passes the RAM rule.",cmd:"ollama run glm-4.7-flash\nllama-server -hf unsloth/GLM-4.7-Flash-GGUF:IQ2_XXS -c 8192 --temp 1.0 --top-p 0.95 --min-p 0.01 --jinja",speed:"Community: ~43 tok/s on RTX 3090, ~121 on 5090. On 8 GB with spill expect 5–15 tok/s — unmeasured estimate.",risk:"Spill decode is slow/spiky. Use a post-21-Jan-2026 quant + --jinja (early GGUFs loop/break tools). Q4 doesn't fit at all."},
+{n:10,name:"Qwen3.6-35B-A3B — IQ2_XXS (spill)",repo:"Qwen/Qwen3.6-35B-A3B",pill:"SPILL",cls:"spill",meta:"MoE 36B / 3B active • Apache 2.0 • 262K ctx • ~5.3 GB RAM spill",why:"SWE-Ver 73.4, Terminal-Bench 2.0 51.5 (vendor) — strongest MoE scores even close to spill-feasible. Kwaipilot Claude Code harness: 64.4 (independent-ish).",cmd:"ollama run qwen3.6:35b-a3b\nllama-server -hf unsloth/Qwen3.6-35B-A3B-GGUF:IQ2_XXS -c 8192 --temp 1.0 --top-p 0.95 --top-k 20 --jinja",speed:"Measured on Mac only: 118 tok/s M5 Max / 64 tok/s Mac mini M6 (resident). On 8 GB with spill expect 5–15 tok/s — unmeasured estimate.",risk:"IQ2 quality drop vs quoted BF16/Q4 scores. Cap context at 8K — 262K is unusable on this machine."}
+];
+var el=document.getElementById('top10');
+TOP10.forEach(function(m){
+  var d=document.createElement('div'); d.className='rank-card'+(m.n===1?' open':'');
+  d.innerHTML='<button class="rank-head" aria-expanded="'+(m.n===1)+'"><span class="rank-num">'+m.n+'</span><span class="rank-meta"><strong>'+m.name+'</strong><span>'+m.meta+' • '+m.repo+'</span></span><span class="pill '+m.cls+'">'+m.pill+'</span></button><div class="rank-body"><p>'+m.why+'</p><code class="cmd">'+m.cmd.replace(/</g,'&lt;')+'</code><button class="copy-btn">Copy commands</button><p><strong>Speed:</strong> '+m.speed+'</p><p><strong>Risks:</strong> '+m.risk+'</p></div>';
+  el.appendChild(d);
+});
+document.querySelectorAll('.rank-head').forEach(function(b){b.addEventListener('click',function(){var c=b.parentElement;var open=c.classList.toggle('open');b.setAttribute('aria-expanded',open);});});
+document.querySelectorAll('.copy-btn').forEach(function(btn,i){btn.addEventListener('click',function(e){e.stopPropagation();var txt=TOP10[i].cmd;if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){btn.textContent='Copied ✓';setTimeout(function(){btn.textContent='Copy commands';},1600);});}});});
+
+var DATA=[
+[1,"Ornith-1.5-9B","ornith-ai/Ornith-1.5-9B","Dense 9B","19 Aug 2026 · MIT","IQ4_XS ~5.2 GB → ~6.7 GB","SWE-Ver 70.6 (V) · TB 47.0 (V) · MCP 54.2 (V)","CLEAN"],
+[2,"Qwen3.5-9B","Qwen/Qwen3.5-9B","Dense 9.7B","27 Feb 2026 · Apache 2.0","IQ4_XS 5.17 GB → ~6.7 GB","BFCL 66.1 (V) · SWE-Ver 50.0 (I-ish) · LCB 65.6 (V)","CLEAN"],
+[3,"Qwen3.5-4B","Qwen/Qwen3.5-4B","Dense 4.2B","27 Feb 2026 · Apache 2.0","Q4_K_M 2.74 GB → ~4.1 GB","BFCL 50.3 (V) · TAU2 79.9 (V) · LCB 55.8 (V)","CLEAN"],
+[4,"Mellum2.1-12B-A2.5B","JetBrains/Mellum2.1-12B-A2.5B-Thinking","MoE 12B / 2.5B","8 Oct 2026 · Apache 2.0","MXFP4 7.0 GB → ~7.3 GB","SWE-Ver 47.0 (V) · LCB 82.0 (V) · BFCL 62.3 (V)","TIGHT"],
+[5,"Gemma 4 12B Unified","google/gemma-4-12B-it","Dense 12B","3 Jun 2026 · Apache 2.0","IQ4_XS ~6.0 GB → ~7.0 GB","LCB 72.0 (V) · SWE unknown","TIGHT"],
+[6,"Ministral 3 8B","mistralai/Ministral-3-8B-Instruct-2512","Dense 8.9B","2 Dec 2025 · Apache 2.0","Q4_K_M ~5.5 GB → ~6.5 GB","Coding scores unknown","CLEAN"],
+[7,"Granite 4.2 8B","ibm-granite/granite-4.2-8b","Dense 8B","25 Aug 2026 · Apache 2.0","Q4_K_M ~4.8 GB → ~5.8 GB","SWE-Ver 47.67 (V) · BFCL 52.39 (V)","CLEAN"],
+[8,"Gemma 4 E4B","google/gemma-4-E4B-it","Dense 8B / 4.5B eff.","31 Mar 2026 · Apache 2.0","Q4_K_M ~4.5–5 GB → ~5.5–6.5 GB","LCB 69.4 (V) · SWE-Ver 23.0 (I-ish)","CLEAN"],
+[9,"Qwen3.5-2B","Qwen/Qwen3.5-2B","Dense 2.3B","27 Feb 2026 · Apache 2.0","Q4_K_M ~1.4 GB → ~2.2 GB","BFCL 43.6 (V)","CLEAN"],
+[10,"Qwen3.5-0.8B","Qwen/Qwen3.5-0.8B","Dense 0.9B","Mar 2026 · Apache 2.0","Q4_K_M ~0.6 GB → ~1.2 GB","BFCL 25.3 (V) · triage only","CLEAN"],
+[11,"Ministral 3 3B","mistralai/Ministral-3-3B-Instruct-2512","Dense 3.8B","2 Dec 2025 · Apache 2.0","Q4_K_M ~2.3 GB → ~3.0 GB","Scores unknown","CLEAN"],
+[12,"Granite 4.2 3B","ibm-granite/granite-4.2-3b","Dense 3B","25 Aug 2026 · Apache 2.0","Q4_K_M ~1.9 GB → ~2.6 GB","BFCL 52.41 (V)","CLEAN"],
+[13,"Gemma 4 E2B","google/gemma-4-E2B-it","Dense 5.1B / 2.3B eff.","31 Mar 2026 · Apache 2.0","Q4_K_M ~3 GB → ~3.8 GB","Weak / unknown","CLEAN"],
+[14,"LFM2.5-1.2B","LiquidAI/LFM2.5-1.2B-Instruct","Dense 1.2B hybrid","Nov 2026 · LiquidAI licence","Q4_K_M ~0.8 GB → ~1.3 GB","Not recommended for programming (vendor card)","CLEAN"],
+[15,"LFM3-1.7B","LiquidAI/LFM3-1.7B","Dense 1.7B","27 Oct 2026 · LiquidAI licence","Q4_K_M ~1.1 GB → ~1.6 GB","Scores unknown · router only","CLEAN"],
+[16,"ccore Qwen3.5-4B-3D-Coder","ccore/Qwen3.5-4B-3D-Coder","Dense 4.2B FT","25–28 Oct 2026 · Apache 2.0","Q4_K_M 2.71 GB → ~4.0 GB","No bench · 0/3 raw, 3/3 after repair (independent test)","CLEAN"],
+[17,"ccore GLB-3D-Coder","ccore/Qwen3.5-4B-GLB-3D-Coder","Dense 4.2B FT","5 Nov 2026 · Apache 2.0","Q4_K_M ~2.7 GB → ~4.0 GB","No bench · narrow 3D/GLB specialist","CLEAN"],
+[18,"Qwen3.5-9B Kimi-k3 Distilled","khazarai/Qwen3.5-9B-Kimi-k3-Distilled","Dense 9.2B","Oct 2026 · Apache 2.0","Q4_K_M 5.78 GB → ~7.15 GB","Scores unknown","TIGHT"],
+[19,"Ministral 3 14B","mistralai/Ministral-3-14B-Instruct-2512","Dense 13.9B","2 Dec 2025 · Apache 2.0","IQ4_XS ~6.8 GB → ~7.5 GB","Scores unknown","TIGHT"],
+[20,"GLM-4.7-Flash","zai-org/GLM-4.7-Flash","MoE 30B / 3B","19 Jan 2026 · MIT","IQ2/Q2_K 9–11 GB → ~4 GB spill","SWE-Ver 59.2 (V) · LCB 64.0 (V)","SPILL"],
+[21,"Qwen3.6-35B-A3B","Qwen/Qwen3.6-35B-A3B","MoE 36B / 3B","15–16 Apr 2026 · Apache 2.0","IQ2 ~12.3 GB → ~5.3 GB spill","SWE-Ver 73.4 (V) · TB 51.5 (V)","SPILL"],
+[22,"KAT-Coder-V2.5-Dev","Kwaipilot/KAT-Coder-V2.5-Dev","MoE 35B / 3B FT","23–24 Jul 2026 · Apache 2.0","IQ2 ~11–12 GB → ~5 GB spill","SWE-Ver 69.4 (V, Kwaipilot harness)","SPILL"],
+[23,"Qwen3.5-35B-A3B","Qwen/Qwen3.5-35B-A3B","MoE 36B / 3B","24 Feb 2026 · Apache 2.0","IQ2 ~12 GB → ~5 GB spill","SWE-Ver 69.2 (V) · LCB 74.6 (V)","SPILL"],
+[24,"Nemotron 3 Nano 30B-A3B","nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16","MoE 31.6B / 3.6B","15 Dec 2025 · NVIDIA licence","IQ2 ~11 GB → ~4 GB spill","SWE/LCB unknown","SPILL"],
+[25,"Qwen3-Coder-30B-A3B †","Qwen/Qwen3-Coder-30B-A3B-Instruct","MoE 30.5B / 3.3B","Jul 2025 † · Apache 2.0","IQ2 ~10–11 GB → ~4 GB spill","SWE conflicting (~50 vs 78.8) — unknown","SPILL"],
+[26,"Ornith-1.5-35B-A3B","ornith-ai/Ornith-1.5-35B-A3B","MoE 36B / 3B","19 Aug 2026 · MIT","IQ2 ~12 GB → ~5 GB spill","SWE-Ver 79.0 (V) · TB 68.5 (V)","SPILL"],
+[27,"Devstral Small 2 24B","mistralai/Devstral-Small-2-24B-Instruct-2512","Dense 24B","9 Dec 2025 · Apache 2.0","IQ2 ~7–8 GB → 1–2.5 GB spill, slowest","SWE-Ver 68.0 (V)","SPILL"],
+[28,"Muse Glimmer 30B","meta-models/Muse-Glimmer-30B","Dense 29.6B","10 Aug 2026 · Apache 2.0","IQ2 ~9–10 GB → 2–3 GB spill","SWE-Ver 76.0 (V) · MCP 75.5 (V)","SPILL"],
+[29,"Gemma 4 26B-A4B","google/gemma-4-26B-A4B-it","MoE 25.2B / 3.8B","31 Mar 2026 · Apache 2.0","IQ2 ~9–10 GB → 2–3 GB spill","SWE 17.4 (V) / 35.8 (I-ish) · LCB 77.1 (V)","SPILL"],
+[30,"Gemma 4 31B","google/gemma-4-31B-it","Dense 30.7B","31 Mar 2026 · Apache 2.0","IQ2 ~10 GB → ~3 GB spill","SWE 52.0 (V) / 60.6 (I-ish) · LCB 80.0 (V)","SPILL"],
+[31,"Qwen3.5-27B","Qwen/Qwen3.5-27B","Dense 27.8B","24–25 Feb 2026 · Apache 2.0","IQ2 ~9–10 GB → 2–3 GB spill","SWE-Ver 72.4 (V) · LCB 80.7 (V)","SPILL"],
+[32,"Qwen3.6-27B","Qwen/Qwen3.6-27B","Dense 27B","22 Apr 2026 · Apache 2.0","IQ2 ~9–10 GB → 2–3 GB spill","SWE-Ver 77.2 (V) · SWE-Pro 53.5 (V)","SPILL"],
+[33,"Qwen3.8-27B","Qwen/Qwen3.8-27B","Dense 27.8B","14 Aug 2026 · Apache 2.0","IQ2 ~9–10 GB → 2–3 GB spill","SWE-Ver 86.0 (I, Vals AI) · LCB 90.3 (V)","SPILL"],
+[34,"Granite 4.2 30B","ibm-granite/granite-4.2-30b","Dense 30B","25 Aug 2026 · Apache 2.0","IQ2 ~10 GB → ~3 GB spill","BFCL 61.39 (V) · SWE unknown","SPILL"],
+[35,"Qwen3-Coder-Next 80B-A3B","Qwen/Qwen3-Coder-Next","MoE 80B / 3B","4 Feb 2026 · Apache 2.0","IQ2 ~22 GB → ~15 GB spill, 23–25 GB stack","SWE-Ver ~71 (V)","FAIL"],
+[36,"Qwen3.5-122B-A10B","Qwen/Qwen3.5-122B-A10B","MoE 122B / 10B","24 Feb 2026 · Apache 2.0","IQ2 ~33 GB → ~26 GB spill","—","FAIL"],
+[37,"Qwen3.5-397B-A17B","Qwen/Qwen3.5-397B-A17B","MoE 403B / 17B","16 Feb 2026 · Apache 2.0","No usable GGUF at 8 GB","SWE-Ver 76.4 (V)","FAIL"],
+[38,"Qwen3.8-Flash-Next 125B","Qwen/Qwen3.8-Flash-Next","MoE 125B+ / 6B","26 Aug 2026 · Qwen Community Licence","1-bit ~72.5 GB → 68 GB spill","SWE-Ver 82.8 (V) · SWE-Pro 62.5 (V)","FAIL"],
+[39,"Qwen3.8-2.4T-A95B","Qwen/Qwen3.8-2.4T-A95B","MoE 2.4T / 95B","12 Aug 2026 · Custom licence","No usable GGUF","Unknown","FAIL"],
+[40,"Ornith-1.5-122B","ornith-ai/Ornith-1.5-122B","MoE 125B","Oct 2026 · MIT","Q4 75.84 GB → ~69 GB spill","SWE-Ver 84.5 (V)","FAIL"],
+[41,"Ornith-1.5-397B","ornith-ai/Ornith-1.5-397B","MoE 397B","19 Aug 2026 · MIT","No usable GGUF at 8 GB","SWE-Ver 86.0 (V)","FAIL"],
+[42,"GLM-5.3-Flash","zai-org/GLM-5.3-Flash","MoE ~320B (uncertain)","25–27 Aug 2026 · MIT","Weights 328 GB","Unknown in this research","FAIL"],
+[43,"GLM-4.7 355B","zai-org/GLM-4.7","MoE 355B / 32B est","22 Dec 2025 · MIT","No usable GGUF at 8 GB","SWE-Ver 73.8 (V)","FAIL"],
+[44,"DeepSeek-V4-Flash","deepseek-ai/DeepSeek-V4-Flash","MoE 284B / 13B","22–24 Apr 2026 · MIT","~160 GB at 4-bit","TB 61.8 / 82.7 (V)","FAIL"],
+[45,"DeepSeek-V4.1-Flash","deepseek-ai/DeepSeek-V4.1-Flash","MoE 552B+ / 8–16B","Sep–Oct 2026 · MIT","510 GB weights","Vendor only","FAIL"],
+[46,"Kimi K2.5 / K2.6 / K2.7 Code","moonshotai/Kimi-K2.5","MoE ~1T / 32B","Jan–Jun 2026 · Modified MIT","~595 GB","SWE-Ver 76.8 (V, K2.5)","FAIL"],
+[47,"MiniMax-M2.1","MiniMaxAI/MiniMax-M2.1","MoE 230B / 10B","Dec 2025 · Modified MIT","Q4 ~135–145 GB","SWE-Ver 74.0 (V)","FAIL"],
+[48,"MiniMax-M3 / M3.1-Flash","MiniMaxAI/MiniMax-M3","MoE 428B / 23B","Jun–Oct 2026 · Community licence","M3.1-Flash 252 GB","DeepSWE 73.7 (V)","FAIL"],
+[49,"Mistral Small 4 119B-A6B","mistralai/Mistral-Small-4-119B-2603","MoE 119B / 6B","16 Mar 2026 · Apache 2.0","Q4 73.8 GB","Scores unknown","FAIL"],
+[50,"GPT-OSS-20B †","openai/gpt-oss-20b","MoE 20.9B / 3.6B","5 Aug 2025 † · Apache 2.0","Q4 11.28 GB → 4–5 GB spill","SWE-Ver 34.0 (V) — weak coder","SPILL"]
+];
+var tbody=document.getElementById('tbody'), curFilter='ALL', q='';
+function pillClass(v){return v==='CLEAN'?'clean':v==='TIGHT'?'tight':v==='SPILL'?'spill':'spill';}
+function render(){
+  var shown=0; tbody.innerHTML='';
+  DATA.forEach(function(r){
+    var verdict=r[7];
+    var matchF = curFilter==='ALL' || verdict===curFilter || (curFilter==='TIGHT' && verdict.indexOf('TIGHT')===0);
+    var text=(r[1]+' '+r[2]+' '+r[3]).toLowerCase();
+    var matchQ=!q || text.indexOf(q)>-1;
+    if(!matchF||!matchQ) return; shown++;
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td>'+r[0]+'</td><td><span class="model-name">'+r[1]+'</span><span class="repo">'+r[2]+'</span></td><td>'+r[3]+'<br><span style="color:var(--muted);font-size:12px">'+r[4]+'</span></td><td class="mono" style="font-size:12px">'+r[5]+'</td><td class="score">'+r[6]+'</td><td><span class="pill '+pillClass(verdict)+'">'+verdict+'</span></td>';
+    tbody.appendChild(tr);
+  });
+  document.getElementById('countLabel').textContent='Showing '+shown+' model'+(shown===1?'':'s')+(curFilter!=='ALL'?' • '+curFilter:'')+(q?' • “'+q+'”':'');
+}
+render();
+document.querySelectorAll('.fbtn').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.fbtn').forEach(function(x){x.classList.remove('active');});b.classList.add('active');curFilter=b.getAttribute('data-filter');render();});});
+document.getElementById('search').addEventListener('input',function(e){q=e.target.value.trim().toLowerCase();render();});
+</script>
+</body>
+</html>
