@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>EMIA4110 Maths</title>
+<style>
+:root{color-scheme:light;
+  --bg:#ffffff;--card:#ffffff;--ink:#141a24;--muted:#4b5565;--line:#d4dae4;
+  --formula-bg:#e3ebfd;--formula-ink:#173a7d;--formula-line:#2456c8;
+  --ex-bg:#fdf0d3;--ex-ink:#5c3d00;--ex-line:#c07f00;
+  --ans-bg:#e2f4e6;--ans-ink:#123d22;--ans-line:#1c7a3d;
+  --mark:#ffe066;--mark-ink:#141a24;
+  --warn-bg:#fde3e3;--warn-ink:#6b1111;--warn-line:#b42318;
+  --quiz:#141a24;--btn:#2456c8;--btn-hover:#1a439e;
+  --g1:#2456c8;--g2:#0a7355;--g3:#9a4d00;--g4:#6d28b8;--g5:#b4234d;
+  --shadow:0 2px 10px rgba(20,26,36,.10);
+}
+
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.65 "Avenir Next","Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+main{max-width:920px;margin:0 auto;padding:26px 20px 80px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.94em;overflow-wrap:anywhere}
+strong,b{font-weight:800}
+mark.n{background:var(--mark);color:var(--mark-ink);font-weight:800;
+  padding:0 4px;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+b.n2{font-weight:800}
+
+/* ---- top + legend ---- */
+.p-title{font-size:34px;line-height:1.15;font-weight:900;letter-spacing:-.02em;margin:0 0 10px}
+.p-sub{color:var(--muted);margin:0 0 14px;font-size:16.5px}
+.p-sub strong{color:var(--ink);background:var(--mark);padding:0 5px;border-radius:4px}
+.legend{background:var(--card);border:2px solid var(--line);border-radius:14px;
+  padding:14px 18px;margin:18px 0 8px;box-shadow:var(--shadow)}
+.legend h2{font-size:15px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px}
+.legend ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px 22px}
+.legend li{display:flex;gap:9px;align-items:flex-start;font-size:15px;line-height:1.45}
+.dot{flex:none;width:16px;height:16px;border-radius:5px;margin-top:3px;border:2px solid}
+.dot.f{background:var(--formula-bg);border-color:var(--formula-line)}
+.dot.e{background:var(--ex-bg);border-color:var(--ex-line)}
+.dot.a{background:var(--ans-bg);border-color:var(--ans-line)}
+.dot.w{background:var(--warn-bg);border-color:var(--warn-line)}
+.legend .pill-demo{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:var(--ink);
+  border-radius:999px;padding:2px 9px;vertical-align:1px}
+
+
+/* ---- contents ---- */
+.toc-card{background:var(--card);border:2px solid var(--line);border-top:8px solid var(--gc,#333);
+  border-radius:14px;padding:14px 18px 16px;margin:16px 0;box-shadow:var(--shadow)}
+.toc-g{font-size:19px;font-weight:900;margin:0 0 10px;color:var(--gc)}
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px}
+.toc a{color:var(--ink);text-decoration:none;font-size:15px;line-height:1.4;
+  padding:6px 8px;border-radius:8px;font-weight:600}
+.toc a:hover,.toc a:focus-visible{background:#eef2f8;text-decoration:underline;text-decoration-thickness:2px}
+
+/* ---- group banners + topic cards ---- */
+.g1{--gc:var(--g1)}.g2{--gc:var(--g2)}.g3{--gc:var(--g3)}.g4{--gc:var(--g4)}.g5{--gc:var(--g5)}
+.m-group{position:sticky;top:0;z-index:5;background:var(--gc);color:#fff;
+  font-size:24px;font-weight:900;letter-spacing:-.01em;line-height:1.25;
+  margin:38px 0 18px;padding:14px 20px;border-radius:14px;box-shadow:var(--shadow)}
+.m-item{background:var(--card);border:2px solid var(--line);border-top:8px solid var(--gc);
+  border-radius:16px;padding:20px 22px 14px;margin:0 0 20px;box-shadow:var(--shadow);
+  scroll-margin-top:86px}
+.m-item h3{display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  font-size:21px;line-height:1.3;font-weight:900;letter-spacing:-.01em;margin:0 0 14px}
+.m-item .num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--gc);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:900}
+.m-item .m-title{flex:1 1 220px}
+.m-src{font-size:12.5px;font-weight:800;line-height:1.3;color:#fff;background:var(--ink);
+  border-radius:999px;padding:5px 12px;white-space:nowrap}
+
+.m-item.possible .m-src{background:transparent;color:var(--ink);border:2px dashed var(--muted)}
+.lbl{display:block;font-size:12.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px}
+.m-formula{background:var(--formula-bg);color:var(--formula-ink);
+  border:2px solid var(--formula-line);border-radius:12px;
+  padding:13px 16px;margin:0 0 12px;font-size:16.5px;line-height:1.7;font-weight:650;overflow-wrap:anywhere}
+.m-formula::before{content:"Formula — memorise this";display:block;
+  font-size:12.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px}
+.m-item p.ex{background:var(--ex-bg);color:var(--ex-ink);border:2px solid var(--ex-line);
+  border-radius:12px;padding:13px 16px;margin:0 0 12px;overflow-wrap:anywhere}
+.m-item p.ex .lbl{color:var(--ex-ink)}
+.m-item p.ans{background:var(--ans-bg);color:var(--ans-ink);border:2px solid var(--ans-line);
+  border-radius:12px;padding:13px 16px;margin:0 0 8px;overflow-wrap:anywhere}
+.m-item p.ans .lbl{color:var(--ans-ink)}
+.warn{display:block;background:var(--warn-bg);color:var(--warn-ink);
+  border:2px solid var(--warn-line);border-radius:10px;padding:10px 13px;margin-top:12px;font-weight:650}
+
+
+/* ---- learn-first blocks (card 7) ---- */
+.teach{background:#eef2f8;border:2px solid var(--line);border-radius:12px;
+  padding:13px 16px;margin:0 0 12px}
+.teach .lbl{color:var(--ink)}
+.vocab{margin:0;padding-left:22px}
+.vocab li{margin-bottom:7px}
+.vocab li::marker{color:var(--btn);font-weight:900}
+.m-item .ans{background:var(--ans-bg);color:var(--ans-ink);border:2px solid var(--ans-line);
+  border-radius:12px;padding:13px 16px;margin:0 0 8px;overflow-wrap:anywhere}
+.m-item .ans .lbl{color:var(--ans-ink)}
+.ans .step-h{font-weight:900;font-size:17.5px;margin:16px 0 6px}
+.ans .step-h:first-of-type{margin-top:4px}
+.ans p{margin:0 0 6px}
+table.calc{width:100%;border-collapse:collapse;background:#ffffff;color:var(--ink);
+  margin:8px 0 10px;font-size:15.5px}
+table.calc th,table.calc td{border:2px solid var(--ans-line);padding:9px 11px;
+  text-align:left;vertical-align:top}
+table.calc th{background:var(--ans-line);color:#ffffff;font-weight:900}
+.meaning{background:#ffffff;border:2px solid var(--ans-line);border-radius:10px;
+  padding:12px 15px;margin-top:14px}
+.meaning>strong{display:block;font-size:17.5px;font-weight:900;margin-bottom:7px}
+.meaning ul{margin:0;padding-left:22px}
+.meaning li{margin-bottom:8px}
+@media (max-width:620px){
+  table.calc{font-size:14.5px}
+  table.calc th,table.calc td{padding:7px 8px}
+}
+
+/* ---- quiz ---- */
+#quiz{margin-top:52px;background:var(--quiz);color:#ffffff;
+  padding:16px 20px;border-radius:14px}
+
+.stages{background:var(--card);border:2px solid var(--line);border-radius:14px;
+  padding:6px 16px;margin:18px 0;box-shadow:var(--shadow)}
+summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;
+  color:var(--btn);font-weight:800;font-size:16px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";font-size:13px}
+details[open] summary::before{content:"▾"}
+summary:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
+.stagebtns{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 14px}
+.stagebtns button{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:999px;
+  padding:9px 16px;min-height:42px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.stagebtns button:hover{border-color:var(--btn)}
+.stagebtns button.now{border-color:var(--btn);background:var(--btn);color:#fff}
+#player{background:var(--card);border:2px solid var(--line);border-radius:16px;
+  padding:22px;box-shadow:var(--shadow)}
+.p-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:15px;color:var(--muted);margin-bottom:9px}
+.p-head strong{color:var(--ink);font-size:16.5px}
+.p-bar{height:10px;background:#e8ecf2;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:26px}
+#p-fill{height:100%;width:0;background:var(--btn);border-radius:999px;transition:width .3s ease}
+@media (prefers-reduced-motion:reduce){#p-fill{transition:none}}
+.p-list{margin:14px 0 6px;padding-left:24px;color:var(--ink)}
+.p-list li{margin-bottom:7px}
+.p-list li::marker{color:var(--btn);font-weight:900}
+.bigbtn{display:block;width:100%;background:var(--btn);color:#fff;border:0;border-radius:12px;
+  padding:16px 18px;min-height:56px;font:inherit;font-size:17.5px;font-weight:900;cursor:pointer;margin-top:20px}
+.bigbtn:hover{background:var(--btn-hover)}
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.src{font-size:13px;font-weight:900;line-height:1;border-radius:999px;padding:7px 13px;color:#fff;background:var(--ink)}
+
+.tag{font-size:16px;font-weight:900}
+.qpos{margin-left:auto;font-size:14.5px;font-weight:700;color:var(--muted)}
+.purpose{background:#f2f4f8;border:2px solid var(--line);border-radius:12px;
+  padding:13px 16px;margin:0 0 14px;color:var(--ink)}
+.purpose strong{display:block;font-size:12.5px;font-weight:900;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.formula{background:var(--formula-bg);color:var(--formula-ink);border:2px solid var(--formula-line);
+  border-radius:12px;padding:14px 16px;margin:0 0 16px;font-size:16px;line-height:1.75;font-weight:650;overflow-wrap:anywhere}
+.formula::before{content:"Formula — memorise this";display:block;
+  font-size:12.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px}
+.formula .fname{font-weight:900}
+.formula-toggle{margin:0 0 16px}
+.formula-toggle .formula{margin:10px 0 0}
+.qtext{background:var(--ex-bg);color:var(--ex-ink);border:2px solid var(--ex-line);
+  border-radius:12px;padding:15px 17px;font-size:19.5px;line-height:1.55;font-weight:750;margin:0 0 16px}
+.qtext::before{content:"Question";display:block;font-size:12.5px;font-weight:900;
+  letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px}
+.opts{display:grid;gap:10px;margin:0 0 16px}
+.opt{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;
+  background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;
+  padding:14px 15px;min-height:54px;font:inherit;font-size:16px;line-height:1.5;font-weight:600;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--btn)}
+.opt .letter{flex:none;width:28px;height:28px;border:2px solid var(--muted);border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:900;line-height:1;margin-top:1px}
+.opt:disabled{cursor:default}
+.opt.correct{border-color:var(--ans-line);background:var(--ans-bg);color:var(--ans-ink);font-weight:800}
+.opt.correct .letter{border-color:var(--ans-line);background:var(--ans-line);color:#fff}
+.opt.wrong{border-color:var(--warn-line);background:var(--warn-bg);color:var(--warn-ink)}
+.opt.wrong .letter{border-color:var(--warn-line);background:var(--warn-line);color:#fff}
+.feedback{display:none;margin:0 0 14px;font-weight:900;font-size:18px}
+.feedback.show{display:block}
+.feedback.ok{color:var(--ans-line)}
+.feedback.no{color:var(--warn-line)}
+.hint{background:var(--ex-bg);color:var(--ex-ink);border:2px solid var(--ex-line);
+  border-radius:12px;padding:13px 16px;margin:0 0 14px}
+.hint strong{display:block;font-size:12.5px;font-weight:900;letter-spacing:.09em;
+  text-transform:uppercase;margin-bottom:5px}
+.steps{background:var(--ans-bg);color:var(--ans-ink);border:2px solid var(--ans-line);
+  border-radius:12px;padding:15px 17px;margin-top:4px}
+.steps::before{content:"Worked steps";display:block;font-size:12.5px;font-weight:900;
+  letter-spacing:.09em;text-transform:uppercase;margin-bottom:8px}
+.steps ol{margin:0 0 14px;padding-left:26px}
+.steps li{margin-bottom:9px}
+.steps li::marker{font-weight:900;color:var(--ans-line)}
+.trap{background:var(--warn-bg);color:var(--warn-ink);border:2px solid var(--warn-line);
+  border-radius:10px;padding:12px 15px;margin:0;font-weight:650}
+.trap strong{display:block;font-size:12.5px;font-weight:900;letter-spacing:.09em;
+  text-transform:uppercase;margin-bottom:5px}
+.scorelist{display:grid;gap:10px;margin:18px 0 4px}
+.scorelist button{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;
+  background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;
+  padding:14px 16px;min-height:52px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.scorelist button:hover{border-color:var(--btn)}
+
+@media (max-width:620px){
+  body{font-size:16.5px}
+  main{padding:18px 13px 64px}
+  .p-title{font-size:27px}
+  .legend ul{grid-template-columns:1fr}
+  .toc{grid-template-columns:1fr}
+  .m-group{font-size:20px;padding:12px 16px;scroll-margin-top:0}
+  .m-item{padding:17px 15px 10px;scroll-margin-top:74px}
+  .m-item h3{font-size:19px}
+  .m-src{white-space:normal}
+  #player{padding:17px 15px}
+  .qtext{font-size:17.5px}
+  .formula,.m-formula{font-size:15px}
+}
+</style>
+</head>
+<body>
+<main>
+<section id='maths-list'><h1 class='p-title'>All possible maths</h1><p class='p-sub'>Every calculable type from Assignment 1, Assignment 2, Assignment 3, midterm and final, plus close possible variants. <strong>Possible</strong> = not seen in those papers, same topic family. Each item: formula, hard example, worked answer. Quiz below the list.</p><div class='legend'><h2>How to read each card</h2><ul><li><span class='dot f'></span><span><strong>Blue = formula.</strong> Memorise this box.</span></li><li><span class='dot e'></span><span><strong>Yellow = hard example.</strong> The question to solve.</span></li><li><span class='dot a'></span><span><strong>Green = worked answer.</strong> Key numbers are <mark class='n'>highlighted</mark>.</span></li><li><span class='dot w'></span><span><strong>Red = warning / trap.</strong> Where marks are lost.</span></li><li><span class='pill-demo'>A1 Q3</span><span><strong>Black pill = where it was tested.</strong></span></li><li><span class='pill-demo' style='background:transparent;color:inherit;border:2px dashed currentColor'>Possible</span><span><strong>Dashed pill = not seen yet,</strong> same topic family.</span></li></ul></div><section class='toc-card g1'><p class='toc-g'>Regression &amp; optimisation</p><div class='toc'><a href='#m1'>1. Standardisation / normalisation</a><a href='#m2'>2. Simple linear regression: fit α, β, predict</a><a href='#m3'>3. Regression errors: SSE, MSE, RMSE, R²</a><a href='#m4'>4. Polynomial features + ridge gradient descent</a><a href='#m5'>5. Normal equation / ridge closed form</a><a href='#m6'>6. Logistic regression: sigmoid + log loss</a><a href='#m7'>7. L1 vs L2 regularisation: penalty + gradient</a><a href='#m8'>8. Backprop through one neuron + SGD update</a><a href='#m9'>9. Momentum + Adam one step</a></div></section><section class='toc-card g2'><p class='toc-g'>Classification</p><div class='toc'><a href='#m10'>10. Confusion matrix: every metric</a><a href='#m11'>11. ROC AUC by ranking pairs</a><a href='#m12'>12. KNN: L1, L2, cosine, ties</a><a href='#m13'>13. Naive Bayes: categorical score + normalise</a><a href='#m14'>14. Naive Bayes: Laplace smoothing + log scores</a><a href='#m15'>15. Gaussian Naive Bayes</a><a href='#m16'>16. Decision tree ID3: entropy, IG, recursion</a><a href='#m17'>17. Gini impurity + gain</a><a href='#m18'>18. SVM: margin, decision score, kernels</a><a href='#m19'>19. SVM multiclass counts + hinge loss</a><a href='#m20'>20. Softmax + cross-entropy</a></div></section><section class='toc-card g3'><p class='toc-g'>Clustering &amp; unsupervised</p><div class='toc'><a href='#m21'>21. K-means: assign, update, compactness vs inertia</a><a href='#m22'>22. Hierarchical clustering: single / complete / average linkage</a><a href='#m23'>23. Silhouette score</a><a href='#m24'>24. PCA: variance explained + projection</a><a href='#m25'>25. Association rules: support, confidence, lift</a></div></section><section class='toc-card g4'><p class='toc-g'>Neural nets &amp; images</p><div class='toc'><a href='#m26'>26. MLP forward pass + parameter count</a><a href='#m27'>27. Activations + derivatives</a><a href='#m28'>28. RNN unroll + parameter count</a><a href='#m29'>29. LSTM / GRU parameter count</a><a href='#m30'>30. ConvLSTM parameter count</a><a href='#m31'>31. CNN output size: conv, pool, dilation</a><a href='#m32'>32. Convolution by hand: multi-kernel, stride, padding, bias</a><a href='#m33'>33. Max / average pooling matrix</a><a href='#m34'>34. CNN parameter count + flatten</a><a href='#m35'>35. Receptive field</a><a href='#m36'>36. UNet: PixelShuffle, skip concat, size trace</a><a href='#m37'>37. ResNet residual: add, not concat</a><a href='#m38'>38. BatchNorm forward</a><a href='#m39'>39. Segmentation IoU + Dice</a></div></section><section class='toc-card g5'><p class='toc-g'>Generative</p><div class='toc'><a href='#m40'>40. VAE: reparameterise, KL, total loss</a><a href='#m41'>41. GAN BCE losses (A3 form)</a><a href='#m42'>42. GAN hinge losses, batch mean (Final form)</a></div></section><h2 class='m-group g1'>Regression &amp; optimisation</h2><article class='m-item g1' id='m1'><h3><span class='num'>1</span><span class='m-title'>Standardisation / normalisation</span><span class='m-src'>A2 · polynomial + SVM scaler</span></h3><p class='m-formula'>z = (x − mean) / std. mean/std come from training data only. New data: same mean/std, transform only, never refit.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Train x = [<b class='n2'>10</b>, <b class='n2'>20</b>, <b class='n2'>30</b>, <b class='n2'>40</b>]. Standardise x = <b class='n2'>50</b>, then invert z = <b class='n2'>−1</b>.</p><p class='ans'><span class='lbl'>Worked answer</span>mean = <mark class='n'>25</mark>. Population std = √<mark class='n'>125</mark> ≈ <mark class='n'>11.18</mark> (numpy/sklearn convention). z(<mark class='n'>50</mark>) = <mark class='n'>25/11.18</mark> ≈ <mark class='n'>2.24</mark>. Inverse: x = <mark class='n'>25</mark> + (<mark class='n'>−1</mark>)(<mark class='n'>11.18</mark>) ≈ <mark class='n'>13.82</mark>. Refitting mean/std on the new point destroys the scale the model was trained on.</p></article><article class='m-item g1' id='m2'><h3><span class='num'>2</span><span class='m-title'>Simple linear regression: fit α, β, predict</span><span class='m-src'>A1 Q1 · Final Part 3</span></h3><p class='m-formula'>α = Σ(x−x̄)(y−ȳ) / Σ(x−x̄)², β = ȳ − αx̄, ŷ = αx + β. α slope, β intercept, x̄/ȳ means.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Data (<b class='n2'>2,3</b>), (<b class='n2'>4,5</b>), (<b class='n2'>6,4</b>), (<b class='n2'>8,8</b>). Fit, predict at x = <b class='n2'>10</b>, residual if actual y = <b class='n2'>9</b>. Same method as A1 cars (α ≈ <b class='n2'>−0.0768</b>, β ≈ <b class='n2'>5.918</b>, ŷ(<b class='n2'>52</b>) ≈ <b class='n2'>1.93</b>).</p><p class='ans'><span class='lbl'>Worked answer</span>x̄ = <mark class='n'>5</mark>, ȳ = <mark class='n'>5</mark>. Numerator = <mark class='n'>6</mark>+<mark class='n'>0</mark>−<mark class='n'>1</mark>+<mark class='n'>9</mark> = <mark class='n'>14</mark>, denominator = <mark class='n'>9</mark>+<mark class='n'>1</mark>+<mark class='n'>1</mark>+<mark class='n'>9</mark> = <mark class='n'>20</mark>, α = <mark class='n'>0.7</mark>. β = <mark class='n'>5</mark> − <mark class='n'>0.7</mark>×<mark class='n'>5</mark> = <mark class='n'>1.5</mark>. Check through (<mark class='n'>5,5</mark>): <mark class='n'>0.7</mark>×<mark class='n'>5</mark>+<mark class='n'>1.5</mark> = <mark class='n'>5</mark> ✓. ŷ(<mark class='n'>10</mark>) = <mark class='n'>8.5</mark>, residual = <mark class='n'>9</mark> − <mark class='n'>8.5</mark> = <mark class='n'>0.5</mark>.</p></article><article class='m-item g1 possible' id='m3'><h3><span class='num'>3</span><span class='m-title'>Regression errors: SSE, MSE, RMSE, R²</span><span class='m-src'>Possible variant</span></h3><p class='m-formula'>SSE = Σ(y−ŷ)², MSE = SSE/n, RMSE = √MSE, R² = 1 − SSE/SST, SST = Σ(y−ȳ)².</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Previous line ŷ = <b class='n2'>0.7</b>x+<b class='n2'>1.5</b> on y = [<b class='n2'>3,5,4,8</b>] gives ŷ = [<b class='n2'>2.9</b>,<b class='n2'>4.3</b>,<b class='n2'>5.7</b>,<b class='n2'>7.1</b>]. Compute all four.</p><p class='ans'><span class='lbl'>Worked answer</span>Residuals <mark class='n'>0.1</mark>, <mark class='n'>0.7</mark>, <mark class='n'>−1.7</mark>, <mark class='n'>0.9</mark>. SSE = <mark class='n'>0.01</mark>+<mark class='n'>0.49</mark>+<mark class='n'>2.89</mark>+<mark class='n'>0.81</mark> = <mark class='n'>4.2</mark>. MSE = <mark class='n'>1.05</mark>, RMSE ≈ <mark class='n'>1.025</mark>. SST = <mark class='n'>4</mark>+<mark class='n'>0</mark>+<mark class='n'>1</mark>+<mark class='n'>9</mark> = <mark class='n'>14</mark>, R² = <mark class='n'>1</mark> − <mark class='n'>4.2/14</mark> = <mark class='n'>0.70</mark>.</p></article><article class='m-item g1' id='m4'><h3><span class='num'>4</span><span class='m-title'>Polynomial features + ridge gradient descent</span><span class='m-src'>A2 Q1</span></h3><p class='m-formula'>Degree 2, one feature: [1, x, x²]. grad = (1/m)Xᵀ(Xθ−y) + (λ/m)θ, θ ← θ − lr·grad. m samples, θ weights, λ ridge strength, lr learning rate. 3 features degree 2 → 10 terms incl. intercept.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>m = <b class='n2'>2</b>, X = [[<b class='n2'>1</b>,<b class='n2'>−1,1</b>],[<b class='n2'>1,1,1</b>]], y = [<b class='n2'>1,3</b>], θ = [<b class='n2'>0,1,0</b>], λ = <b class='n2'>0.2</b>, lr = <b class='n2'>0.1</b>. One step, then predict normalised x = <b class='n2'>2</b>.</p><p class='ans'><span class='lbl'>Worked answer</span>Predictions <mark class='n'>−1</mark>, <mark class='n'>1</mark>; errors <mark class='n'>−2</mark>, <mark class='n'>−2</mark>. Data grad = (<mark class='n'>1/2</mark>)[<mark class='n'>−4,0</mark>,<mark class='n'>−4</mark>] = [<mark class='n'>−2,0</mark>,<mark class='n'>−2</mark>]. Ridge grad = <mark class='n'>0.1</mark>θ = [<mark class='n'>0,0.1</mark>,<mark class='n'>0</mark>]. Total grad [<mark class='n'>−2,0.1</mark>,<mark class='n'>−2</mark>]. θ = [<mark class='n'>0.2</mark>,<mark class='n'>0.99</mark>,<mark class='n'>0.2</mark>]. Predict [<mark class='n'>1,2,4</mark>]·θ = <mark class='n'>0.2</mark>+<mark class='n'>1.98</mark>+<mark class='n'>0.8</mark> = <mark class='n'>2.98</mark>. Normalise the new x first, same as training.</p></article><article class='m-item g1 possible' id='m5'><h3><span class='num'>5</span><span class='m-title'>Normal equation / ridge closed form</span><span class='m-src'>Possible variant</span></h3><p class='m-formula'>θ = (XᵀX + λI)⁻¹Xᵀy. λ = 0 is plain least squares. Check whether the paper penalises the intercept; here λI penalises every θ.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>X = [[<b class='n2'>1,0</b>],[<b class='n2'>1,1</b>],[<b class='n2'>1,2</b>]], y = [<b class='n2'>1,2,4</b>], λ = <b class='n2'>1</b>. Solve θ.</p><p class='ans'><span class='lbl'>Worked answer</span>XᵀX = [[<mark class='n'>3,3</mark>],[<mark class='n'>3,5</mark>]], Xᵀy = [<mark class='n'>7,10</mark>]. Add I: [[<mark class='n'>4,3</mark>],[<mark class='n'>3,6</mark>]], inverse = (<mark class='n'>1/15</mark>)[[<mark class='n'>6</mark>,<mark class='n'>−3</mark>],[<mark class='n'>−3,4</mark>]]. θ = [(<mark class='n'>42</mark>−<mark class='n'>30</mark>)/<mark class='n'>15</mark>, (<mark class='n'>−21</mark>+<mark class='n'>40</mark>)/<mark class='n'>15</mark>] = [<mark class='n'>0.8</mark>, <mark class='n'>1.267</mark>]. Line ŷ = <mark class='n'>0.8</mark> + <mark class='n'>1.267</mark>x.</p></article><article class='m-item g1 possible' id='m6'><h3><span class='num'>6</span><span class='m-title'>Logistic regression: sigmoid + log loss</span><span class='m-src'>Midterm concept · calculation possible</span></h3><p class='m-formula'>z = w·x + b, p = 1/(1+e^(−z)), predict 1 if p ≥ 0.5. BCE = −[y ln p + (1−y) ln(1−p)]. Gradient wrt z: p − y.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>w = [<b class='n2'>2</b>,<b class='n2'>−1</b>], x = [<b class='n2'>1,3</b>], b = <b class='n2'>0.5</b>, true y = <b class='n2'>1</b>. p, prediction, loss, gradient?</p><p class='ans'><span class='lbl'>Worked answer</span>z = <mark class='n'>2</mark>−<mark class='n'>3</mark>+<mark class='n'>0.5</mark> = <mark class='n'>−0.5</mark>. p = <mark class='n'>1</mark>/(<mark class='n'>1</mark>+e^<mark class='n'>0.5</mark>) ≈ <mark class='n'>0.378</mark>, predict <mark class='n'>0</mark>. Loss = −ln <mark class='n'>0.378</mark> ≈ <mark class='n'>0.974</mark>. dL/dz = <mark class='n'>0.378</mark>−<mark class='n'>1</mark> = <mark class='n'>−0.622</mark>. If y were <mark class='n'>0</mark>, loss = −ln <mark class='n'>0.622</mark> ≈ <mark class='n'>0.474</mark>.</p></article><article class='m-item g1' id='m7'><h3><span class='num'>7</span><span class='m-title'>L1 vs L2 regularisation: penalty + gradient</span><span class='m-src'>Midterm Q7 · A2 ridge</span></h3><div class='teach'><span class='lbl'>Read this first — what the words mean</span><ul class='vocab'><li><strong>w = [2, −0.1, 0]</strong> — the model has <strong>3 weights</strong>. A weight says how strongly one feature counts. Big |w| means that feature counts a lot.</li><li><strong>λ = 0.1</strong> (lambda) — the <strong>penalty strength</strong> you choose. Bigger λ = punish big weights harder.</li><li><strong>Penalty</strong> — extra cost added to the loss to punish big weights. It is <strong>not</strong> prediction error. Total loss = data loss + penalty.</li><li><strong>Gradient</strong> — the slope of the penalty for each weight. Training <strong>subtracts</strong> it: w ← w − (learning rate × gradient). So a positive gradient pushes w <strong>down</strong>, a negative gradient pushes w <strong>up</strong>. In this example both push w toward 0.</li></ul></div><p class='m-formula'><strong>L1 (Lasso):</strong> penalty = λ × (|w<sub>1</sub>| + |w<sub>2</sub>| + |w<sub>3</sub>|). Gradient for each weight = λ × sign(w), where sign(w) = +1 if w is positive, −1 if w is negative.<br><strong>L2 (Ridge):</strong> penalty = (λ/2) × (w<sub>1</sub>² + w<sub>2</sub>² + w<sub>3</sub>²). Gradient for each weight = λ × w.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>w = [<b class='n2'>2</b>, <b class='n2'>−0.1</b>, <b class='n2'>0</b>], λ = <b class='n2'>0.1</b>. Find the penalty and the gradient for L1, then for L2.</p><div class='ans'><span class='lbl'>Worked answer — step by step</span><p class='step-h'>Step 1 — L1 penalty: add the sizes, ignore minus signs</p><p>|2| + |−0.1| + |0| = 2 + 0.1 + 0 = <mark class='n'>2.1</mark><br>Penalty = λ × 2.1 = 0.1 × 2.1 = <mark class='n'>0.21</mark></p><p class='step-h'>Step 2 — L2 penalty: square each weight first</p><p>2² + (−0.1)² + 0² = 4 + 0.01 + 0 = <mark class='n'>4.01</mark><br>Penalty = (λ/2) × 4.01 = 0.05 × 4.01 = <mark class='n'>0.2005</mark><br>Note: (−0.1)² = +0.01. Squaring removes the minus sign, and it makes a small weight much smaller: 0.1 becomes 0.01.</p><p class='step-h'>Step 3 — Gradients: how hard each weight is pulled toward 0</p><table class='calc'><tr><th>Weight w</th><th>L1 gradient<br>λ × sign(w)</th><th>L2 gradient<br>λ × w</th></tr><tr><td><strong>2</strong></td><td>0.1 × (+1) = <mark class='n'>0.1</mark></td><td>0.1 × 2 = <mark class='n'>0.2</mark></td></tr><tr><td><strong>−0.1</strong></td><td>0.1 × (−1) = <mark class='n'>−0.1</mark></td><td>0.1 × (−0.1) = <mark class='n'>−0.01</mark></td></tr><tr><td><strong>0</strong></td><td>any value from <mark class='n'>−0.1</mark> to <mark class='n'>0.1</mark></td><td>0.1 × 0 = <mark class='n'>0</mark></td></tr></table><p>Why the range at w = 0 for L1? The graph of |w| has a sharp corner at 0: the slope jumps from −1 (left side) to +1 (right side), so any slope in between counts. Times λ = 0.1 gives −0.1 to 0.1. This is what lets L1 <strong>hold a weight at exactly 0</strong>: if the data tries to pull it away with a force weaker than 0.1, L1 can cancel that pull.</p><div class='meaning'><strong>So what does it mean?</strong><ul><li><strong>Small weight −0.1:</strong> L1 pulls with strength 0.1, L2 pulls with strength 0.01. L1 pulls <mark class='n'>10× harder</mark>. L1's pull stays 0.1 no matter how small w gets, so it can push w to <strong>exactly 0</strong> — that feature is removed. L2's pull fades as w shrinks, so w gets tiny but usually never exactly 0.</li><li><strong>Big weight 2:</strong> L1 pulls with strength 0.1, L2 pulls with strength 0.2. L2 pulls big weights harder, because its pull grows with w.</li><li><strong>One line for the exam:</strong> L1 = constant pull → sparse model, some weights exactly 0 (Lasso, feature selection). L2 = pull proportional to w → shrinks all weights, rarely exactly 0 (Ridge).</li></ul></div></div></article><article class='m-item g1' id='m8'><h3><span class='num'>8</span><span class='m-title'>Backprop through one neuron + SGD update</span><span class='m-src'>A2/A3 training pattern</span></h3><p class='m-formula'>z = w·x + b, ŷ = ReLU(z), loss = (ŷ−y)². dL/dŷ = 2(ŷ−y), ReLU gate passes gradient only if z &gt; 0, dL/dw = dL/dz · x, w ← w − lr·dL/dw.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>x = [<b class='n2'>1,2</b>], w = [<b class='n2'>0.5</b>,<b class='n2'>−0.25</b>], b = <b class='n2'>0.1</b>, y = <b class='n2'>1</b>, lr = <b class='n2'>0.01</b>. Forward, loss, updated w and b.</p><p class='ans'><span class='lbl'>Worked answer</span>z = <mark class='n'>0.5</mark>−<mark class='n'>0.5</mark>+<mark class='n'>0.1</mark> = <mark class='n'>0.1</mark>, ŷ = <mark class='n'>0.1</mark>, loss = <mark class='n'>0.81</mark>. dL/dz = <mark class='n'>2</mark>(<mark class='n'>0.1</mark>−<mark class='n'>1</mark>) = <mark class='n'>−1.8</mark> (z &gt; <mark class='n'>0</mark> so gate open). dL/dw = [<mark class='n'>−1.8</mark>, <mark class='n'>−3.6</mark>], dL/db = <mark class='n'>−1.8</mark>. w = [<mark class='n'>0.518</mark>, <mark class='n'>−0.214</mark>], b = <mark class='n'>0.118</mark>.</p></article><article class='m-item g1 possible' id='m9'><h3><span class='num'>9</span><span class='m-title'>Momentum + Adam one step</span><span class='m-src'>A3 uses Adam · hand calculation possible</span></h3><p class='m-formula'>Momentum: v ← βv + grad, w ← w − lr·v (one common form). Adam: m = β₁m+(1−β₁)g, v = β₂v+(1−β₂)g², bias-correct m̂ = m/(1−β₁ᵗ), v̂ = v/(1−β₂ᵗ), w ← w − lr·m̂/(√v̂+ε).</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Adam first step t = <b class='n2'>1</b>, g = <b class='n2'>0.5</b>, lr = <b class='n2'>0.001</b>, β₁ = <b class='n2'>0.9</b>, β₂ = <b class='n2'>0.999</b>, m = v = <b class='n2'>0</b>. Update size?</p><p class='ans'><span class='lbl'>Worked answer</span>m = <mark class='n'>0.05</mark>, v = <mark class='n'>0.00025</mark>. m̂ = <mark class='n'>0.05/0.1</mark> = <mark class='n'>0.5</mark>, v̂ = <mark class='n'>0.00025/0.001</mark> = <mark class='n'>0.25</mark>. Step = <mark class='n'>0.001</mark>×<mark class='n'>0.5/0.5</mark> = <mark class='n'>0.001</mark>. First Adam step ≈ lr in the gradient direction, whatever |g| is.</p></article><h2 class='m-group g2'>Classification</h2><article class='m-item g2 possible' id='m10'><h3><span class='num'>10</span><span class='m-title'>Confusion matrix: every metric</span><span class='m-src'>Midterm Q3 · precision/F1 possible</span></h3><p class='m-formula'>Accuracy = (TP+TN)/all. Precision = TP/(TP+FP). Recall/TPR = TP/(TP+FN). FNR = FN/(TP+FN). Specificity = TN/(TN+FP). FPR = FP/(TN+FP). F1 = 2·P·R/(P+R).</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Midterm matrix TP = <b class='n2'>80</b>, FN = <b class='n2'>20</b>, FP = <b class='n2'>10</b>, TN = <b class='n2'>90</b>. All metrics.</p><p class='ans'><span class='lbl'>Worked answer</span>Accuracy <mark class='n'>170/200</mark> = <mark class='n'>0.85</mark>. Precision <mark class='n'>80/90</mark> ≈ <mark class='n'>0.889</mark>. Recall/TPR <mark class='n'>80/100</mark> = <mark class='n'>0.80</mark>, FNR <mark class='n'>0.20</mark>. Specificity <mark class='n'>90/100</mark> = <mark class='n'>0.90</mark>, FPR <mark class='n'>0.10</mark>. F1 ≈ <mark class='n'>0.842</mark>. TPR/FNR use actual positives only; precision uses predicted positives.</p></article><article class='m-item g2 possible' id='m11'><h3><span class='num'>11</span><span class='m-title'>ROC AUC by ranking pairs</span><span class='m-src'>Possible variant</span></h3><p class='m-formula'>AUC = fraction of (positive, negative) pairs where positive scores higher; ties count 1/2. Threshold-free: ranking quality only.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Positive scores <b class='n2'>0.9</b>, <b class='n2'>0.7</b>, <b class='n2'>0.4</b>. Negative scores <b class='n2'>0.8</b>, <b class='n2'>0.3</b>, <b class='n2'>0.1</b>. AUC?</p><p class='ans'><span class='lbl'>Worked answer</span><mark class='n'>0.9</mark> beats all <mark class='n'>3</mark> negatives. <mark class='n'>0.7</mark> beats <mark class='n'>0.3</mark>, <mark class='n'>0.1</mark> = <mark class='n'>2</mark>. <mark class='n'>0.4</mark> beats <mark class='n'>0.3</mark>, <mark class='n'>0.1</mark> = <mark class='n'>2</mark>. Total <mark class='n'>7</mark> of <mark class='n'>9</mark> pairs, AUC = <mark class='n'>7/9</mark> ≈ <mark class='n'>0.778</mark>.</p></article><article class='m-item g2' id='m12'><h3><span class='num'>12</span><span class='m-title'>KNN: L1, L2, cosine, ties</span><span class='m-src'>A1 Q2 · Midterm Q9 · A2 Q2</span></h3><p class='m-formula'>L1 = Σ|xᵢ−yᵢ|. L2 = √Σ(xᵢ−yᵢ)². Cosine distance = 1 − (a·b)/(‖a‖‖b‖), ignores magnitude. Smallest distance wins for all three; top K vote.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Midterm N = (<b class='n2'>2,2,2</b>), K = <b class='n2'>3</b>. C(<b class='n2'>2,2,1</b>) Blue, D(<b class='n2'>2,3,2</b>) Blue, E(<b class='n2'>3,2,2</b>) Red, B(<b class='n2'>1,2,1</b>) Red, F(<b class='n2'>3,3,2</b>) Blue, A(<b class='n2'>1,1,1</b>) Red. Rank by L1, then check cosine.</p><p class='ans'><span class='lbl'>Worked answer</span>L1: C = D = E = <mark class='n'>1</mark>, B = F = <mark class='n'>2</mark>. Neighbours C, D, E vote Blue, Blue, Red → Blue. L2 same three at distance <mark class='n'>1</mark>. Cosine: A is exactly N/<mark class='n'>2</mark>, same direction, distance <mark class='n'>0</mark>, so A jumps to first despite L1 = <mark class='n'>3</mark>. Metric choice changes the neighbour set (A1: L1 neighbours <mark class='n'>7,6,5</mark> vs cosine <mark class='n'>7,3,1</mark>). Tie at the K cut-off needs a stated tie-break.</p></article><article class='m-item g2' id='m13'><h3><span class='num'>13</span><span class='m-title'>Naive Bayes: categorical score + normalise</span><span class='m-src'>A1 Q3 · Final Part 3</span></h3><p class='m-formula'>score(class) = P(class)·Π P(feature|class). P(class) = count(class)/total. P(feature|class) = count(feature and class)/count(class). Normalise: score / sum of scores.</p><p class='ex'><span class='lbl'>Hard example — solve this</span><b class='n2'>30</b> samples, <b class='n2'>12</b> Yes, <b class='n2'>18</b> No. f1 in <b class='n2'>9</b> Yes, <b class='n2'>6</b> No. f2 in <b class='n2'>6</b> Yes, <b class='n2'>9</b> No. Sample has f1 and f2. A1 Play Golf same method: scores <b class='n2'>1/128</b> vs <b class='n2'>3/128</b> → Yes, P = <b class='n2'>0.75</b>.</p><p class='ans'><span class='lbl'>Worked answer</span>Priors <mark class='n'>0.4</mark>, <mark class='n'>0.6</mark>. Conditionals Yes: <mark class='n'>9/12</mark> = <mark class='n'>0.75</mark>, <mark class='n'>6/12</mark> = <mark class='n'>0.5</mark>. No: <mark class='n'>6/18</mark> ≈ <mark class='n'>0.333</mark>, <mark class='n'>9/18</mark> = <mark class='n'>0.5</mark>. Score Yes = <mark class='n'>0.4</mark>×<mark class='n'>0.75</mark>×<mark class='n'>0.5</mark> = <mark class='n'>0.15</mark>. Score No = <mark class='n'>0.6</mark>×<mark class='n'>0.333</mark>×<mark class='n'>0.5</mark> = <mark class='n'>0.10</mark>. Predict Yes, normalised P = <mark class='n'>0.15/0.25</mark> = <mark class='n'>0.60</mark>. Score is not a probability until normalised.</p></article><article class='m-item g2 possible' id='m14'><h3><span class='num'>14</span><span class='m-title'>Naive Bayes: Laplace smoothing + log scores</span><span class='m-src'>Possible variant</span></h3><p class='m-formula'>Smoothed P = (count + α)/(count(class) + αV), V = number of possible values. Log score = ln P(class) + Σ ln P(feature|class); bigger (less negative) wins, no underflow.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Yes and No each <b class='n2'>4</b> samples, priors equal. Feature value never in Yes, twice in No, V = <b class='n2'>3</b>, α = <b class='n2'>1</b>. Second feature: P = <b class='n2'>0.5</b> in Yes, <b class='n2'>0.25</b> in No.</p><p class='ans'><span class='lbl'>Worked answer</span>Smoothed: Yes (<mark class='n'>0</mark>+<mark class='n'>1</mark>)/(<mark class='n'>4</mark>+<mark class='n'>3</mark>) = <mark class='n'>1/7</mark>, No (<mark class='n'>2</mark>+<mark class='n'>1</mark>)/(<mark class='n'>4</mark>+<mark class='n'>3</mark>) = <mark class='n'>3/7</mark>. Without smoothing Yes score = <mark class='n'>0</mark> and loses automatically. Scores: Yes <mark class='n'>0.5</mark>×(<mark class='n'>1/7</mark>)×<mark class='n'>0.5</mark> = <mark class='n'>1/28</mark> ≈ <mark class='n'>0.0357</mark>, log ≈ <mark class='n'>−3.332</mark>. No <mark class='n'>0.5</mark>×(<mark class='n'>3/7</mark>)×<mark class='n'>0.25</mark> = <mark class='n'>3/56</mark> ≈ <mark class='n'>0.0536</mark>, log ≈ <mark class='n'>−2.927</mark>. Predict No, normalised P(No) = <mark class='n'>0.60</mark>.</p></article><article class='m-item g2 possible' id='m15'><h3><span class='num'>15</span><span class='m-title'>Gaussian Naive Bayes</span><span class='m-src'>Possible variant</span></h3><p class='m-formula'>P(x|class) = 1/(√(2π)σ) · exp(−(x−μ)²/(2σ²)). μ mean, σ² variance of that feature inside the class. Score = prior × density, then normalise.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Yes: μ = <b class='n2'>10</b>, σ² = <b class='n2'>4</b>, prior <b class='n2'>0.4</b>. No: μ = <b class='n2'>6</b>, σ² = <b class='n2'>1</b>, prior <b class='n2'>0.6</b>. Classify x = <b class='n2'>8</b>.</p><p class='ans'><span class='lbl'>Worked answer</span>x is <mark class='n'>2</mark> from both means, but variances differ. Yes density = <mark class='n'>1</mark>/(<mark class='n'>2</mark>√(<mark class='n'>2</mark>π))·e^(<mark class='n'>−0.5</mark>) ≈ <mark class='n'>0.1210</mark>, score ≈ <mark class='n'>0.0484</mark>. No density = <mark class='n'>1</mark>/√(<mark class='n'>2</mark>π)·e^(<mark class='n'>−2</mark>) ≈ <mark class='n'>0.0540</mark>, score ≈ <mark class='n'>0.0324</mark>. Predict Yes, P ≈ <mark class='n'>0.0484</mark>/(<mark class='n'>0.0484</mark>+<mark class='n'>0.0324</mark>) ≈ <mark class='n'>0.60</mark>. Wider class wins far from its mean.</p></article><article class='m-item g2' id='m16'><h3><span class='num'>16</span><span class='m-title'>Decision tree ID3: entropy, IG, recursion</span><span class='m-src'>A1 Q4 · Midterm Q10</span></h3><p class='m-formula'>H(S) = −Σ p log₂ p. IG = H(parent) − Σ (|child|/|parent|)·H(child). Largest IG splits; repeat inside each impure child. IG can never exceed H(parent).</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Midterm <b class='n2'>6</b> samples, <b class='n2'>4</b> Yes <b class='n2'>2</b> No. IG: Weather <b class='n2'>0.251</b>, Temperature <b class='n2'>0</b>, Humidity <b class='n2'>0.459</b>. Finish the tree.</p><p class='ans'><span class='lbl'>Worked answer</span>H = −(<mark class='n'>4/6</mark>)log₂(<mark class='n'>4/6</mark>) − (<mark class='n'>2/6</mark>)log₂(<mark class='n'>2/6</mark>) ≈ <mark class='n'>0.918</mark>. Root Humidity. Low: <mark class='n'>3</mark> Yes, pure leaf Yes. High: <mark class='n'>1</mark> Yes <mark class='n'>2</mark> No, H = <mark class='n'>0.918</mark>; Weather children Sunny/Cloudy/Rainy each pure, IG = <mark class='n'>0.918</mark>, beats Temperature IG <mark class='n'>0.251</mark>. Sunny → No, Cloudy → Yes, Rainy → No. A1 same method: H = <mark class='n'>0.7642</mark>, Weather root, Wind under Sunny.</p></article><article class='m-item g2 possible' id='m17'><h3><span class='num'>17</span><span class='m-title'>Gini impurity + gain</span><span class='m-src'>Possible variant</span></h3><p class='m-formula'>Gini = 1 − Σ pᵢ². Gain = Gini(parent) − weighted Gini(children). Pure node Gini = 0, 50/50 binary Gini = 0.5. Largest gain splits.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>A1 Q4 root check with Gini: parent <b class='n2'>7</b> Yes <b class='n2'>2</b> No. Weather children: Sunny <b class='n2'>1</b> Yes <b class='n2'>2</b> No (<b class='n2'>3</b> samples), Rain and Overcast pure.</p><p class='ans'><span class='lbl'>Worked answer</span>Parent Gini = <mark class='n'>1</mark> − (<mark class='n'>49</mark>+<mark class='n'>4</mark>)/<mark class='n'>81</mark> = <mark class='n'>28/81</mark> ≈ <mark class='n'>0.346</mark>. Sunny Gini = <mark class='n'>1</mark> − (<mark class='n'>1</mark>+<mark class='n'>4</mark>)/<mark class='n'>9</mark> = <mark class='n'>4/9</mark> ≈ <mark class='n'>0.444</mark>, weighted (<mark class='n'>3/9</mark>)×<mark class='n'>0.444</mark> ≈ <mark class='n'>0.148</mark>. Pure children add <mark class='n'>0</mark>. Gain ≈ <mark class='n'>0.346</mark> − <mark class='n'>0.148</mark> = <mark class='n'>0.198</mark>.</p></article><article class='m-item g2' id='m18'><h3><span class='num'>18</span><span class='m-title'>SVM: margin, decision score, kernels</span><span class='m-src'>Midterm Q5 · A2 Q4</span></h3><p class='m-formula'>Score f(x) = w·x + b, sign = class. Distance to boundary = |f(x)|/‖w‖. Margin width = 2/‖w‖. Kernels: linear x·z; poly (γx·z + r)ᵈ; RBF exp(−γ‖x−z‖²).</p><p class='ex'><span class='lbl'>Hard example — solve this</span>w = [<b class='n2'>3,4</b>], b = <b class='n2'>−10</b>, x = [<b class='n2'>3,1</b>]. Score, distance, margin width. Then kernels for x = [<b class='n2'>1,2</b>], z = [<b class='n2'>2,0</b>], γ = <b class='n2'>0.5</b>, r = <b class='n2'>1</b>, d = <b class='n2'>3</b>. A2 result: linear <b class='n2'>0.9643</b> beat rbf <b class='n2'>0.9286</b>, poly <b class='n2'>0.8214</b>.</p><p class='ans'><span class='lbl'>Worked answer</span>f(x) = <mark class='n'>9</mark>+<mark class='n'>4</mark>−<mark class='n'>10</mark> = <mark class='n'>3</mark>, positive class. ‖w‖ = <mark class='n'>5</mark>, distance = <mark class='n'>3/5</mark> = <mark class='n'>0.6</mark>, margin width = <mark class='n'>2/5</mark> = <mark class='n'>0.4</mark>. x·z = <mark class='n'>2</mark>. Poly = (<mark class='n'>0.5</mark>×<mark class='n'>2</mark>+<mark class='n'>1</mark>)³ = <mark class='n'>8</mark>. ‖x−z‖² = <mark class='n'>1</mark>+<mark class='n'>4</mark> = <mark class='n'>5</mark>, RBF = e^(<mark class='n'>−2.5</mark>) ≈ <mark class='n'>0.082</mark>. Scale features first (A2 scaler), or large features dominate distance and margin.</p></article><article class='m-item g2' id='m19'><h3><span class='num'>19</span><span class='m-title'>SVM multiclass counts + hinge loss</span><span class='m-src'>Final Part 2</span></h3><p class='m-formula'>One-vs-rest: C classifiers. One-vs-one: C(C−1)/2. Hinge loss per sample: max(0, 1 − y·f(x)), y = ±1.</p><p class='ex'><span class='lbl'>Hard example — solve this</span><b class='n2'>5</b> classes: classifier counts both schemes. Hinge for (y=+<b class='n2'>1</b>, f=<b class='n2'>0.2</b>), (y=<b class='n2'>−1</b>, f=<b class='n2'>0.2</b>), (y=+<b class='n2'>1</b>, f=<b class='n2'>1.4</b>).</p><p class='ans'><span class='lbl'>Worked answer</span>OvR = <mark class='n'>5</mark>, OvO = <mark class='n'>5</mark>×<mark class='n'>4/2</mark> = <mark class='n'>10</mark>. Hinge: max(<mark class='n'>0</mark>, <mark class='n'>1</mark>−<mark class='n'>0.2</mark>) = <mark class='n'>0.8</mark>; max(<mark class='n'>0</mark>, <mark class='n'>1</mark>+<mark class='n'>0.2</mark>) = <mark class='n'>1.2</mark>; max(<mark class='n'>0</mark>, <mark class='n'>1</mark>−<mark class='n'>1.4</mark>) = <mark class='n'>0</mark>. Correct but inside the margin still loses; beyond margin loses nothing.</p></article><article class='m-item g2' id='m20'><h3><span class='num'>20</span><span class='m-title'>Softmax + cross-entropy</span><span class='m-src'>Midterm output · A3 CNN</span></h3><p class='m-formula'>pᵢ = e^(zᵢ)/Σe^(zⱼ). Loss for true class t: −ln pₜ. Gradient wrt logits: p − one-hot(y). PyTorch CrossEntropyLoss takes raw logits, no softmax layer before it.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Logits [<b class='n2'>2,1,0</b>], true class <b class='n2'>0</b>. Probabilities, loss, gradient.</p><p class='ans'><span class='lbl'>Worked answer</span>e^z = [<mark class='n'>7.389</mark>, <mark class='n'>2.718</mark>, <mark class='n'>1</mark>], sum <mark class='n'>11.107</mark>. p ≈ [<mark class='n'>0.665</mark>, <mark class='n'>0.245</mark>, <mark class='n'>0.090</mark>]. Loss = −ln <mark class='n'>0.665</mark> ≈ <mark class='n'>0.408</mark>. Gradient ≈ [<mark class='n'>−0.335</mark>, <mark class='n'>0.245</mark>, <mark class='n'>0.090</mark>]. Adding softmax before CrossEntropyLoss double-applies it.</p></article><h2 class='m-group g3'>Clustering &amp; unsupervised</h2><article class='m-item g3' id='m21'><h3><span class='num'>21</span><span class='m-title'>K-means: assign, update, compactness vs inertia</span><span class='m-src'>A1 Q5 · A2 Q3</span></h3><p class='m-formula'>Assign each point to nearest centroid (A1: L2). Update centroid = mean per coordinate. Repeat until assignments/centroids stop changing or max iterations. Compactness (A1) = Σ L1 distance to own centroid. Inertia = Σ squared L2 distance. Different numbers, read the question.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>A1: C1 = {<b class='n2'>1,3,4,6</b>} points [<b class='n2'>12,45,78</b>],[<b class='n2'>11,43,77</b>],[<b class='n2'>14,47,79</b>],[<b class='n2'>11,44,75</b>]; C2 = {<b class='n2'>2,5</b>} points [<b class='n2'>14,40,81</b>],[<b class='n2'>15,41,83</b>]. New centroids, compactness, inertia.</p><p class='ans'><span class='lbl'>Worked answer</span>C1 = [<mark class='n'>12</mark>, <mark class='n'>44.75</mark>, <mark class='n'>77.25</mark>], C2 = [<mark class='n'>14.5</mark>, <mark class='n'>40.5</mark>, <mark class='n'>82</mark>]. L1 distances C1: <mark class='n'>1,3,6,4</mark> sum <mark class='n'>14</mark>; C2: <mark class='n'>2,2</mark> sum <mark class='n'>4</mark>; compactness = <mark class='n'>18</mark>. Inertia: C1 squared distances <mark class='n'>0.625</mark>+<mark class='n'>4.125</mark>+<mark class='n'>12.125</mark>+<mark class='n'>6.625</mark> = <mark class='n'>23.5</mark>; C2: <mark class='n'>1.5</mark>+<mark class='n'>1.5</mark> = <mark class='n'>3</mark>; total <mark class='n'>26.5</mark>. Empty cluster in code: reinitialise to a random point, do not divide by zero.</p></article><article class='m-item g3' id='m22'><h3><span class='num'>22</span><span class='m-title'>Hierarchical clustering: single / complete / average linkage</span><span class='m-src'>Final Part 3</span></h3><p class='m-formula'>Merge smallest cluster distance first, update, repeat. Single = min pair distance, complete = max pair, average = mean pair. Record merge distance each step; cut the tree for k clusters.</p><p class='ex'><span class='lbl'>Hard example — solve this</span><b class='n2'>1</b>D points <b class='n2'>0</b>, <b class='n2'>1</b>, <b class='n2'>4</b>, <b class='n2'>9</b>. Merge distances under all three linkages.</p><p class='ans'><span class='lbl'>Worked answer</span>First merge {<mark class='n'>0,1</mark>} at <mark class='n'>1</mark> under all three. Single: {<mark class='n'>0,1</mark>}–<mark class='n'>4</mark> = min(<mark class='n'>4,3</mark>) = <mark class='n'>3</mark>, then to <mark class='n'>9</mark> = min(<mark class='n'>9,8,5</mark>) = <mark class='n'>5</mark> → <mark class='n'>1</mark>, <mark class='n'>3</mark>, <mark class='n'>5</mark>. Complete: {<mark class='n'>0,1</mark>}–<mark class='n'>4</mark> = max(<mark class='n'>4,3</mark>) = <mark class='n'>4</mark>, then to <mark class='n'>9</mark> = <mark class='n'>9</mark> → <mark class='n'>1</mark>, <mark class='n'>4</mark>, <mark class='n'>9</mark>. Average: {<mark class='n'>0,1</mark>}–<mark class='n'>4</mark> = <mark class='n'>3.5</mark>, then (<mark class='n'>9</mark>+<mark class='n'>8</mark>+<mark class='n'>5</mark>)/<mark class='n'>3</mark> ≈ <mark class='n'>7.33</mark> → <mark class='n'>1</mark>, <mark class='n'>3.5</mark>, <mark class='n'>7.33</mark>. Single linkage chains through nearest pairs.</p></article><article class='m-item g3 possible' id='m23'><h3><span class='num'>23</span><span class='m-title'>Silhouette score</span><span class='m-src'>Possible variant</span></h3><p class='m-formula'>For one point: a = mean distance to own cluster, b = mean distance to nearest other cluster, s = (b−a)/max(a,b). s near 1 good, near 0 borderline, negative probably wrong cluster. Average over points.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Point <b class='n2'>1</b>: a = <b class='n2'>2</b>, b = <b class='n2'>5</b>. Point <b class='n2'>2</b>: a = <b class='n2'>4</b>, b = <b class='n2'>3</b>. Scores and mean.</p><p class='ans'><span class='lbl'>Worked answer</span>s1 = <mark class='n'>3/5</mark> = <mark class='n'>0.6</mark>. s2 = (<mark class='n'>3</mark>−<mark class='n'>4</mark>)/<mark class='n'>4</mark> = <mark class='n'>−0.25</mark>. Mean = <mark class='n'>0.175</mark>. One point is well placed, the other is closer to the neighbouring cluster.</p></article><article class='m-item g3 possible' id='m24'><h3><span class='num'>24</span><span class='m-title'>PCA: variance explained + projection</span><span class='m-src'>Midterm named PCA · calculation possible</span></h3><p class='m-formula'>Centre data first. Eigenvalues λ of covariance = variance along each principal component. Variance explained = λᵢ/Σλ. Projection of centred x on unit vector u: score = x·u, reconstruction = score·u + mean.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Covariance diag(<b class='n2'>2</b>, <b class='n2'>0.5</b>), PC1 = (<b class='n2'>1,0</b>), PC2 = (<b class='n2'>0,1</b>), mean (<b class='n2'>1,1</b>). Variance explained; project x = (<b class='n2'>3,2</b>) on PC1 and reconstruct.</p><p class='ans'><span class='lbl'>Worked answer</span>λ = <mark class='n'>2</mark>, <mark class='n'>0.5</mark>, total <mark class='n'>2.5</mark>. PC1 explains <mark class='n'>80%</mark>, PC2 <mark class='n'>20%</mark>. Centred x = (<mark class='n'>2,1</mark>), score = <mark class='n'>2</mark>, reconstruction = (<mark class='n'>1,1</mark>) + <mark class='n'>2</mark>(<mark class='n'>1,0</mark>) = (<mark class='n'>3,1</mark>). The y variation is what <mark class='n'>1</mark>-component PCA throws away.</p></article><article class='m-item g3 possible' id='m25'><h3><span class='num'>25</span><span class='m-title'>Association rules: support, confidence, lift</span><span class='m-src'>Midterm named association rules · calculation possible</span></h3><p class='m-formula'>Support(A→B) = P(A and B). Confidence = P(B|A) = support/P(A). Lift = confidence/P(B); lift &gt; 1 means A raises B above base rate.</p><p class='ex'><span class='lbl'>Hard example — solve this</span><b class='n2'>100</b> transactions: A in <b class='n2'>40</b>, B in <b class='n2'>30</b>, both in <b class='n2'>20</b>. Rule A→B and B→A.</p><p class='ans'><span class='lbl'>Worked answer</span>Support = <mark class='n'>0.20</mark> both ways. Confidence A→B = <mark class='n'>20/40</mark> = <mark class='n'>0.50</mark>, lift = <mark class='n'>0.50/0.30</mark> ≈ <mark class='n'>1.67</mark>. Confidence B→A = <mark class='n'>20/30</mark> ≈ <mark class='n'>0.667</mark>, lift = <mark class='n'>0.667/0.40</mark> ≈ <mark class='n'>1.67</mark>. Confidence is directional, support and lift are not.</p></article><h2 class='m-group g4'>Neural nets &amp; images</h2><article class='m-item g4' id='m26'><h3><span class='num'>26</span><span class='m-title'>MLP forward pass + parameter count</span><span class='m-src'>Midterm Q8/Q11</span></h3><p class='m-formula'>Layer: h = activation(Wx + b). Parameters per fully connected layer = in×out + out (bias). Shapes: [out,in] × [in] → [out].</p><p class='ex'><span class='lbl'>Hard example — solve this</span>x = [<b class='n2'>1,2</b>], hidden W = [[<b class='n2'>0.5</b>,<b class='n2'>−0.25</b>],[<b class='n2'>1,0.5</b>]], b = [<b class='n2'>0.1</b>,<b class='n2'>−0.5</b>], ReLU; output w = [<b class='n2'>2</b>,<b class='n2'>−1</b>], b = <b class='n2'>0.3</b>, sigmoid. Forward + total parameters.</p><p class='ans'><span class='lbl'>Worked answer</span>h pre-activation [<mark class='n'>0.5</mark>−<mark class='n'>0.5</mark>+<mark class='n'>0.1</mark>, <mark class='n'>1</mark>+<mark class='n'>1</mark>−<mark class='n'>0.5</mark>] = [<mark class='n'>0.1</mark>, <mark class='n'>1.5</mark>], ReLU same. Output z = <mark class='n'>0.2</mark>−<mark class='n'>1.5</mark>+<mark class='n'>0.3</mark> = <mark class='n'>−1.0</mark>, sigmoid ≈ <mark class='n'>0.269</mark>. Parameters: hidden <mark class='n'>2</mark>×<mark class='n'>2</mark>+<mark class='n'>2</mark> = <mark class='n'>6</mark>, output <mark class='n'>2</mark>×<mark class='n'>1</mark>+<mark class='n'>1</mark> = <mark class='n'>3</mark>, total <mark class='n'>9</mark>.</p></article><article class='m-item g4' id='m27'><h3><span class='num'>27</span><span class='m-title'>Activations + derivatives</span><span class='m-src'>Throughout A3 / Final</span></h3><p class='m-formula'>ReLU(z) = max(0,z), derivative 1 if z &gt; 0 else 0. Sigmoid derivative p(1−p). Tanh derivative 1 − tanh²(z). Softmax separate entry above.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Evaluate ReLU, sigmoid, tanh at z = <b class='n2'>−2</b>, <b class='n2'>0</b>, <b class='n2'>2</b>; derivatives at z = <b class='n2'>0</b>.</p><p class='ans'><span class='lbl'>Worked answer</span>ReLU: <mark class='n'>0</mark>, <mark class='n'>0</mark>, <mark class='n'>2</mark>. Sigmoid: <mark class='n'>0.119</mark>, <mark class='n'>0.5</mark>, <mark class='n'>0.881</mark>. Tanh: <mark class='n'>−0.964</mark>, <mark class='n'>0</mark>, <mark class='n'>0.964</mark>. At <mark class='n'>0</mark>: ReLU derivative <mark class='n'>0</mark> by convention (dead at exactly <mark class='n'>0</mark> in most code), sigmoid <mark class='n'>0.25</mark>, tanh <mark class='n'>1</mark>. Sigmoid/Tanh saturate far from <mark class='n'>0</mark>, gradients vanish; GAN generator Tanh matches data scaled to <mark class='n'>−1</mark>..1.</p></article><article class='m-item g4 possible' id='m28'><h3><span class='num'>28</span><span class='m-title'>RNN unroll + parameter count</span><span class='m-src'>Midterm Q8 · calculation possible</span></h3><p class='m-formula'>hₜ = tanh(Wxh·xₜ + Whh·hₜ₋₁ + b). Same weights every step. Parameters (one bias): hidden×input + hidden×hidden + hidden, plus output layer. PyTorch RNN has two bias vectors, add hidden again.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Scalar RNN: Wxh = <b class='n2'>0.5</b>, Whh = <b class='n2'>0.25</b>, b = <b class='n2'>0</b>, h0 = <b class='n2'>0</b>, x1 = <b class='n2'>1</b>, x2 = <b class='n2'>2</b>. Then count: input <b class='n2'>3</b>, hidden <b class='n2'>4</b>, output <b class='n2'>2</b>.</p><p class='ans'><span class='lbl'>Worked answer</span>h1 = tanh(<mark class='n'>0.5</mark>) ≈ <mark class='n'>0.462</mark>. h2 = tanh(<mark class='n'>1</mark> + <mark class='n'>0.25</mark>×<mark class='n'>0.462</mark>) = tanh(<mark class='n'>1.116</mark>) ≈ <mark class='n'>0.806</mark>. Parameters: recurrent <mark class='n'>4</mark>×<mark class='n'>3</mark>+<mark class='n'>4</mark>×<mark class='n'>4</mark>+<mark class='n'>4</mark> = <mark class='n'>32</mark>, output <mark class='n'>4</mark>×<mark class='n'>2</mark>+<mark class='n'>2</mark> = <mark class='n'>10</mark>, total <mark class='n'>42</mark> (<mark class='n'>46</mark> with PyTorch double bias).</p></article><article class='m-item g4 possible' id='m29'><h3><span class='num'>29</span><span class='m-title'>LSTM / GRU parameter count</span><span class='m-src'>Possible variant</span></h3><p class='m-formula'>One-bias convention: LSTM 4 gates × (hidden×(input+hidden) + hidden). GRU 3 gates, same per-gate form. PyTorch uses two biases per gate: add gates×hidden.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Input <b class='n2'>3</b>, hidden <b class='n2'>4</b>. LSTM and GRU parameters, both conventions.</p><p class='ans'><span class='lbl'>Worked answer</span>Per gate: <mark class='n'>4</mark>×(<mark class='n'>3</mark>+<mark class='n'>4</mark>)+<mark class='n'>4</mark> = <mark class='n'>32</mark>. LSTM = <mark class='n'>4</mark>×<mark class='n'>32</mark> = <mark class='n'>128</mark>, PyTorch <mark class='n'>128</mark>+<mark class='n'>16</mark> = <mark class='n'>144</mark>. GRU = <mark class='n'>3</mark>×<mark class='n'>32</mark> = <mark class='n'>96</mark>, PyTorch <mark class='n'>96</mark>+<mark class='n'>12</mark> = <mark class='n'>108</mark>. State the convention; gate count is the tested idea.</p></article><article class='m-item g4' id='m30'><h3><span class='num'>30</span><span class='m-title'>ConvLSTM parameter count</span><span class='m-src'>Final Part 3</span></h3><p class='m-formula'>Per gate = C·H·k·k + H·H·k·k + H. C input channels, H hidden channels, k kernel. Total = 4 × per gate (input, forget, cell, output).</p><p class='ex'><span class='lbl'>Hard example — solve this</span>C = <b class='n2'>48</b>, H = <b class='n2'>96</b>, k = <b class='n2'>5</b>. Total parameters.</p><p class='ans'><span class='lbl'>Worked answer</span>Input conv per gate <mark class='n'>48</mark>×<mark class='n'>96</mark>×<mark class='n'>25</mark> = <mark class='n'>115,200</mark>. Hidden conv <mark class='n'>96</mark>×<mark class='n'>96</mark>×<mark class='n'>25</mark> = <mark class='n'>230,400</mark>. Bias <mark class='n'>96</mark>. Per gate <mark class='n'>345,696</mark>. ×<mark class='n'>4</mark> gates = <mark class='n'>1,382,784</mark>. Forgetting ×<mark class='n'>4</mark> or the bias are the two standard errors.</p></article><article class='m-item g4 possible' id='m31'><h3><span class='num'>31</span><span class='m-title'>CNN output size: conv, pool, dilation</span><span class='m-src'>Midterm Q11 · Final MCQ · dilation possible</span></h3><p class='m-formula'>Out = floor((W − K_eff + 2P)/S) + 1 per spatial dim. K_eff = dilation×(K−1)+1. Channels out = number of kernels; pooling keeps channels. Floor matters on odd sizes.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Midterm trace <b class='n2'>28</b>×<b class='n2'>28</b>×<b class='n2'>1</b>: conv <b class='n2'>3</b> kernels <b class='n2'>2</b>×<b class='n2'>2</b> S2 P0 → pool <b class='n2'>2</b>×<b class='n2'>2</b> S2 → conv <b class='n2'>16</b> kernels <b class='n2'>2</b>×<b class='n2'>2</b> S2. Plus dilation variant: W = <b class='n2'>32</b>, K = <b class='n2'>3</b>, dilation <b class='n2'>2</b>, P = <b class='n2'>2</b>, S = <b class='n2'>2</b>.</p><p class='ans'><span class='lbl'>Worked answer</span>Conv1 (<mark class='n'>28</mark>−<mark class='n'>2</mark>)/<mark class='n'>2</mark>+<mark class='n'>1</mark> = <mark class='n'>14</mark> → <mark class='n'>14</mark>×<mark class='n'>14</mark>×<mark class='n'>3</mark>. Pool → <mark class='n'>7</mark>×<mark class='n'>7</mark>×<mark class='n'>3</mark>. Conv2 floor((<mark class='n'>7</mark>−<mark class='n'>2</mark>)/<mark class='n'>2</mark>)+<mark class='n'>1</mark> = <mark class='n'>3</mark> → <mark class='n'>3</mark>×<mark class='n'>3</mark>×<mark class='n'>16</mark>. Dilation: K_eff = <mark class='n'>5</mark>, floor((<mark class='n'>32</mark>−<mark class='n'>5</mark>+<mark class='n'>4</mark>)/<mark class='n'>2</mark>)+<mark class='n'>1</mark> = floor(<mark class='n'>15.5</mark>)+<mark class='n'>1</mark> = <mark class='n'>16</mark>. Final MCQ same formula: <mark class='n'>6</mark>×<mark class='n'>6</mark>, K3 S1 P1 → <mark class='n'>6</mark>×<mark class='n'>6</mark>.</p></article><article class='m-item g4' id='m32'><h3><span class='num'>32</span><span class='m-title'>Convolution by hand: multi-kernel, stride, padding, bias</span><span class='m-src'>Midterm Q11 part 3</span></h3><p class='m-formula'>Pad with zeros, slide by stride, each output = Σ window×kernel + that kernel's bias. No activation unless stated; negatives stay.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Midterm X checkerboard <b class='n2'>5</b>×<b class='n2'>5</b> (corners <b class='n2'>1</b>), K1 columns [<b class='n2'>1,0</b>,<b class='n2'>−1</b>] bias <b class='n2'>1</b>, K2 rows [<b class='n2'>1,1,1</b>]/[<b class='n2'>0,0,0</b>]/[<b class='n2'>−1</b>,<b class='n2'>−1</b>,<b class='n2'>−1</b>] bias <b class='n2'>3</b>, K3 cross [[<b class='n2'>0</b>,<b class='n2'>−1,0</b>],[<b class='n2'>−1,4</b>,<b class='n2'>−1</b>],[<b class='n2'>0</b>,<b class='n2'>−1,0</b>]] bias <b class='n2'>−1</b>, stride <b class='n2'>2</b>, padding <b class='n2'>1</b>. Output maps?</p><p class='ans'><span class='lbl'>Worked answer</span>Size (<mark class='n'>5</mark>−<mark class='n'>3</mark>+<mark class='n'>2</mark>)/<mark class='n'>2</mark>+<mark class='n'>1</mark> = <mark class='n'>3</mark>, each map <mark class='n'>3</mark>×<mark class='n'>3</mark>, windows start at padded rows/cols <mark class='n'>0</mark>, <mark class='n'>2</mark>, <mark class='n'>4</mark>. O1 = [<mark class='n'>0,1,2</mark> / <mark class='n'>−1,1,3</mark> / <mark class='n'>0,1,2</mark>]. O2 = [<mark class='n'>2,1,2</mark> / <mark class='n'>3,3,3</mark> / <mark class='n'>4,5,4</mark>]. O3 = all <mark class='n'>3</mark>s: centre window dot K3 = <mark class='n'>4</mark>, + bias <mark class='n'>−1</mark> = <mark class='n'>3</mark>. <span class='warn'><strong>Warning:</strong> the midterm answer key prints O3 = [<mark class='n'>2,1,2</mark> / <mark class='n'>1</mark>,<mark class='n'>−1,1</mark> / <mark class='n'>2,1,2</mark>], which does not match its own X, K3, bias. Recomputed all-<mark class='n'>3</mark>s is correct.</span></p></article><article class='m-item g4' id='m33'><h3><span class='num'>33</span><span class='m-title'>Max / average pooling matrix</span><span class='m-src'>Midterm · A3 CNN</span></h3><p class='m-formula'>Pool window slides by stride; max takes largest, average takes mean. Channels unchanged, parameters 0.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Input [[<b class='n2'>1,5,2,0</b>],[<b class='n2'>3,2,4,1</b>],[<b class='n2'>0,2,1,6</b>],[<b class='n2'>4,1,3,2</b>]], pool <b class='n2'>2</b>×<b class='n2'>2</b> stride <b class='n2'>2</b>. Max and average outputs.</p><p class='ans'><span class='lbl'>Worked answer</span>Max: [[<mark class='n'>5,4</mark>],[<mark class='n'>4,6</mark>]]. Average: top-left <mark class='n'>11/4</mark> = <mark class='n'>2.75</mark>, top-right <mark class='n'>7/4</mark> = <mark class='n'>1.75</mark>, bottom-left <mark class='n'>7/4</mark> = <mark class='n'>1.75</mark>, bottom-right <mark class='n'>12/4</mark> = <mark class='n'>3</mark> → [[<mark class='n'>2.75</mark>,<mark class='n'>1.75</mark>],[<mark class='n'>1.75</mark>,<mark class='n'>3</mark>]]. A3: two pools take <mark class='n'>28</mark> → <mark class='n'>14</mark> → <mark class='n'>7</mark>.</p></article><article class='m-item g4' id='m34'><h3><span class='num'>34</span><span class='m-title'>CNN parameter count + flatten</span><span class='m-src'>Midterm Q11 · A3 Q1</span></h3><p class='m-formula'>Conv params = K×K×C_in×C_out + C_out. Pool 0. Flatten = C×H×W. FC = in×out + out.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Midterm CNN: conv1 <b class='n2'>1</b>→<b class='n2'>3</b> (<b class='n2'>2</b>×<b class='n2'>2</b>), conv2 <b class='n2'>3</b>→<b class='n2'>16</b> (<b class='n2'>2</b>×<b class='n2'>2</b>), flatten <b class='n2'>3</b>×<b class='n2'>3</b>×<b class='n2'>16</b>, FC <b class='n2'>64</b>, out <b class='n2'>10</b>. Total, vs MLP <b class='n2'>784</b>→<b class='n2'>128</b>→<b class='n2'>64</b>→<b class='n2'>10</b>. A3 flatten check: <b class='n2'>64</b> channels <b class='n2'>7</b>×<b class='n2'>7</b>.</p><p class='ans'><span class='lbl'>Worked answer</span>Conv1 <mark class='n'>2</mark>×<mark class='n'>2</mark>×<mark class='n'>1</mark>×<mark class='n'>3</mark>+<mark class='n'>3</mark> = <mark class='n'>15</mark>. Conv2 <mark class='n'>2</mark>×<mark class='n'>2</mark>×<mark class='n'>3</mark>×<mark class='n'>16</mark>+<mark class='n'>16</mark> = <mark class='n'>208</mark>. Flatten <mark class='n'>144</mark>. FC <mark class='n'>144</mark>×<mark class='n'>64</mark>+<mark class='n'>64</mark> = <mark class='n'>9,280</mark>. Out <mark class='n'>64</mark>×<mark class='n'>10</mark>+<mark class='n'>10</mark> = <mark class='n'>650</mark>. CNN total <mark class='n'>10,153</mark>. MLP: <mark class='n'>784</mark>×<mark class='n'>128</mark>+<mark class='n'>128</mark> + <mark class='n'>128</mark>×<mark class='n'>64</mark>+<mark class='n'>64</mark> + <mark class='n'>64</mark>×<mark class='n'>10</mark>+<mark class='n'>10</mark> = <mark class='n'>109,386</mark>. A3 flatten <mark class='n'>64</mark>×<mark class='n'>7</mark>×<mark class='n'>7</mark> = <mark class='n'>3,136</mark>. Forgetting channels in flatten or biases are the counting errors.</p></article><article class='m-item g4 possible' id='m35'><h3><span class='num'>35</span><span class='m-title'>Receptive field</span><span class='m-src'>Possible variant</span></h3><p class='m-formula'>RF_new = RF_old + (K−1)×jump_old; jump_new = jump_old × stride. Start RF = 1, jump = 1. RF = input region one output pixel sees.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Conv <b class='n2'>3</b>×<b class='n2'>3</b> S1 → pool <b class='n2'>2</b>×<b class='n2'>2</b> S2 → conv <b class='n2'>3</b>×<b class='n2'>3</b> S1 → pool <b class='n2'>2</b>×<b class='n2'>2</b> S2. RF and jump after each.</p><p class='ans'><span class='lbl'>Worked answer</span>Conv: RF <mark class='n'>3</mark>, jump <mark class='n'>1</mark>. Pool: RF <mark class='n'>3</mark>+<mark class='n'>1</mark>×<mark class='n'>1</mark> = <mark class='n'>4</mark>, jump <mark class='n'>2</mark>. Conv: RF <mark class='n'>4</mark>+<mark class='n'>2</mark>×<mark class='n'>2</mark> = <mark class='n'>8</mark>, jump <mark class='n'>2</mark>. Pool: RF <mark class='n'>8</mark>+<mark class='n'>1</mark>×<mark class='n'>2</mark> = <mark class='n'>10</mark>, jump <mark class='n'>4</mark>. Each final pixel sees <mark class='n'>10</mark>×<mark class='n'>10</mark> input, neighbours sit <mark class='n'>4</mark> input pixels apart.</p></article><article class='m-item g4' id='m36'><h3><span class='num'>36</span><span class='m-title'>UNet: PixelShuffle, skip concat, size trace</span><span class='m-src'>Final Part 4</span></h3><p class='m-formula'>PixelShuffle r: mid_channels = out_channels×r², [B,mid,H,W] → [B,out,H·r,W·r], element count preserved. Skip: torch.cat([up,skip], dim=1), channels add, H/W must match. Save skip before pooling. Transposed conv size: (W−1)S − 2P + K + output_padding.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>PixelShuffle r = <b class='n2'>2</b>, out <b class='n2'>16</b>, spatial <b class='n2'>16</b>×<b class='n2'>16</b>; concat skip [B,<b class='n2'>16,32,32</b>]; next conv <b class='n2'>3</b>×<b class='n2'>3</b> to <b class='n2'>16</b> channels. Full trace: input [B,<b class='n2'>3,128,128</b>], <b class='n2'>4</b> halvings, classes <b class='n2'>2</b>.</p><p class='ans'><span class='lbl'>Worked answer</span>mid = <mark class='n'>16</mark>×<mark class='n'>4</mark> = <mark class='n'>64</mark>, output [B,<mark class='n'>16,32,32</mark>]. Concat dim=<mark class='n'>1</mark> → [B,<mark class='n'>32,32,32</mark>], next conv in_channels <mark class='n'>32</mark>, params <mark class='n'>3</mark>×<mark class='n'>3</mark>×<mark class='n'>32</mark>×<mark class='n'>16</mark>+<mark class='n'>16</mark> = <mark class='n'>4,624</mark>. Trace: <mark class='n'>128</mark>→<mark class='n'>64</mark>→<mark class='n'>32</mark>→<mark class='n'>16</mark>→<mark class='n'>8</mark> bottleneck, decoder back to <mark class='n'>128</mark>, output [B,<mark class='n'>2,128,128</mark>]. Output channels = num_classes, not input channels. dim=<mark class='n'>2</mark> concat or stale in_channels crashes the model.</p></article><article class='m-item g4' id='m37'><h3><span class='num'>37</span><span class='m-title'>ResNet residual: add, not concat</span><span class='m-src'>Final Part 2</span></h3><p class='m-formula'>Output = F(x) + x, shapes must match exactly. If channels/stride change, shortcut is 1×1 conv (stride as needed) to match. Addition keeps channels; UNet concat adds channels.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>x [B,<b class='n2'>64,32,32</b>], block output F(x) [B,<b class='n2'>128,16,16</b>]. Shortcut needed? Its parameters? What would concat give if spatial matched at <b class='n2'>32</b>×<b class='n2'>32</b>?</p><p class='ans'><span class='lbl'>Worked answer</span>Shapes differ, plain add impossible. Shortcut <mark class='n'>1</mark>×<mark class='n'>1</mark> conv <mark class='n'>64</mark>→<mark class='n'>128</mark> stride <mark class='n'>2</mark>: params <mark class='n'>1</mark>×<mark class='n'>1</mark>×<mark class='n'>64</mark>×<mark class='n'>128</mark>+<mark class='n'>128</mark> = <mark class='n'>8,320</mark>, output [B,<mark class='n'>128,16,16</mark>], add works. Concat at same spatial size would give <mark class='n'>64</mark>+<mark class='n'>128</mark> = <mark class='n'>192</mark> channels, a different architecture (UNet style).</p></article><article class='m-item g4 possible' id='m38'><h3><span class='num'>38</span><span class='m-title'>BatchNorm forward</span><span class='m-src'>Possible variant</span></h3><p class='m-formula'>Per channel over batch: x̂ = (x−mean)/√(var+ε), y = γx̂ + β. γ, β learned; mean/var from batch in training, running stats at test. Parameters 2 per channel (plus buffers).</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Channel values [<b class='n2'>1,2,3,4</b>], γ = <b class='n2'>2</b>, β = <b class='n2'>0.5</b>, ε ≈ <b class='n2'>0</b>. Normalise x = <b class='n2'>4</b>.</p><p class='ans'><span class='lbl'>Worked answer</span>Mean <mark class='n'>2.5</mark>, population var <mark class='n'>1.25</mark>, std ≈ <mark class='n'>1.118</mark>. x̂ = <mark class='n'>1.5/1.118</mark> ≈ <mark class='n'>1.342</mark>. y = <mark class='n'>2</mark>×<mark class='n'>1.342</mark>+<mark class='n'>0.5</mark> ≈ <mark class='n'>3.183</mark>. Using test-batch mean/var instead of running stats is the deployment bug.</p></article><article class='m-item g4 possible' id='m39'><h3><span class='num'>39</span><span class='m-title'>Segmentation IoU + Dice</span><span class='m-src'>Possible variant (UNet)</span></h3><p class='m-formula'>IoU = TP/(TP+FP+FN). Dice = 2TP/(2TP+FP+FN). Pixel accuracy = (TP+TN)/all, inflated by background.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>Pixel counts TP = <b class='n2'>40</b>, FP = <b class='n2'>10</b>, FN = <b class='n2'>20</b>, TN = <b class='n2'>30</b>. All three.</p><p class='ans'><span class='lbl'>Worked answer</span>IoU = <mark class='n'>40/70</mark> ≈ <mark class='n'>0.571</mark>. Dice = <mark class='n'>80/110</mark> ≈ <mark class='n'>0.727</mark>. Pixel accuracy = <mark class='n'>70/100</mark> = <mark class='n'>0.70</mark>. Dice always ≥ IoU for the same counts; report which one the question asks.</p></article><h2 class='m-group g5'>Generative</h2><article class='m-item g5' id='m40'><h3><span class='num'>40</span><span class='m-title'>VAE: reparameterise, KL, total loss</span><span class='m-src'>A3 Q2 · Final</span></h3><p class='m-formula'>Encoder outputs mu, log_var. std = exp(0.5·log_var), z = mu + std·ε, ε ~ N(0,1). KL per dim = −0.5(1 + log_var − mu² − exp(log_var)). A3 loss = BCE sum + KL. Generate: z ~ N(0,I), decode. A3 latent 20, 784→512→256 encoder.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>mu = [<b class='n2'>1,0</b>], log_var = [ln <b class='n2'>4</b>, <b class='n2'>0</b>], ε = [<b class='n2'>−0.5</b>, <b class='n2'>1</b>], reconstruction BCE sum = <b class='n2'>12.5</b>. z, KL, total loss.</p><p class='ans'><span class='lbl'>Worked answer</span>std = [<mark class='n'>2,1</mark>], z = [<mark class='n'>1</mark>−<mark class='n'>1</mark>, <mark class='n'>0</mark>+<mark class='n'>1</mark>] = [<mark class='n'>0,1</mark>]. KL dim1 = <mark class='n'>−0.5</mark>(<mark class='n'>1</mark>+<mark class='n'>1.386</mark>−<mark class='n'>1</mark>−<mark class='n'>4</mark>) ≈ <mark class='n'>1.307</mark>, dim2 = <mark class='n'>−0.5</mark>(<mark class='n'>1</mark>+<mark class='n'>0</mark>−<mark class='n'>0</mark>−<mark class='n'>1</mark>) = <mark class='n'>0</mark>. Total loss = <mark class='n'>12.5</mark> + <mark class='n'>1.307</mark> ≈ <mark class='n'>13.807</mark>. Using log_var as std, or flipping KL sign, breaks it. AE latent is one fixed point; VAE latent is a distribution.</p></article><article class='m-item g5' id='m41'><h3><span class='num'>41</span><span class='m-title'>GAN BCE losses (A3 form)</span><span class='m-src'>A3 Q3</span></h3><p class='m-formula'>D loss = (BCE(D(real),1) + BCE(D(fake.detach()),0))/2. G loss = BCE(D(fake),1). D ends sigmoid because BCELoss expects probabilities; G ends Tanh for data in −1..1. Freeze the other network each phase.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>D(real) = <b class='n2'>0.9</b>, D(fake) = <b class='n2'>0.2</b>. D loss and G loss. Then D(fake) improves to <b class='n2'>0.8</b>.</p><p class='ans'><span class='lbl'>Worked answer</span>BCE real = −ln <mark class='n'>0.9</mark> ≈ <mark class='n'>0.105</mark>. BCE fake = −ln(<mark class='n'>1</mark>−<mark class='n'>0.2</mark>) ≈ <mark class='n'>0.223</mark>. D loss ≈ <mark class='n'>0.164</mark>. G loss = −ln <mark class='n'>0.2</mark> ≈ <mark class='n'>1.609</mark>. At D(fake) = <mark class='n'>0.8</mark>, G loss = −ln <mark class='n'>0.8</mark> ≈ <mark class='n'>0.223</mark>. G loss with label <mark class='n'>0</mark> trains G to be caught; detach stops D loss updating G.</p></article><article class='m-item g5' id='m42'><h3><span class='num'>42</span><span class='m-title'>GAN hinge losses, batch mean (Final form)</span><span class='m-src'>Final Part 1 + Part 4</span></h3><p class='m-formula'>d_loss = relu(1 − real_scores).mean() + relu(1 + fake_scores).mean(). g_loss = −fake_scores.mean(), no relu, can go negative. Real target score ≥ +1, fake ≤ −1.</p><p class='ex'><span class='lbl'>Hard example — solve this</span>real_scores = [<b class='n2'>2,0</b>], fake_scores = [<b class='n2'>−2,0</b>]. d_loss, g_loss. Also single pair D(x) = <b class='n2'>2</b>, D(G(z)) = <b class='n2'>−2</b>.</p><p class='ans'><span class='lbl'>Worked answer</span>Real term relu([<mark class='n'>−1,1</mark>]) mean = <mark class='n'>0.5</mark>. Fake term relu([<mark class='n'>−1,1</mark>]) mean = <mark class='n'>0.5</mark>. d_loss = <mark class='n'>1.0</mark>. g_loss = −mean([<mark class='n'>−2,0</mark>]) = <mark class='n'>1</mark>. Single pair: both beyond margin, d_loss = <mark class='n'>0</mark>. Summing instead of mean per term doubles d_loss here.</p></article></section><h2 class='p-title' id='quiz'>Quiz</h2><details class="stages" id="stages">
+  <summary>Stages — jump or redo</summary>
+  <div class="stagebtns" id="stagebtns"></div>
+</details>
+
+<div id="player">
+  <div class="p-head"><strong id="p-stage"></strong><span id="p-count" aria-live="polite"></span></div>
+  <div class="p-bar"><div id="p-fill"></div></div>
+  <div id="p-body"></div>
+</div>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* Each question: tag, purpose (what it is for), formula + symbol meanings,
+   question, options (first is correct, order shuffled on screen),
+   steps, trap (why the tricky point matters).
+   Every question is a different type / setup / mistake — no repeats with new numbers. */
+
+var STAGES = [
+{
+  name: "Stage 1 · Assignment 1 paper",
+  short: "1 · A1 paper",
+  intro: "Built from the real Assignment 1 (Reference Answer A1 + your Hw1new working), in paper order: Q1 regression, Q2 KNN, Q3 Naive Bayes, Q4 decision tree, Q5 k-means. Same data, same numbers, one step at a time.",
+  list: ["Q1: fit α and β from the car data, predict at x = 52", "Q2: K = 3 by L1, then by cosine — different neighbours", "Q3: Play Golf Naive Bayes, scores 1/128 vs 3/128", "Q4: entropy 0.7642, information gain, Weather root, Wind split", "Q5: assign 6 points, update centroids, compactness 18"],
+  qs: [
+  {tag:"A1 Q1 · fit α and β",
+   purpose:"A1 Q1 gives 10 cars: x = units produced (thousands), y = average price (millions). First step of the paper: the means, then α, then β. Order matters because β needs α.",
+   formula:"<span class='fname'>Fit:</span> α = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)², then β = ȳ − α·x̄. x̄, ȳ = means. α = slope, β = intercept.",
+   q:"x values sum to 289, y values sum to 37.0, Σ(x − x̄)(y − ȳ) = −21.1, Σ(x − x̄)² = 274.9. What are x̄, ȳ, α, β?",
+   opts:["x̄ = 28.9, ȳ = 3.7, α ≈ −0.0768, β ≈ 5.918","x̄ = 28.9, ȳ = 3.7, α ≈ +0.0768, β ≈ 1.482","x̄ = 28.9, ȳ = 3.7, α ≈ −0.0768, β = 3.7","x̄ = 289, ȳ = 37, α ≈ −0.0768, β ≈ 5.918"],
+   steps:["x̄ = 289/10 = 28.9, ȳ = 37.0/10 = 3.7.","α = −21.1 / 274.9 ≈ −0.0768. Negative: more units, lower average price.","β = 3.7 − (−0.0768)(28.9) = 3.7 + 2.218 ≈ 5.918."],
+   trap:"β = 3.7 just copies ȳ. Check: the line must pass through (x̄, ȳ): −0.0768×28.9 + 5.918 = 3.7 ✓. Dropping the minus sign in −α·x̄ is the other classic slip here."},
+  {tag:"A1 Q1 · predict at x = 52",
+   purpose:"Second half of A1 Q1: use the fitted line ŷ = −0.0768x + 5.918 to predict the average price when 52 thousand cars are produced.",
+   formula:"<span class='fname'>Predict:</span> ŷ = α·x + β. Substitute the new x into the fitted line. Nothing is refitted.",
+   q:"Predict ŷ at x = 52, and say what the negative α means.",
+   opts:["ŷ ≈ 1.93 million; price falls as production rises","ŷ ≈ 9.91 million; price rises as production rises","ŷ ≈ 1.93 million; price rises as production rises","ŷ ≈ 5.92 million; α does not affect prediction"],
+   steps:["ŷ = −0.0768 × 52 + 5.918 = −3.99 + 5.918 ≈ 1.93.","α < 0, so each extra thousand units lowers predicted price by about 0.077 million."],
+   trap:"x = 52 is outside the data range (22–40), so this is extrapolation — the paper still asks for it, but in real use the prediction is less trustworthy out there."},
+  {tag:"A1 Q2 · KNN by L1 distance",
+   purpose:"A1 Q2: 10 labelled points, classify a new point with K = 3. First using L1 distance. The reference answer's L1 distances: ID7 = 1.8 (A), ID6 = 3.9 (B), ID5 = 4.1 (A), ID4 = 5.0 (A), all others larger.",
+   formula:"<span class='fname'>L1 + KNN:</span> L1 = Σ|x_i − y_i| (add absolute differences, no square, no root). Take the K smallest distances, majority label wins.",
+   q:"With K = 3 and the L1 distances above, what is the prediction?",
+   opts:["A — neighbours 7, 6, 5 vote A, B, A","B — ID6 is the closest B","A — neighbours 7, 6, 5, 4 vote A, B, A, A","Tie between A and B"],
+   steps:["Sort by L1: 1.8 (ID7, A), 3.9 (ID6, B), 4.1 (ID5, A), then 5.0 (ID4).","K = 3 stops at ID5. Votes: A = 2, B = 1.","Prediction: A."],
+   trap:"ID4 does not vote. K is a hard cut-off — including the 4th neighbour is answering K = 4, a different question, even when the winner happens to stay A."},
+  {tag:"A1 Q2 · KNN by cosine distance",
+   purpose:"Same A1 Q2 point, now cosine distance. Reference values: ID7 = 0.001 (A), ID3 = 0.015 (B), ID1 = 0.016 (A), ID6 = 0.027 (B), all others larger. Notice: a different neighbour set from L1.",
+   formula:"<span class='fname'>Cosine distance:</span> 1 − (a·b)/(‖a‖·‖b‖). a·b = dot product, ‖a‖ = length. Distance 0 = same direction. Smaller is nearer, and magnitude is ignored.",
+   q:"With K = 3 and the cosine distances above, neighbours and prediction?",
+   opts:["7, 3, 1 → A, B, A → predict A","7, 6, 5 → A, B, A → predict A (same as L1)","1, 3, 7 are farthest, so predict B","7, 3, 1 → predict B"],
+   steps:["Sort ascending: 0.001 (ID7, A), 0.015 (ID3, B), 0.016 (ID1, A).","Votes A, B, A → predict A.","Same final label as L1, but IDs 3 and 1 replaced 6 and 5."],
+   trap:"Cosine distance is 1 − similarity, so smallest wins. Ranking by similarity descending gives the same order — but mixing the two up reverses the neighbour list completely."},
+  {tag:"A1 Q3 · Naive Bayes conditionals",
+   purpose:"A1 Q3 Play Golf: 8 samples, 4 Yes and 4 No. New sample: Sunny, Hot, Normal humidity, Windy = False. First you need each P(feature | class) — counted inside that class only.",
+   formula:"<span class='fname'>Conditional:</span> P(feature | class) = count(feature and class) / count(class). Denominator = that class's count (here 4), not the total 8.",
+   q:"Sunny appears in 1 of 4 No samples and 2 of 4 Yes samples. Windy = False in 2 of 4 No and 3 of 4 Yes. Which pair is right?",
+   opts:["P(Sunny|No) = 1/4, P(Sunny|Yes) = 1/2; P(False|No) = 1/2, P(False|Yes) = 3/4","P(Sunny|No) = 1/8, P(Sunny|Yes) = 2/8; P(False|No) = 2/8, P(False|Yes) = 3/8","P(Sunny|No) = 1/2, P(Sunny|Yes) = 1/4; P(False|No) = 3/4, P(False|Yes) = 1/2","All four equal 1/2 because priors are equal"],
+   steps:["Inside No (4 samples): Sunny 1/4, Windy=False 2/4 = 1/2.","Inside Yes (4 samples): Sunny 2/4 = 1/2, Windy=False 3/4.","Priors are separate: P(Yes) = P(No) = 4/8 = 1/2."],
+   trap:"Dividing by 8 gives joint probabilities, not conditionals. Every conditional denominator is the class count — this is where A1 Q3 marks are won or lost."},
+  {tag:"A1 Q3 · score both classes",
+   purpose:"Finish A1 Q3: multiply prior × all four conditionals per class. Hot: 1/4 both classes. Normal: 1/2 both classes. Sunny and Windy=False from the previous question.",
+   formula:"<span class='fname'>Score:</span> score(class) = P(class) · Π P(feature | class). Π = multiply all features (naive independence). Bigger score wins; divide by the sum of scores for a probability.",
+   q:"Scores for [Sunny, Hot, Normal, False], decision, and normalised P(Yes)?",
+   opts:["No = 1/128, Yes = 3/128 → Yes, P(Yes) = 0.75","No = 3/128, Yes = 1/128 → No, P(Yes) = 0.25","No = 1/128, Yes = 3/128 → Yes, P(Yes) = 3/128","Tie, because priors are equal"],
+   steps:["No: (1/2)(1/4)(1/4)(1/2)(1/2) = 1/128.","Yes: (1/2)(1/2)(1/4)(1/2)(3/4) = 3/128.","Yes wins 3 to 1. Normalised: 3/(3+1) = 0.75."],
+   trap:"3/128 is a score, not a probability. Scores only become probabilities after dividing by their sum — your Hw1new working did exactly this to get 0.75."},
+  {tag:"A1 Q4 · entropy of the full set",
+   purpose:"A1 Q4 decision tree: 9 samples, 7 Yes and 2 No, attributes Weather, Temperature, Wind. ID3 starts with the entropy of the whole set.",
+   formula:"<span class='fname'>Entropy:</span> H(S) = −Σ p_i · log₂ p_i. p_i = class fractions, log₂ = base 2 (bits). Pure set H = 0, 50/50 H = 1.",
+   q:"What is H for 7 Yes, 2 No?",
+   opts:["≈ 0.7642 bits","≈ 0.9183 bits","1 bit","≈ 0.2222 bits"],
+   steps:["p_Yes = 7/9, p_No = 2/9.","H = −(7/9)log₂(7/9) − (2/9)log₂(2/9) ≈ 0.7642.","Closer to pure than to 50/50, so H below 1 makes sense."],
+   trap:"0.9183 is the entropy of the Sunny subset (1 Yes, 2 No) later in the same question. Keep track of which set you are computing H for."},
+  {tag:"A1 Q4 · information gain, root split",
+   purpose:"Still A1 Q4: each attribute is scored by how much entropy it removes. Reference gains: Weather 0.4581, Temperature 0.1409, Wind 0.2248, from parent H = 0.7642.",
+   formula:"<span class='fname'>IG:</span> IG = H(parent) − Σ (|S_v|/|S|)·H(S_v). Each child weighted by its fraction of samples. Largest IG splits.",
+   q:"Which attribute is the root, and why is Weather's IG so large?",
+   opts:["Weather — Rain and Overcast children are pure (H = 0), only Sunny (3/9) keeps entropy","Wind — 0.2248 is closest to parent entropy","Temperature — smallest IG means purest children","Weather — because it has the most values, automatically"],
+   steps:["Weather children: Sunny H = 0.9183 (3 samples), Rain H = 0, Overcast H = 0.","Weighted child H = (3/9)(0.9183) = 0.3061. IG = 0.7642 − 0.3061 = 0.4581.","0.4581 > 0.2248 > 0.1409, so Weather is root."],
+   trap:"IG is larger-is-better while entropy is smaller-is-purer. Reversing the direction picks Temperature, the worst split."},
+  {tag:"A1 Q4 · second split under Sunny",
+   purpose:"Rain and Overcast are already pure Yes leaves. Only Sunny remains: 3 samples (IDs 1, 6, 7) with 2 No, 1 Yes, H = 0.9183. Split it on Temperature or Wind?",
+   formula:"<span class='fname'>IG again:</span> same formula on the Sunny subset only. Temperature: High pure No, Medium 1 No 1 Yes (H = 1). Wind: High 2 No, Medium 1 Yes — both pure.",
+   q:"IG(Temperature) = 0.2516, IG(Wind) = 0.9183 on the Sunny branch. Final tree?",
+   opts:["Weather root; Rain → Yes, Overcast → Yes, Sunny → Wind: High → No, Medium → Yes","Weather root; Sunny → Temperature: High → No, Medium → Yes","Wind root; then Weather under High","Weather root; Sunny is a leaf predicting No"],
+   steps:["Wind children are both pure, so weighted child H = 0 and IG = full 0.9183.","Temperature leaves Medium mixed (H = 1), IG only 0.2516.","Split Sunny on Wind. Tree complete: every leaf pure."],
+   trap:"IG(Wind) = 0.9183 equals the subset entropy — a perfect split. If your IG exceeds the parent H, you have made an arithmetic error; IG can never exceed H(parent)."},
+  {tag:"A1 Q5 · k-means assignment",
+   purpose:"A1 Q5: 6 points in 3D, k = 2, initial centroids are the first two samples: C1 = [12, 45, 78], C2 = [14, 40, 81]. Assign each point by Euclidean (L2) distance.",
+   formula:"<span class='fname'>Assignment:</span> L2 distance = √Σ(x_i − μ_i)². Point joins the nearer centroid. Reference distances (to C1, to C2): ID3 (2.4495, 5.8310), ID5 (7.0711, 2.4495), ID6 (3.3166, 7.8102).",
+   q:"ID1 and ID4 also go to C1, ID2 to C2. What are the two clusters after assignment?",
+   opts:["C1 = {1, 3, 4, 6}, C2 = {2, 5}","C1 = {1, 3, 4}, C2 = {2, 5, 6}","C1 = {1, 4, 6}, C2 = {2, 3, 5}","C1 = {1, 2, 3}, C2 = {4, 5, 6}"],
+   steps:["ID3: 2.4495 < 5.8310 → C1. ID6: 3.3166 < 7.8102 → C1.","ID5: 7.0711 > 2.4495 → C2.","Clusters: C1 = {1, 3, 4, 6}, C2 = {2, 5}."],
+   trap:"Assignment uses L2 here, but compactness later in Q5 uses L1. The paper switches distance on purpose — read which one each part asks for."},
+  {tag:"A1 Q5 · update centroids",
+   purpose:"Update step: each centroid becomes the mean of its assigned points, coordinate by coordinate. C1 points: [12,45,78], [11,43,77], [14,47,79], [11,44,75]. C2 points: [14,40,81], [15,41,83].",
+   formula:"<span class='fname'>Centroid:</span> μ = mean of cluster points per coordinate. Divide each coordinate sum by the cluster size.",
+   q:"New centroids after one iteration?",
+   opts:["C1 = [12, 44.75, 77.25], C2 = [14.5, 40.5, 82]","C1 = [48, 179, 309], C2 = [29, 81, 164]","C1 = [12, 45, 78], C2 = [14, 40, 81] (unchanged)","C1 = [12.5, 44.75, 77.25], C2 = [14.5, 40.5, 82]"],
+   steps:["C1: x (12+11+14+11)/4 = 12; y (45+43+47+44)/4 = 44.75; z (78+77+79+75)/4 = 77.25.","C2: (14+15)/2 = 14.5; (40+41)/2 = 40.5; (81+83)/2 = 82."],
+   trap:"[48, 179, 309] is the sum before dividing by 4. And centroids do move — 'unchanged' forgets the update half of the iteration."},
+  {tag:"A1 Q5 · internal compactness",
+   purpose:"Last part of A1 Q5: score the clustering by internal compactness — total L1 distance from each point to its own new centroid. C1 = [12, 44.75, 77.25], C2 = [14.5, 40.5, 82].",
+   formula:"<span class='fname'>Compactness:</span> Σ over clusters Σ over points ‖x − μ‖₁. ‖·‖₁ = L1: add absolute coordinate differences. No square, no root. Smaller = tighter.",
+   q:"Per-point L1 distances: C1 points give 1, 3, 6, 4; C2 points give 2, 2. Total compactness?",
+   opts:["18","14","4","36"],
+   steps:["Cluster 1: 1 + 3 + 6 + 4 = 14.","Cluster 2: 2 + 2 = 4.","Total = 14 + 4 = 18."],
+   trap:"14 is only cluster 1. Compactness sums over all clusters — and it is L1 even though assignment was L2. Squaring or rooting changes the number."}
+  ]
+},
+{
+  name: "Stage 2 · Midterm + Assignments 2–3",
+  short: "2 · Midterm + A2/A3",
+  intro: "The real midterm paper first (MCQ, short answers, KNN, decision tree, MLP vs CNN, convolution), then the Assignment 2 code (polynomial/ridge, KNN, k-means, SVM) and Assignment 3 code (CNN, VAE, GAN). This is the bridge to final level.",
+  list: ["Midterm Part I–II: supervised list, TPR/FNR, SVM margin, stopping, L1 vs L2, MLP/CNN/RNN", "Midterm Part III: KNN at (2,2,2), ID3 tree with Humidity root", "Midterm Q11: feature-map sizes, 109386 vs 10153 parameters, convolution by hand", "Assignment 2 code: ridge gradient, argsort KNN, k-means loop, SVM kernels 0.9643/0.9286/0.8214", "Assignment 3 code: flatten 3136, VAE mu/log_var, GAN BCE with detach"],
+  qs: [
+  {tag:"Midterm Q1 · supervised algorithms",
+   purpose:"Midterm Part I Q1: which of (a) Logistic Regression, (b) Linear Regression, (c) Polynomial Regression, (d) SVM, (e) K-Means, (f) KNN, (g) PCA, (h) Association Rule Learning are supervised?",
+   formula:"<span class='fname'>Supervised:</span> learns from labelled data (X with y). Unsupervised: no labels — clustering, dimensionality reduction, association rules.",
+   q:"Correct combination?",
+   opts:["(a), (b), (c), (d), (f)","(a), (b), (c), (d) only","(e), (g), (h)","(a), (b), (d), (f) only"],
+   steps:["Logistic, linear, polynomial regression, SVM, KNN all train on labels.","K-means (clustering), PCA (reduction), association rules use no labels.","Answer D: (a), (b), (c), (d), (f)."],
+   trap:"Polynomial regression is still supervised — 'polynomial' describes the features, not the learning type. And KNN is supervised despite storing data instead of fitting parameters."},
+  {tag:"Midterm Q2 · linear vs logistic regression",
+   purpose:"Midterm Q2 tests the fundamental difference. Both are supervised and both can use gradient descent — the difference is the output.",
+   formula:"<span class='fname'>Outputs:</span> linear regression predicts a continuous number ŷ = αx + β. Logistic regression passes the linear score through sigmoid to predict a class probability in (0, 1).",
+   q:"Fundamental difference?",
+   opts:["Linear predicts continuous values; logistic predicts discrete class probabilities","Linear uses gradient descent; logistic only closed-form","Linear handles non-linear; logistic only linear","Linear is unsupervised; logistic is supervised"],
+   steps:["Same linear score underneath; logistic adds sigmoid and a classification target.","Both are supervised, both trainable by gradient descent."],
+   trap:"Despite the name, logistic regression is a classification method. The name is the trap; the sigmoid output is the giveaway."},
+  {tag:"Midterm Q3 · TPR and FNR",
+   purpose:"Midterm Q3 confusion matrix: actual positive → predicted positive 80, predicted negative 20; actual negative → predicted positive 10, predicted negative 90.",
+   formula:"<span class='fname'>TPR/FNR:</span> TPR = TP/(TP + FN), FNR = FN/(TP + FN). TP = 80 caught, FN = 20 missed. Denominator = actual positives only. TPR + FNR = 1.",
+   q:"TPR and FNR?",
+   opts:["TPR = 80%, FNR = 20%","TPR = 75%, FNR = 25%","TPR = 85%, FNR = 15%","TPR = 90%, FNR = 10%"],
+   steps:["Actual positives = 80 + 20 = 100.","TPR = 80/100 = 80%. FNR = 20/100 = 20%.","The 10 and 90 (actual negatives) play no part."],
+   trap:"Using the grand total 200 or the predicted-positive column gives the distractor values. TPR/FNR only ever look at the actual-positive row."},
+  {tag:"Midterm Q5 · SVM goal",
+   purpose:"Midterm Q5: what an SVM optimises. This connects to Assignment 2 Q4, where you chose between linear, RBF and polynomial kernels.",
+   formula:"<span class='fname'>SVM:</span> choose the separating boundary with the widest margin — maximum distance to the nearest points of each class (the support vectors).",
+   q:"Main goal of an SVM classifier?",
+   opts:["Separate classes with the widest possible margin","Most complex boundary fitting all training points perfectly","Maximise correctly classified training examples","Minimise the number of support vectors"],
+   steps:["Many lines can separate the classes; SVM picks the one with maximum margin.","Wide margin = more robust to new points near the boundary."],
+   trap:"Fitting every training point perfectly is overfitting, the opposite of the margin idea. Support vectors define the margin; minimising their count is not the objective."},
+  {tag:"Midterm Q6 · k-means stopping",
+   purpose:"Midterm Q6: which is NOT a common k-means stopping criterion? You used the real ones in A1 Q5 and coded one in Assignment 2 Q3.",
+   formula:"<span class='fname'>Stopping:</span> centroids stop moving, assignments stop changing, or max iterations reached. (A2 code: break when old and new centroids are equal.)",
+   q:"Which is NOT a common stopping criterion?",
+   opts:["Minimum cluster size falling below a threshold","Centroids do not change significantly between iterations","No changes in point assignments between iterations","Maximum predefined iterations reached"],
+   steps:["Centroid convergence, label stability, and max iterations are the standard three.","A small cluster does not stop k-means; empty clusters get reinitialised (your A2 code does this)."],
+   trap:"'NOT' questions: three options are true statements. Mark the odd one out, not the first true one you see."},
+  {tag:"Midterm Q7 · L1 vs L2 regularisation",
+   purpose:"Midterm Part II short answer: main difference in effect of L1 and L2 regularisation on estimated parameters. You coded the L2 (ridge) version in Assignment 2 Q1.",
+   formula:"<span class='fname'>Penalties:</span> L1 = λΣ|w|, L2 = λΣw². λ = penalty strength, w = weights. Total loss = data loss + penalty.",
+   q:"Main difference in effect on the weights?",
+   opts:["L1 drives some weights to exactly zero; L2 shrinks weights toward zero but rarely to exactly zero","L2 drives weights to exactly zero; L1 only shrinks","Both set exactly half the weights to zero","L1 affects only the intercept; L2 affects only slopes"],
+   steps:["L1's constant-magnitude pull can push small weights all the way to 0 → sparse model, feature selection.","L2's pull weakens as w → 0, so weights get small but stay non-zero."],
+   trap:"Swapping L1 and L2 is the standard error. Remember: L1 = Lasso = zeros; L2 = Ridge = shrink."},
+  {tag:"Midterm Q8 · MLP vs CNN vs RNN",
+   purpose:"Midterm Part II: compare MLP and CNN structure, and what is unique about RNN. Q11 then makes you count parameters for MLP vs CNN.",
+   formula:"<span class='fname'>Structures:</span> MLP = fully connected layers. CNN = convolutional layers sharing kernels across the image. RNN = recurrent connections carrying a hidden state across time steps.",
+   q:"Which statement is correct?",
+   opts:["MLP fully connected; CNN uses shared conv kernels; RNN has recurrent state for sequential data","CNN fully connected; MLP shares kernels; RNN is for images only","RNN has no memory; MLP processes sequences best","All three are identical apart from activation functions"],
+   steps:["MLP connects every neuron to the next layer — many parameters.","CNN slides small shared kernels — far fewer parameters, spatial structure kept.","RNN feeds its hidden state back, suited to time series and language."],
+   trap:"Parameter counts in Q11 prove the MLP/CNN point numerically: 109386 vs 10153. Structure questions and counting questions are the same idea twice."},
+  {tag:"Midterm Q9 · KNN calculation",
+   purpose:"Midterm Part III Q9: 8 training points, new point N = (2, 2, 2), K = 3, L1 distance. Points: A(1,1,1) Red, B(1,2,1) Red, C(2,2,1) Blue, D(2,3,2) Blue, E(3,2,2) Red, F(3,3,2) Blue, G(4,3,3) Red, H(4,4,3) Blue.",
+   formula:"<span class='fname'>L1:</span> Σ|x_i − y_i| over the 3 features. Rank ascending, top K vote.",
+   q:"Distances, 3 nearest neighbours, prediction?",
+   opts:["A3 B2 C1 D1 E1 F2 G4 H5 → C, D, E → Blue","A3 B2 C1 D1 E1 F2 G4 H5 → B, C, D → Blue","C, D, F nearest → Blue","A, B, C nearest → Red"],
+   steps:["L1 to N: A = 3, B = 2, C = 1, D = 1, E = 1, F = 2, G = 4, H = 5.","Three points tie at distance 1: C (Blue), D (Blue), E (Red).","Vote 2–1 → Blue."],
+   trap:"The tie at distance 1 fills all K = 3 slots, so B and F at distance 2 never vote. Ties at the cut-off are exactly what this question tests."},
+  {tag:"Midterm Q10 · ID3 entropy and root",
+   purpose:"Midterm Q10: 6 tennis samples, 4 Yes 2 No. Attributes Weather, Temperature, Humidity. IG values from the answer: Weather 0.251, Temperature 0.0, Humidity 0.459.",
+   formula:"<span class='fname'>ID3:</span> H(S) = −Σ p log₂ p; IG = H(parent) − weighted H(children). Root = largest IG. Humidity: Low = 3 Yes pure, High = 1 Yes 2 No.",
+   q:"Entropy of the dataset and root attribute?",
+   opts:["H = 0.918, root = Humidity","H = 0.764, root = Weather","H = 0.918, root = Weather","H = 1.0, root = Humidity"],
+   steps:["H = −(4/6)log₂(4/6) − (2/6)log₂(2/6) ≈ 0.918.","Humidity weighted child H = (3/6)(0.918) + (3/6)(0) = 0.459, IG = 0.918 − 0.459 = 0.459.","Largest IG → Humidity is root. Temperature IG = 0: both children have the same 2 Yes 1 No mix."],
+   trap:"0.764 and Weather root are A1 Q4's answers, not this paper's. Same method, different data — do not carry numbers across papers."},
+  {tag:"Midterm Q10 · finish the tree",
+   purpose:"Humidity = Low is pure Yes (3 samples). Humidity = High leaves 3 samples: Sunny/High/No, Cloudy/High/Yes, Rainy/Low/No, with H = 0.918. Split on Weather or Temperature?",
+   formula:"<span class='fname'>IG on subset:</span> Weather children Sunny, Cloudy, Rainy are each pure → IG = 0.918. Temperature: High = 1 Yes 1 No, Low = 1 No → IG = 0.251.",
+   q:"Final decision tree?",
+   opts:["Humidity Low → Yes; Humidity High → Weather: Sunny → No, Cloudy → Yes, Rainy → No","Humidity Low → Yes; Humidity High → Temperature: High → Yes, Low → No","Weather root, then Humidity under Sunny","Humidity Low → No; Humidity High → Weather"],
+   steps:["Weather perfectly separates the High branch: IG = full 0.918.","Temperature IG = 0.251 only.","Tree: Humidity root, Weather under High, all leaves pure."],
+   trap:"Compare IG values, not child entropies directly. The answer sheet's wording slips here ('Hweather > Htemperature') but the numbers it compares are the IGs."},
+  {tag:"Midterm Q11 · CNN feature-map sizes",
+   purpose:"Midterm Q11 Architecture-2: input 28×28×1 → conv 3 kernels 2×2 stride 2 no padding → maxpool 2×2 stride 2 → conv 16 kernels 2×2 stride 2 → FC 64 → output 10.",
+   formula:"<span class='fname'>Output size:</span> floor((W − K + 2P)/S) + 1 per spatial dim. Channels = number of kernels. Pooling keeps channels.",
+   q:"Feature-map dimensions after each layer?",
+   opts:["14×14×3 → 7×7×3 → 3×3×16 → 64 → 10","14×14×3 → 7×7×3 → 4×4×16 → 64 → 10","26×26×3 → 13×13×3 → 6×6×16 → 64 → 10","14×14×1 → 7×7×1 → 3×3×3 → 64 → 10"],
+   steps:["Conv1: (28−2)/2+1 = 14, 3 kernels → 14×14×3.","Pool: (14−2)/2+1 = 7 → 7×7×3.","Conv2: floor((7−2)/2)+1 = 3, 16 kernels → 3×3×16. Flatten 144 → FC 64 → 10."],
+   trap:"(7−2)/2 = 2.5 must floor to 2, giving 3, not 4. Odd input sizes with stride 2 are where size traces go wrong."},
+  {tag:"Midterm Q11 · parameter counts",
+   purpose:"Same Q11: Architecture-1 MLP 784 → 128 → 64 → 10. Architecture-2 CNN as above, flatten 3×3×16 = 144 → 64 → 10. All layers include bias.",
+   formula:"<span class='fname'>Params:</span> linear = in×out + out. Conv = K×K×C_in×C_out + C_out. Pooling = 0.",
+   q:"Total parameters, MLP vs CNN?",
+   opts:["MLP 109386, CNN 10153","MLP 109386, CNN 9216","MLP 10153, CNN 109386","MLP 100352, CNN 9216"],
+   steps:["MLP: 784×128+128 + 128×64+64 + 64×10+10 = 109386.","CNN: conv1 2×2×1×3+3 = 15; conv2 2×2×3×16+16 = 208; FC 144×64+64 = 9280; out 64×10+10 = 650. Total 10153.","CNN has about 11× fewer parameters — kernel sharing at work."],
+   trap:"Forgetting biases, or flattening 3×3 = 9 and forgetting 16 channels, are the two counting errors. Flatten = C×H×W = 144."},
+  {tag:"Midterm Q11 · convolution by hand",
+   purpose:"Q11 part 3: X is the 5×5 checkerboard of 1s and 0s (corners 1). Three 3×3 kernels, stride 2, padding 1. K1 = columns [1,0,−1] repeated, bias 1. K2 = rows [1,1,1],[0,0,0],[−1,−1,−1], bias 3. K3 = cross [[0,−1,0],[−1,4,−1],[0,−1,0]], bias −1.",
+   formula:"<span class='fname'>Conv:</span> output size (5−3+2)/2+1 = 3, so each map is 3×3. Each output = sum of element-wise products over the padded window + bias. No activation mentioned — keep negatives.",
+   q:"Output feature maps O1, O2, O3 (rows separated by /)?",
+   opts:["O1: 0 1 2 / −1 1 3 / 0 1 2; O2: 2 1 2 / 3 3 3 / 4 5 4; O3: 3 3 3 / 3 3 3 / 3 3 3","O1: 0 1 2 / −1 1 3 / 0 1 2; O2: 2 1 2 / 3 3 3 / 4 5 4; O3: 2 1 2 / 1 −1 1 / 2 1 2","Each map is 5×5 because padding preserves size","O1 centre = 0 because K1 sums to zero"],
+   steps:["Pad X with zeros to 7×7; windows start at rows/cols 0, 2, 4 (stride 2).","O1 centre window dotted with K1 = 0, plus bias 1 → 1. O3 centre window dotted with K3 = 4, plus bias −1 → 3.","Every O3 window gives 3, so O3 is all 3s."],
+   trap:"The midterm answer key prints O3 as 2 1 2 / 1 −1 1 / 2 1 2, which does not match its own X, K3 and bias — recomputing gives all 3s. Also no ReLU is stated, so O1's −1 remains."},
+  {tag:"A2 Q1 · polynomial + ridge code",
+   purpose:"Assignment 2 Q1: degree-2 polynomial regression by gradient descent, then ridge version, predict a 4500 sq ft house. X is normalised first: X_normalized = (X − mean)/std.",
+   formula:"<span class='fname'>Code pattern:</span> poly features [1, x, x²]. grad = (1/m)·X_polyᵀ(X_poly·θ − y); ridge adds (λ/m)·θ. Update θ = θ − lr·grad. m = sample count, θ = weights.",
+   q:"Which lines are correct for ridge gradient and the 4500 prediction?",
+   opts:["grad = (1/m)Xᵀ(Xθ − y) + (λ/m)θ; normalise 4500 with the same mean/std, build [1, x, x²], dot with θ","grad = (1/m)Xᵀ(Xθ − y) − (λ/m)θ; plug 4500 in raw","Ridge gradient needs no data term; plug 4500 in raw","Normalise 4500 with its own mean/std of 4500 and 1"],
+   steps:["Ridge penalty gradient adds +(λ/m)θ, pulling θ toward 0 each step.","New input must go through the same normalisation as training X, then the same polynomial expansion.","Prediction = [1, x_new, x_new²] · θ."],
+   trap:"Feeding raw 4500 into a model trained on normalised x gives a nonsense price. Same preprocessing for train and predict — this recurs with the SVM scaler in A2 Q4."},
+  {tag:"A2 Q2 · KNN code",
+   purpose:"Assignment 2 Q2: implement euclidean_distance, cosine_distance, knn_predict, test points [1.0, 1.5, 2.0] and [3, 3.5, 3.5] with k = 5.",
+   formula:"<span class='fname'>Code pattern:</span> cosine distance = 1 − dot(p1,p2)/(‖p1‖·‖p2‖). knn: distances to all train points, argsort, take first k indices, majority label via unique + argmax counts.",
+   q:"Correct implementation choices?",
+   opts:["np.argsort(distances)[:k] for neighbours; cosine returns 1 − similarity so smaller = nearer","np.argsort(distances)[-k:] for neighbours; cosine returns similarity","Sort labels alphabetically and take first k","Cosine distance = dot/(norms) and take largest k distances"],
+   steps:["argsort ascending puts nearest first; [:k] keeps the k nearest.","Cosine distance flips similarity so the same ascending sort works for both metrics.","Majority vote over those k labels."],
+   trap:"[-k:] takes the k farthest points. And if cosine returned similarity, ascending sort would pick the least similar — the 1 − is what makes one knn_predict work for both."},
+  {tag:"A2 Q3 · k-means code",
+   purpose:"Assignment 2 Q3: k-means from scratch, k = 3, customer income vs spending. Functions: initialize_centroids, assign_clusters, update_centroids, loop until centroids unchanged.",
+   formula:"<span class='fname'>Code pattern:</span> init: np.random.choice(n, k, replace=False). Assign: distances via broadcasting X[:,None,:] − centroids[None,:,:], argmin axis=1. Update: mean of points per cluster, axis=0.",
+   q:"Which detail is correct, including the empty-cluster case?",
+   opts:["argmin over axis=1 gives each point's nearest centroid; empty cluster gets a random data point as new centroid","argmin over axis=0; empty cluster centroid stays zero forever","replace=True so duplicate initial centroids are fine","Update uses sum instead of mean"],
+   steps:["Distance array shape (n_points, k); axis=1 is the centroid axis, argmin picks nearest per point.","Mean per coordinate updates the centroid (A1 Q5 by hand).","Empty cluster: reinitialise to a random point instead of dividing by zero."],
+   trap:"axis mix-ups are the silent bug: argmin axis=0 returns k values instead of n assignments. Check shapes: assignments must have one entry per point."},
+  {tag:"A2 Q4 · SVM kernels and scaling",
+   purpose:"Assignment 2 Q4: standardise 2-feature patient data, compare SVC kernels. Your results: linear 0.9643, rbf 0.9286, poly (degree 3) 0.8214. Best model refit on all data, predict new patients.",
+   formula:"<span class='fname'>Pattern:</span> scaler.fit_transform on training X; scaler.transform (never refit) on new data. Choose kernel by test accuracy; simpler wins ties.",
+   q:"Correct kernel choice, justification, and prediction preprocessing?",
+   opts:["Linear — highest accuracy 0.9643, classes near-linearly separable, extra kernel flexibility overfits; new patients via scaler.transform","Poly — most flexible, so always best; refit scaler on new patients","RBF — middle accuracy is safest; no scaling needed for SVM","Linear — but predict on raw unscaled patients"],
+   steps:["Linear 0.9643 > rbf 0.9286 > poly 0.8214 on the test split.","Straight boundary suffices; flexible kernels fit noise.","New data must use the training scaler's mean/std: transform only."],
+   trap:"fit_transform on new patients recomputes mean/std from 3 points and destroys the feature scale the SVM was trained on. Fit on train, transform everywhere else."},
+  {tag:"A3 Q1 · CNN code, flatten and loss",
+   purpose:"Assignment 3 Q1 MNIST CNN: conv1 1→32 (3×3, padding 1), pool 2, conv2 32→64 (3×3, padding 1), pool 2, fc 3136→128→64→10. Loss CrossEntropyLoss, Adam lr 0.001.",
+   formula:"<span class='fname'>Trace:</span> 28×28 → conv pad1 keeps 28 → pool 14 → conv keeps 14 → pool 7, 64 channels. Flatten = 64×7×7 = 3136. CrossEntropyLoss expects raw logits.",
+   q:"Why 3136, and what must the final layer output?",
+   opts:["64 channels × 7 × 7 = 3136; final fc outputs raw logits, no softmax (CrossEntropyLoss includes log-softmax)","32 × 7 × 7 = 1568; add softmax before CrossEntropyLoss","64 × 14 × 14 = 12544; final layer outputs probabilities","3136 = 28×28×4; loss needs one-hot targets"],
+   steps:["Two pools halve 28 → 14 → 7. Channels after conv2 = 64.","Flatten size 64×49 = 3136 sets fc1 in_features.","CrossEntropyLoss = log-softmax + NLL internally, so feed logits directly."],
+   trap:"Adding softmax before CrossEntropyLoss double-applies it and hurts training. Softmax in the midterm architecture description is conceptual; in PyTorch code, logits + CrossEntropyLoss."},
+  {tag:"A3 Q2 · VAE code",
+   purpose:"Assignment 3 Q2 VAE: encoder 784→512→256, heads fc_mu and fc_logvar to latent 20, decoder 20→256→512→784 with sigmoid output. Loss = BCE (sum) + KLD.",
+   formula:"<span class='fname'>VAE:</span> std = exp(0.5·log_var); z = mu + eps·std, eps ~ N(0,1). KLD = −0.5·Σ(1 + log_var − mu² − exp(log_var)). Generate: z ~ N(0, I), decode.",
+   q:"Which statements about this code are correct?",
+   opts:["Encoder outputs mu and log_var (not z directly); reparameterisation lets gradients flow; generation samples z from N(0, I) and decodes","Encoder outputs z; KLD sign is +0.5·Σ(...); generation needs a real image","log_var is the std; decoder ends with tanh","Latent dim is 100 in this VAE"],
+   steps:["Two heads give the distribution parameters; sampling happens in reparameterize.","KLD pulls the posterior toward N(0, I), which is why prior samples decode sensibly.","Latent dim here is 20 (100 was the GAN's latent)."],
+   trap:"Using log_var as std directly, or flipping the KLD sign, breaks the loss. std = exp(0.5·log_var) because log_var is log of variance."},
+  {tag:"A3 Q3 · GAN code",
+   purpose:"Assignment 3 Q3 GAN on MNIST: G 100→256→512→1024→784 with Tanh output, D 784→1024→512→256→1 with Sigmoid output, BCELoss, Adam lr 0.0002 betas (0.5, 0.999).",
+   formula:"<span class='fname'>GAN BCE pattern:</span> real labels = 1, fake labels = 0. d_loss = (BCE(D(real),1) + BCE(D(fake.detach()),0))/2. g_loss = BCE(D(fake),1) — generator wants fakes judged real.",
+   q:"Correct training-step details?",
+   opts:["Fake images detached when training D; g_loss uses real label 1; freeze the other network each phase","g_loss uses fake label 0; no detach needed","D output has no sigmoid because BCELoss includes it","Train G and D with one combined backward"],
+   steps:["detach() stops D's loss from updating G during the D phase.","G loss targets label 1: fool D into calling fakes real.","Sigmoid on D because BCELoss (unlike CrossEntropyLoss) expects probabilities. Tanh on G matches data normalised to [−1, 1]."],
+   trap:"g_loss with label 0 trains G to be caught. And BCELoss vs BCEWithLogitsLoss: with plain BCELoss the sigmoid must be in the network, as coded here."}
+  ]
+},
+{
+  name: "Stage 3 · Final paper level",
+  short: "3 · Final level",
+  intro: "Same structure as the final paper: Part 1 MCQ, Part 2 concepts, Part 3 calculations, Part 4 programming patterns (UNet and GAN). Formula help is now hidden — recall first, then peek.",
+  list: ["Part 1 MCQ: regression, classification, clustering, CNN size, VAE, GAN loss", "Part 2 concepts: SVM multiclass, overfitting, ResNet, VAE latent", "Part 3 calculation: linear regression, Naive Bayes, hierarchical, ConvLSTM", "Part 4 code: UNet PixelShuffle and skip concat, GAN hinge and training loop"],
+  qs: [
+  {tag:"Final Part 1 MCQ · regression objective",
+   purpose:"Least squares fitting chooses the line minimising squared residuals. The MCQ tests whether you know what is actually minimised.",
+   formula:"<span class='fname'>Least squares:</span> minimise Σ(y − y_pred)² over α, β. Squaring stops positive and negative residuals cancelling.",
+   q:"Linear regression fitting minimises which quantity?",
+   opts:["Σ(y − y_pred)², sum of squared residuals","Σ(y − y_pred), sum of residuals","Σ|y − y_pred| only, never squared","The largest single residual"],
+   steps:["Plain residuals can cancel: +5 and −5 sum to 0 for a bad line.","Squaring makes every error positive and punishes large misses more.","Least squares minimises the sum of squared residuals (equivalently MSE)."],
+   trap:"Minimising the raw sum of residuals is meaningless because of cancellation — that distractor is there to catch memorised words without the reason."},
+  {tag:"Final Part 1 MCQ · Naive Bayes assumption",
+   purpose:"“Naive” is the independence assumption that lets conditionals multiply. The final MCQ checks you can state it precisely.",
+   formula:"<span class='fname'>Assumption:</span> features are independent given the class, so P(features | class) = Π P(feature_i | class).",
+   q:"The “naive” assumption in Naive Bayes is:",
+   opts:["Features are independent given the class","Classes are equally likely","Features are independent of the class","All features have the same distribution"],
+   steps:["Given the class, knowing one feature tells you nothing about another.","That is what allows multiplying P(feature_i | class) terms.","Priors can still be unequal, and features clearly depend on the class — that dependence is the signal."],
+   trap:"“Independent of the class” would make features useless. The independence is between features, conditional on the class."},
+  {tag:"Final Part 1 MCQ · clustering linkage",
+   purpose:"Single linkage merges by closest pair, which can chain separate groups through a bridge of points. The MCQ tests this behaviour.",
+   formula:"<span class='fname'>Single linkage:</span> cluster distance = min member-pair distance. One close pair merges clusters, however far the rest are.",
+   q:"Single-linkage hierarchical clustering is known for:",
+   opts:["Chaining: clusters grow through nearest pairs","Always producing round, equal-size clusters","Needing K chosen in advance","Using centroids like k-means"],
+   steps:["Merge needs only one close pair, so a chain of points links distant groups step by step.","No K is chosen; the tree is cut afterwards. No centroids are computed."],
+   trap:"Round equal clusters and preset K describe k-means. Mixing the two clustering families is the distractor pattern."},
+  {tag:"Final Part 1 MCQ · CNN output size",
+   purpose:"The final asks CNN size directly. Padding 1 with a 3×3 kernel at stride 1 is the “same” convolution: spatial size is preserved.",
+   formula:"<span class='fname'>Output size:</span> (W − K + 2P)/S + 1. W = input width, K = kernel, P = padding, S = stride.",
+   q:"Input 6×6, conv K = 3, S = 1, P = 1. Output spatial size?",
+   opts:["6×6","4×4","8×8","5×5"],
+   steps:["(6 − 3 + 2×1)/1 + 1 = 5 + 1 = 6.","Output is 6×6 — padding exactly compensates the kernel shrinkage."],
+   trap:"Forgetting the 2P term gives 4×4. Padding adds to both sides, hence 2P, not P."},
+  {tag:"Final Part 1 MCQ · VAE latent",
+   purpose:"A VAE encoder outputs a distribution over latent z, not one fixed point like a plain autoencoder. That distribution is what makes generation by sampling work.",
+   formula:"<span class='fname'>VAE:</span> encoder outputs mean and log_var of z. Sample z = mean + exp(0.5·log_var)·ε, ε ~ N(0, 1). Loss = reconstruction + KL to N(0, 1).",
+   q:"How does a VAE latent differ from a plain autoencoder (AE) latent?",
+   opts:["VAE: a distribution (mean, log_var) you sample from; AE: one fixed point","VAE: one fixed point; AE: a distribution","Both are fixed points, VAE is just deeper","VAE latent has no decoder"],
+   steps:["AE compresses x to a single z point; nearby points may decode to nonsense.","VAE compresses to mean and variance, samples z, and KL keeps the space close to N(0, 1).","Sampling new z from N(0, 1) then decoding generates new data."],
+   trap:"Reversing VAE and AE is the standard distractor. Distribution = VAE, point = AE."},
+  {tag:"Final Part 1 MCQ · GAN hinge margin",
+   purpose:"Hinge loss only penalises scores inside the margin. Once the discriminator is confident enough, that sample contributes zero loss.",
+   formula:"<span class='fname'>Hinge D loss:</span> real term = max(0, 1 − D(x)), fake term = max(0, 1 + D(G(z))). D(x) = discriminator score on real data, D(G(z)) = score on generated data. Real target ≥ +1, fake target ≤ −1.",
+   q:"D(x) = 2 on a real sample, D(G(z)) = −2 on a fake. Hinge D loss for these two?",
+   opts:["0","2","4","−2"],
+   steps:["Real term: max(0, 1 − 2) = max(0, −1) = 0.","Fake term: max(0, 1 + (−2)) = max(0, −1) = 0.","Total D loss = 0. Both scores are beyond the margin."],
+   trap:"Dropping the max(0, ·) gives negative loss, which hinge never produces for D. The relu clamp is the whole point of the margin."},
+  {tag:"Final Part 2 concepts · SVM multiclass",
+   purpose:"SVM is binary by nature, so multiclass needs a scheme. One-vs-rest trains one classifier per class; one-vs-one trains one per pair.",
+   formula:"<span class='fname'>Schemes:</span> one-vs-rest: C classifiers for C classes. One-vs-one: C(C−1)/2 classifiers. C = number of classes.",
+   q:"4 classes. How many binary SVMs does one-vs-rest train, and how many does one-vs-one train?",
+   opts:["One-vs-rest 4, one-vs-one 6","One-vs-rest 6, one-vs-one 4","Both 4","One-vs-rest 4, one-vs-one 12"],
+   steps:["One-vs-rest: one per class → 4.","One-vs-one: one per pair → 4×3/2 = 6."],
+   trap:"Swapping the two schemes is the trap. Rest = per class (C), one-vs-one = per pair (C(C−1)/2), which grows much faster."},
+  {tag:"Final Part 2 concepts · overfitting",
+   purpose:"Overfitting is memorising training data instead of learning the pattern. The signature is a widening gap between train and validation performance.",
+   formula:"<span class='fname'>Diagnosis:</span> train accuracy high and rising, validation accuracy flat or falling → overfitting. Both low → underfitting.",
+   q:"Train accuracy 99%, validation accuracy 70%, and validation is getting worse as training continues. Diagnosis?",
+   opts:["Overfitting","Underfitting","Perfect fit, keep training","Data leakage in validation"],
+   steps:["The model fits training data almost perfectly but generalises poorly.","The growing train–validation gap is the overfitting signature.","Fixes: regularisation, more data, simpler model, early stopping."],
+   trap:"99% train accuracy alone sounds excellent. Without the validation number you cannot tell memorisation from learning."},
+  {tag:"Final Part 2 concepts · ResNet skip connection",
+   purpose:"ResNet blocks add the input back to the block output. The shortcut gives gradients a direct path, so very deep networks can still train.",
+   formula:"<span class='fname'>Residual block:</span> output = F(x) + x. F(x) = what the conv layers compute (the residual), x = block input, added element-wise so shapes must match.",
+   q:"A ResNet residual block computes, and helps because:",
+   opts:["F(x) + x; the shortcut eases gradient flow in deep nets","F(x) · x; multiplication amplifies features","F(x) alone; depth alone fixes vanishing gradients","x alone; the conv layers are skipped at test time"],
+   steps:["Output = F(x) + x: layers learn a correction to the identity.","Gradient can flow straight through the +x path, fighting vanishing gradients.","Shapes of F(x) and x must match for the addition."],
+   trap:"It is addition, not concatenation (that is UNet skip) and not multiplication. ResNet add vs UNet concat is a deliberate cross-topic trap in this paper."},
+  {tag:"Final Part 2 concepts · VAE reparameterisation",
+   purpose:"Sampling z directly would block gradients. Reparameterisation moves the randomness into ε, so gradients flow through mean and std.",
+   formula:"<span class='fname'>Reparameterisation:</span> z = mean + std·ε, std = exp(0.5·log_var), ε ~ N(0, 1). Network outputs mean and log_var (log of variance), never std directly.",
+   q:"mean = 1, log_var = ln 4, ε = −0.5. std and z?",
+   opts:["std = 2, z = 0","std = ln 4 ≈ 1.386, z ≈ 0.307","std = 4, z = −1","std = 2, z = 2"],
+   steps:["var = exp(log_var) = 4, so std = √4 = 2. Check: exp(0.5·ln 4) = exp(ln 2) = 2.","z = 1 + 2×(−0.5) = 0."],
+   trap:"Using log_var itself as std is the trap. The network outputs log_var because variance must stay positive and log makes it unconstrained."},
+  {tag:"Final Part 3 calculation · linear regression",
+   purpose:"The final calculation: fit α and β from raw data, then predict. Same order as always — means, α, β, predict — with a sanity check through (x̄, ȳ).",
+   formula:"<span class='fname'>Fit:</span> α = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)², β = ȳ − α·x̄, predict y = α·x + β.",
+   q:"Data: (1, 3), (2, 5), (3, 6), (4, 10). Fit the line and predict at x = 5.",
+   opts:["y = 2.2x + 0.5, prediction 11.5","y = 2.2x + 6, prediction 17","y = 2x + 1, prediction 11","y = 2.2x + 0.5, prediction 10.5"],
+   steps:["x̄ = 2.5, ȳ = 6.","Numerator: (−1.5)(−3) + (−0.5)(−1) + (0.5)(0) + (1.5)(4) = 4.5 + 0.5 + 0 + 6 = 11. Denominator: 2.25 + 0.25 + 0.25 + 2.25 = 5.","α = 11/5 = 2.2. β = 6 − 2.2×2.5 = 0.5.","Check through (2.5, 6): 2.2×2.5 + 0.5 = 6 ✓. Prediction at x = 5: 11 + 0.5 = 11.5."],
+   trap:"β = 6 copies ȳ and fails the (x̄, ȳ) check. That one substitution check is free insurance on every regression question."},
+  {tag:"Final Part 3 calculation · Naive Bayes",
+   purpose:"The final Naive Bayes: priors and conditionals from a count table, two features, classify and normalise. Denominators decide everything.",
+   formula:"<span class='fname'>Naive Bayes:</span> score = P(class)·Π P(feature | class). P(class) = count(class)/total. P(feature | class) = count(feature and class)/count(class). Normalise by sum of scores.",
+   q:"30 samples: 12 Yes, 18 No. Feature f1 present in 9 Yes, 6 No. Feature f2 present in 6 Yes, 9 No. Sample has both f1 and f2. Classify with normalised probability.",
+   opts:["Yes, P = 0.60","No, P = 0.60","Yes, P = 0.15","Yes, P ≈ 0.67"],
+   steps:["Priors: P(Yes) = 12/30 = 0.4, P(No) = 18/30 = 0.6.","Conditionals: P(f1|Yes) = 9/12 = 0.75, P(f2|Yes) = 6/12 = 0.5; P(f1|No) = 6/18 ≈ 0.333, P(f2|No) = 9/18 = 0.5.","Score Yes = 0.4 × 0.75 × 0.5 = 0.15. Score No = 0.6 × 0.333 × 0.5 = 0.10.","Yes wins. Normalised: 0.15 / 0.25 = 0.60."],
+   trap:"Dividing conditionals by 30 instead of the class counts (12 and 18) corrupts both scores. Conditional denominator = class count, prior denominator = total."},
+  {tag:"Final Part 3 calculation · hierarchical clustering",
+   purpose:"The final hierarchical question: full merge sequence with single linkage, recording each merge distance. Update distances after every merge.",
+   formula:"<span class='fname'>Single linkage:</span> merge smallest distance first; cluster distance = min member-pair distance. Record distance at each merge.",
+   q:"1D points 0, 1, 4, 9. Give the single-linkage merge distances in order.",
+   opts:["1, 3, 5","1, 4, 5","1, 3, 8","3, 5, 9"],
+   steps:["Smallest gap: 0–1 = 1. Merge {0, 1} at 1.","{0,1} to 4: min(4, 3) = 3. {0,1} to 9: min(9, 8) = 8. 4 to 9: 5. Merge {0, 1, 4} at 3.","{0,1,4} to 9: min(9, 8, 5) = 5. Merge all at 5.","Merge distances: 1, 3, 5."],
+   trap:"Using distance from the cluster's first point (0 to 4 = 4) instead of the closest member (1 to 4 = 3) is the average/centroid habit. Single linkage always takes the min pair."},
+  {tag:"Final Part 3 calculation · ConvLSTM parameters",
+   purpose:"The final ConvLSTM count: 4 gates, each with an input conv, a hidden conv, and a bias. The formula is given in the paper — execution is the skill.",
+   formula:"<span class='fname'>ConvLSTM:</span> per gate = C·H·k·k + H·H·k·k + H. C = input channels, H = hidden channels, k = kernel size. Total = 4 × per gate. First term: input→hidden conv. Second: hidden→hidden conv. Bias: one per output channel, H.",
+   q:"ConvLSTM with C = 48, H = 96, k = 5. Total parameters?",
+   opts:["1,382,784","345,696","1,382,400","691,392"],
+   steps:["Input conv per gate: 48 × 96 × 5 × 5 = 115,200.","Hidden conv per gate: 96 × 96 × 5 × 5 = 230,400.","Bias per gate: 96. Per gate total: 345,696.","4 gates: 4 × 345,696 = 1,382,784."],
+   trap:"345,696 is one gate — forgetting ×4. 1,382,400 forgets the biases. The hidden conv uses H·H (hidden channels in and out), not C·H."},
+  {tag:"Final Part 4 code · PixelShuffle shape",
+   purpose:"UNet decoder upsamples with PixelShuffle: a 1×1 conv first expands channels, then PixelShuffle rearranges channels into spatial size. No new values are created.",
+   formula:"<span class='fname'>PixelShuffle:</span> mid_channels = out_channels · r², r = upscale factor (2 here). [B, mid, H, W] → [B, out, H·r, W·r]. B = batch, unchanged. Element count is preserved.",
+   q:"PixelShuffle r = 2, out_channels = 16, input spatial 16×16. Required mid_channels and output shape (batch B)?",
+   opts:["mid = 64, output [B, 16, 32, 32]","mid = 32, output [B, 16, 32, 32]","mid = 64, output [B, 64, 8, 8]","mid = 256, output [B, 16, 32, 32]"],
+   steps:["mid = 16 × 2² = 64. The preceding 1×1 conv must output 64 channels.","PixelShuffle(r=2): channels 64 → 16, H and W double: 16 → 32.","Output [B, 16, 32, 32]. Check elements per sample: 64×16×16 = 16384; 16×32×32 = 16384 ✓."],
+   trap:"mid = 32 uses r instead of r². Channels must divide by r² = 4, because each output pixel needs a 2×2 block of channel values."},
+  {tag:"Final Part 4 code · skip connection concat",
+   purpose:"UNet skip connections concatenate encoder features with decoder features along channels, so the next conv sees both. The dim argument and resulting channel count are the tested lines.",
+   formula:"<span class='fname'>Skip concat:</span> torch.cat([up, skip], dim=1). Tensor layout [B, C, H, W]: dim 0 = batch, dim 1 = channels, dim 2/3 = H/W. Concat on dim=1 adds channels, H and W must already match.",
+   q:"Decoder feature [B, 256, 32, 32], skip feature [B, 256, 32, 32]. Correct concat line, resulting shape, and next conv in_channels?",
+   opts:["torch.cat([up, skip], dim=1) → [B, 512, 32, 32], in_channels = 512","torch.cat([up, skip], dim=2) → [B, 256, 64, 32], in_channels = 256","torch.cat([up, skip], dim=1) → [B, 256, 32, 32], in_channels = 256","up + skip → [B, 512, 32, 32], in_channels = 512"],
+   steps:["dim=1 is channels: 256 + 256 = 512 channels, spatial stays 32×32.","Result [B, 512, 32, 32], so the next conv must declare in_channels = 512.","Addition (up + skip) would keep 256 channels — that is ResNet style, not UNet skip."],
+   trap:"dim=2 concatenates height and breaks the shape. And forgetting channels doubled makes the next conv's in_channels wrong — the most common UNet code crash."},
+  {tag:"Final Part 4 code · UNet size trace",
+   purpose:"Tracing the full UNet: encoder halves spatial size 4 times, bottleneck, decoder doubles back. Output is per-pixel class scores at the original resolution.",
+   formula:"<span class='fname'>UNet trace:</span> input 3×128×128. Encoder spatial 128→64→32→16→8, channels 64→128→256→512, bottleneck 1024 at 8×8. Decoder doubles back to 128, concat skip at each size. Final conv to num_classes.",
+   q:"UNet input [B, 3, 128, 128], num_classes = 2. Bottleneck spatial size and final output shape?",
+   opts:["Bottleneck 8×8, output [B, 2, 128, 128]","Bottleneck 8×8, output [B, 3, 128, 128]","Bottleneck 16×16, output [B, 2, 128, 128]","Bottleneck 8×8, output [B, 2, 8, 8]"],
+   steps:["Halve 4 times: 128 → 64 → 32 → 16 → 8. Bottleneck at 8×8.","Decoder doubles 4 times back to 128×128.","Final conv outputs num_classes = 2 channels: [B, 2, 128, 128]."],
+   trap:"Output channels = num_classes (2), not input channels (3). Segmentation output is a class score for every pixel, at full input resolution."},
+  {tag:"Final Part 4 code · GAN hinge loss values",
+   purpose:"The GAN code computes hinge losses as batch means. Each term is a mean first, then real and fake means add for D; G loss is just minus the mean fake score.",
+   formula:"<span class='fname'>Hinge in code:</span> d_loss = relu(1 − real_scores).mean() + relu(1 + fake_scores).mean(). g_loss = −fake_scores.mean(). relu(x) = max(0, x).",
+   q:"real_scores = [2, 0], fake_scores = [−2, 0]. d_loss and g_loss?",
+   opts:["d_loss = 1.0, g_loss = 1","d_loss = 2.0, g_loss = 1","d_loss = 1.0, g_loss = −1","d_loss = 0.5, g_loss = 1"],
+   steps:["Real: relu(1−2) = 0, relu(1−0) = 1. Mean = 0.5.","Fake: relu(1+(−2)) = 0, relu(1+0) = 1. Mean = 0.5.","d_loss = 0.5 + 0.5 = 1.0.","g_loss = −mean([−2, 0]) = −(−1) = 1."],
+   trap:"Summing instead of meaning gives d_loss = 2.0. Each term is .mean() over the batch, then the two means add — read the code pattern literally."},
+  {tag:"Final Part 4 code · GAN training loop order",
+   purpose:"GAN training alternates: train D with G frozen, then train G with D frozen. The freeze/unfreeze and zero_grad order is the memorised pattern.",
+   formula:"<span class='fname'>Loop pattern:</span> for the network being trained: zero_grad → compute loss → backward → step. The other network's parameters have requires_grad = False during that phase.",
+   q:"Which sequence correctly trains the discriminator first, then the generator?",
+   opts:["Freeze G, train D (zero_grad, d_loss, backward, step); freeze D, train G (zero_grad, g_loss, backward, step)","Train D and G in one backward pass with d_loss + g_loss","Freeze D, train G first; then freeze G, train D with g_loss","Step first, then zero_grad, then backward"],
+   steps:["D phase: G frozen so fake images are fixed targets; update D only.","G phase: D frozen so the judge is fixed; update G only, through D's scores.","Each phase: zero_grad before backward, step after backward."],
+   trap:"One combined backward updates both networks toward opposite goals and breaks training. Alternating with freezing is the whole pattern — that is what the code question tests."},
+  {tag:"Final Part 4 code · generator loss line",
+   purpose:"Generator loss pushes fake scores up. In hinge GAN code it is one short line with no relu and no clamp, and it can be negative when G is winning.",
+   formula:"<span class='fname'>G loss:</span> g_loss = −fake_scores.mean(). fake_scores = D(G(z)) for the batch. Higher fake scores → lower (more negative) g_loss.",
+   q:"Which line is the hinge generator loss?",
+   opts:["g_loss = -fake_scores.mean()","g_loss = relu(1 + fake_scores).mean()","g_loss = relu(1 - fake_scores).mean()","g_loss = fake_scores.mean()"],
+   steps:["G wants D(G(z)) large, so minimising −mean(fake_scores) pushes scores up.","No relu: g_loss can go negative when fake scores are positive. That is correct, not a bug.","relu(1 + fake) is D's fake term; relu(1 − fake) is D's real term with fake substituted."],
+   trap:"Copying a D-loss term into g_loss is the trap. D loss has relu and margins; G loss is just the negated mean score."}
+  ]
+}
+];
+
+var TOTAL = STAGES.reduce(function(n,s){return n+s.qs.length;},0);
+var body = document.getElementById("p-body");
+var stageEl = document.getElementById("p-stage");
+var countEl = document.getElementById("p-count");
+var fillEl = document.getElementById("p-fill");
+var letters = ["A","B","C","D"];
+
+var stageIdx = 0, qIdx = 0, retryQueue = [], retryIdx = 0, inRetry = false;
+var completed = {}, firstTry = {};   /* key "stage-q" -> true */
+
+function key(s,q){ return s+"-"+q; }
+function hl(t){ return t.replace(/(^|[^\w.])([-\u2212]?\d(?:[\d,]*\d)?(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?%?)/g,
+  "$1<mark class='n'>$2</mark>"); }
+function countDone(){ return Object.keys(completed).length; }
+function countFirst(){ return Object.keys(firstTry).length; }
+function stageFirst(s){
+  var n=0; for(var i=0;i<STAGES[s].qs.length;i++) if(firstTry[key(s,i)]) n++;
+  return n;
+}
+function header(){
+  stageEl.textContent = STAGES[stageIdx].name;
+  countEl.textContent = countDone()+" / "+TOTAL+" done · first try "+countFirst();
+  fillEl.style.width = (TOTAL? (countDone()/TOTAL*100):0)+"%";
+  var btns = document.querySelectorAll("#stagebtns button");
+  btns.forEach(function(b,i){
+    var done = true;
+    for(var j=0;j<STAGES[i].qs.length;j++) if(!completed[key(i,j)]) done=false;
+    b.textContent = (done?"✓ ":"")+STAGES[i].short;
+    b.className = i===stageIdx ? "now" : "";
+  });
+}
+function shuffled(row, seed){
+  var items = row.map(function(text,i){return {text:text, ok:i===0};});
+  var s = seed*9301+49297;
+  for(var i=items.length-1;i>0;i--){
+    s = (s*9301+49297)%233280;
+    var j = Math.floor((s/233280)*(i+1));
+    var t=items[i]; items[i]=items[j]; items[j]=t;
+  }
+  return items;
+}
+var firstRender = true;
+function scrollTop(){ if(firstRender){ firstRender = false; return; } document.getElementById("quiz").scrollIntoView(); }
+
+function renderIntro(){
+  header();
+  var st = STAGES[stageIdx];
+  var html = "<h2 class='p-title'>"+st.name+"</h2>"
+    + "<p class='p-sub'>"+st.intro+"</p><ul class='p-list'>"
+    + st.list.map(function(x){return "<li>"+x+"</li>";}).join("")
+    + "</ul><p class='p-sub'>"+st.qs.length+" questions. Wrong first try: you get a hint and a second try, and missed questions return at the end of the stage.</p>"
+    + "<button type='button' class='bigbtn' id='start'>Start question 1 →</button>";
+  body.innerHTML = html;
+  document.getElementById("start").addEventListener("click", function(){
+    qIdx=0; retryQueue=[]; retryIdx=0; inRetry=false;
+    renderQuestion();
+  });
+  scrollTop();
+}
+
+function renderQuestion(){
+  header();
+  var st = STAGES[stageIdx];
+  var qi = inRetry ? retryQueue[retryIdx] : qIdx;
+  var item = st.qs[qi];
+  var pos = inRetry ? ("Retry "+(retryIdx+1)+" / "+retryQueue.length)
+                    : ("Question "+(qi+1)+" / "+st.qs.length);
+  var formulaHtml = stageIdx < 2
+    ? "<div class='formula'>"+item.formula+"</div>"
+    : "<details class='formula-toggle'><summary>Formula + meanings — try recall first</summary><div class='formula'>"+item.formula+"</div></details>";
+
+  body.innerHTML =
+      "<div class='qhead'><span class='src'>"+st.short+"</span>"
+    + "<span class='tag'>"+item.tag+"</span><span class='qpos'>"+pos+"</span></div>"
+    + "<p class='purpose'><strong>What this is for</strong>"+item.purpose+"</p>"
+    + formulaHtml
+    + "<p class='qtext'>"+item.q+"</p>"
+    + "<div class='opts' id='opts'></div>"
+    + "<p class='feedback' id='fb' aria-live='polite'></p>"
+    + "<div id='hint'></div><div id='steps'></div>"
+    + "<button type='button' class='bigbtn' id='next' hidden></button>";
+
+  var optsEl = document.getElementById("opts");
+  var fb = document.getElementById("fb");
+  var attempts = 0, firstWasCorrect = false;
+
+  shuffled(item.opts, stageIdx*100+qi+1+(inRetry?500:0)).forEach(function(opt, oi){
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "opt";
+    var letter = document.createElement("span");
+    letter.className = "letter"; letter.textContent = letters[oi];
+    var label = document.createElement("span");
+    label.textContent = opt.text;
+    btn.appendChild(letter); btn.appendChild(label);
+    btn.dataset.ok = opt.ok ? "1" : "0";
+    btn.addEventListener("click", function(){
+      attempts++;
+      if(!opt.ok && attempts === 1){
+        btn.disabled = true;
+        btn.classList.add("wrong");
+        fb.textContent = "✗ Not yet — hint below, try again";
+        fb.className = "feedback show no";
+        document.getElementById("hint").innerHTML =
+          "<div class='hint'><strong>Hint</strong>"+hl(item.steps[0])+"</div>";
+        return;
+      }
+      if(attempts === 1 && opt.ok) firstWasCorrect = true;
+      var buttons = optsEl.querySelectorAll(".opt");
+      var rightLetter = "";
+      buttons.forEach(function(b,bi){
+        b.disabled = true;
+        if(b.dataset.ok === "1"){ b.classList.add("correct"); rightLetter = letters[bi]; }
+      });
+      if(!opt.ok) btn.classList.add("wrong");
+      fb.textContent = opt.ok
+        ? (attempts===1 ? "✓ Correct, first try" : "✓ Correct")
+        : "✗ Not quite — correct answer is "+rightLetter;
+      fb.className = "feedback show "+(opt.ok?"ok":"no");
+      document.getElementById("hint").innerHTML = "";
+      document.getElementById("steps").innerHTML =
+          "<div class='steps'><ol>"
+        + item.steps.map(function(s){return "<li>"+hl(s)+"</li>";}).join("")
+        + "</ol><p class='trap'><strong>Why the trap matters</strong>"+hl(item.trap)+"</p></div>";
+
+      if(!inRetry){
+        completed[key(stageIdx,qi)] = true;
+        if(firstWasCorrect) firstTry[key(stageIdx,qi)] = true;
+        else retryQueue.push(qi);
+      }
+      header();
+      var next = document.getElementById("next");
+      next.hidden = false;
+      next.textContent = nextLabel();
+      next.addEventListener("click", advance);
+      next.focus();
+    });
+    optsEl.appendChild(btn);
+  });
+  scrollTop();
+}
+
+function nextLabel(){
+  var st = STAGES[stageIdx];
+  if(inRetry) return retryIdx < retryQueue.length-1 ? "Next retry →" : "Finish stage →";
+  if(qIdx < st.qs.length-1) return "Next question →";
+  if(retryQueue.length) return "Retry the ones you missed ("+retryQueue.length+") →";
+  return "Finish stage →";
+}
+function advance(){
+  var st = STAGES[stageIdx];
+  if(inRetry){
+    retryIdx++;
+    if(retryIdx < retryQueue.length) renderQuestion(); else renderStageDone();
+    return;
+  }
+  qIdx++;
+  if(qIdx < st.qs.length){ renderQuestion(); return; }
+  if(retryQueue.length){ inRetry = true; retryIdx = 0; renderQuestion(); return; }
+  renderStageDone();
+}
+function renderStageDone(){
+  header();
+  var st = STAGES[stageIdx];
+  var last = stageIdx === STAGES.length-1;
+  body.innerHTML =
+      "<h2 class='p-title'>"+st.name+" — done</h2>"
+    + "<p class='p-sub'>First try: <strong>"+stageFirst(stageIdx)+" / "+st.qs.length+"</strong>."
+    + (retryQueue.length ? " Missed questions were retried at the end of the stage." : " No misses to retry.")
+    + "</p>"
+    + "<button type='button' class='bigbtn' id='nextstage'>"
+    + (last ? "See final score →" : "Next: "+STAGES[stageIdx+1].name+" →") + "</button>";
+  document.getElementById("nextstage").addEventListener("click", function(){
+    if(last) renderFinish();
+    else { stageIdx++; renderIntro(); }
+  });
+  scrollTop();
+}
+function renderFinish(){
+  header();
+  var html = "<h2 class='p-title'>All three stages done</h2>"
+    + "<p class='p-sub'>First try: <strong>"+countFirst()+" / "+TOTAL+"</strong>. "
+    + "You went from the Assignment 1 paper, through the midterm and Assignments 2–3, to final paper level.</p>"
+    + "<div class='scorelist'>";
+  STAGES.forEach(function(st,i){
+    html += "<button type='button' data-stage='"+i+"'><span>"+st.name+" — redo</span><span>"
+      + stageFirst(i)+" / "+st.qs.length+" first try</span></button>";
+  });
+  html += "</div><button type='button' class='bigbtn' id='restart'>Restart from Stage 1</button>";
+  body.innerHTML = html;
+  body.querySelectorAll("[data-stage]").forEach(function(b){
+    b.addEventListener("click", function(){ goStage(parseInt(b.dataset.stage,10)); });
+  });
+  document.getElementById("restart").addEventListener("click", function(){
+    completed = {}; firstTry = {}; goStage(0);
+  });
+  scrollTop();
+}
+function goStage(i){
+  for(var j=0;j<STAGES[i].qs.length;j++){
+    delete completed[key(i,j)]; delete firstTry[key(i,j)];
+  }
+  stageIdx = i; qIdx = 0; retryQueue = []; retryIdx = 0; inRetry = false;
+  document.getElementById("stages").open = false;
+  renderIntro();
+}
+
+var btnsEl = document.getElementById("stagebtns");
+STAGES.forEach(function(st,i){
+  var b = document.createElement("button");
+  b.type = "button"; b.textContent = st.short;
+  b.addEventListener("click", function(){
+    if(i === stageIdx){ document.getElementById("stages").open = false; return; }
+    goStage(i);
+  });
+  btnsEl.appendChild(b);
+});
+
+renderIntro();
+})();
+</script>
+</body>
+</html>
