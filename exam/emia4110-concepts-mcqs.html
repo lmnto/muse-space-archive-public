@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>EMIA4110 Concepts MCQs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f8; --card:#ffffff; --ink:#0d1117; --muted:#4b5563;
+  --line:#c9d2dc; --accent:#0b4fd6; --accent-ink:#ffffff;
+  --good:#067647; --good-bg:#dcf5e7; --bad:#b42318; --bad-bg:#fde3df;
+  --chip:#e8eef7; --hover:#eef3fb;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c0f14; --card:#151a22; --ink:#f2f5f9; --muted:#a7b2c2;
+    --line:#2c3646; --accent:#5b8cff; --accent-ink:#081226;
+    --good:#4ade80; --good-bg:#0e2e1e; --bad:#ff8a7a; --bad-bg:#3a1712;
+    --chip:#1e2735; --hover:#1b2432;
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button{font:inherit; cursor:pointer; min-height:2.25rem}
+.wrap{max-width:880px;margin:0 auto;padding:0 14px 48px}
+.bar{
+  position:sticky; top:0; z-index:10; background:var(--bg);
+  padding:12px 0 10px; border-bottom:3px solid var(--ink);
+}
+.score{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline}
+.score .big{font-size:1.55rem;font-weight:900;letter-spacing:-.02em}
+.score .lab{font-weight:700;color:var(--muted)}
+.score .num{font-family:"IBM Plex Mono",monospace;font-weight:700}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.filters button{
+  border:2px solid var(--ink); background:var(--card); color:var(--ink);
+  border-radius:999px; padding:7px 14px; font-weight:800; font-size:.92rem;
+}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.filters button.reset{border-color:var(--line);color:var(--muted);margin-left:auto}
+h2.group{
+  font-size:1.35rem;font-weight:900;letter-spacing:-.01em;
+  margin:30px 0 4px; padding-bottom:6px; border-bottom:2px solid var(--line);
+}
+.q{
+  background:var(--card); border:2px solid var(--line); border-radius:14px;
+  padding:16px; margin-top:14px;
+}
+.q .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.q .no{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.05rem}
+.q .tag{
+  background:var(--chip); border-radius:6px; padding:3px 9px;
+  font-weight:800; font-size:.82rem; letter-spacing:.02em;
+}
+.q .stem{font-size:1.13rem;line-height:1.45;font-weight:600;margin:10px 0 14px}
+.q .stem b{font-weight:900}
+.opts{display:grid;gap:9px}
+.opt{
+  display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;
+  background:var(--card);color:var(--ink);border:2px solid var(--line);
+  border-radius:10px;padding:12px 14px;font-size:1.02rem;line-height:1.4;font-weight:550;
+  min-height:48px;
+}
+.opt:hover:not(:disabled){background:var(--hover);border-color:var(--accent)}
+.opt .letter{
+  font-family:"IBM Plex Mono",monospace;font-weight:700;flex:0 0 auto;
+  width:28px;height:28px;border:2px solid var(--ink);border-radius:50%;
+  display:grid;place-items:center;font-size:.9rem;margin-top:1px;
+}
+.opt:disabled{cursor:default;opacity:1}
+.opt.correct{background:var(--good-bg);border-color:var(--good)}
+.opt.correct .letter{background:var(--good);border-color:var(--good);color:#fff}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.opt.wrong .letter{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+.why{
+  display:none;margin-top:13px;padding:11px 14px;border-radius:10px;
+  background:var(--chip);font-size:1rem;line-height:1.45;font-weight:600;
+}
+.why.show{display:block}
+.why b{font-weight:900}
+.why .verdict{font-weight:900}
+.why .verdict.ok{color:var(--good)}
+.why .verdict.no{color:var(--bad)}
+@media (max-width:560px){
+  .q{padding:14px 12px}
+  .q .stem{font-size:1.08rem}
+  .filters button.reset{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="score">
+      <span class="big">Pick 1 of 5</span>
+      <span><span class="lab">Answered</span> <span class="num" id="answered">0/60</span></span>
+      <span><span class="lab">Correct</span> <span class="num" id="correct">0</span></span>
+    </div>
+    <div class="filters" id="filters"></div>
+  </div>
+  <main id="main"></main>
+</div>
+
+<script>
+// g = group, t = concept tag, s = stem, o = 5 options, a = correct index, w = why
+var GROUPS = [
+  "L1–2 Foundations & Regression",
+  "L3–4 Classification",
+  "L5–6 Unsupervised",
+  "L7–8 Deep Learning",
+  "L9–10 Generative",
+  "L11–13 sklearn & PyTorch"
+];
+var QS = [
+// ---------- L1-2 ----------
+{g:0,t:"Supervised / Unsupervised",s:"A shop groups <b>unlabeled</b> customers by buying behaviour, then trains a model on <b>labeled</b> past purchases to predict churn. Which pairing is correct?",
+o:["Grouping = supervised, churn model = unsupervised","Both are supervised because both use past data","Grouping = unsupervised, churn model = supervised","Both are unsupervised because no human labels the output live","Grouping = reinforcement learning, churn model = unsupervised"],a:2,
+w:"<b>Labels decide it.</b> No labels → unsupervised clustering. Labeled churn outcomes → supervised."},
+{g:0,t:"Semi-supervised / RL",s:"An agent tries moves in a game, gets a <b>reward</b> after each move, and adjusts to maximise total reward. A second model learns from <b>200 labeled</b> images plus <b>50,000 unlabeled</b> images. Which pairing is correct?",
+o:["Agent = semi-supervised, image model = reinforcement learning","Agent = reinforcement learning, image model = semi-supervised","Both are reinforcement learning","Both are semi-supervised","Agent = unsupervised, image model = supervised only"],a:1,
+w:"<b>Reward-driven trial and error = RL.</b> Small labeled + large unlabeled = semi-supervised."},
+{g:0,t:"Train / Val / Test",s:"A student tunes hyperparameters by checking <b>test accuracy</b> after every change, then reports that same test accuracy as the final result. What is the main problem?",
+o:["Nothing, the test set is meant for tuning","The test set is no longer unseen, so the reported score is optimistic","The model will underfit because the test set was used","Validation and test sets must be the same size","Hyperparameters can only be tuned with gradient descent"],a:1,
+w:"<b>Test set leakage.</b> Tune on validation; touch test once at the end, or it stops measuring generalisation."},
+{g:0,t:"Overfitting",s:"Train accuracy <b>99.8%</b>, validation accuracy <b>71%</b>, and the gap keeps growing with more epochs. Which action is <b>least</b> likely to help?",
+o:["Add dropout","Stop training earlier","Get more training data","Increase model capacity further","Add weight decay / regularization"],a:3,
+w:"<b>Overfitting.</b> More capacity makes memorising noise even easier — the opposite of the fix."},
+{g:0,t:"Underfitting",s:"Train accuracy <b>68%</b> and test accuracy <b>67%</b>. Both are low and close together. Which diagnosis and fix fit best?",
+o:["Overfitting — add stronger regularization","Underfitting / high bias — use a more expressive model or better features","Overfitting — get more data only","Underfitting — train for fewer epochs","Data leakage — remove the test set"],a:1,
+w:"<b>Underfitting = high bias.</b> The model cannot even fit training data, so it needs more capacity, not more penalty."},
+{g:0,t:"Bias–Variance",s:"A very flexible model fits almost every training point, including noise, but its predictions change a lot when the training set changes slightly. This model has:",
+o:["High bias, low variance","Low bias, high variance","High bias, high variance","Low bias, low variance","Zero bias and zero variance"],a:1,
+w:"<b>Flexible → low bias, high variance.</b> It tracks the data too closely, so small data changes swing predictions."},
+{g:0,t:"Polynomial Regression",s:"Fitting a degree-15 polynomial to 20 points gives near-zero training error but wild swings between points. Which statement is <b>incorrect</b>?",
+o:["Higher degree can capture curved relationships","Training error alone does not prove good generalisation","The degree should be as high as possible for best test performance","The model is likely overfitting","Validation error should guide the choice of degree"],a:2,
+w:"<b>Trap:</b> degree as high as possible = overfit. Choose degree by validation, not training error."},
+{g:0,t:"L1 vs L2",s:"You have 500 features and want the model itself to <b>switch off</b> the useless ones, leaving many coefficients at <b>exactly zero</b>. Which penalty do you choose?",
+o:["Ridge (L2), because it zeroes coefficients","Lasso (L1), because it drives some coefficients to exactly zero","Neither, penalties never change coefficients","Ridge (L2), because it does feature selection","Lasso (L1), because it keeps all features with small weights"],a:1,
+w:"<b>L1 = sparsity / feature selection.</b> L2 shrinks weights toward zero but rarely to exactly zero."},
+{g:0,t:"Ridge",s:"After regularization, <b>all</b> features are still used, but every coefficient became smaller and none became exactly zero. This is the typical effect of:",
+o:["Lasso (L1)","Ridge (L2)","K-Means","Dropout","Early stopping on the test set"],a:1,
+w:"<b>Ridge (L2) shrinks, keeps all features.</b> Exactly-zero coefficients point to Lasso instead."},
+{g:0,t:"Learning Rate",s:"During gradient descent the loss jumps up and down, grows larger, and becomes NaN after a few steps. The most likely cause is:",
+o:["Learning rate too small","Learning rate too large","Too much training data","The model has a bias term","Using a validation set"],a:1,
+w:"<b>Loss diverging = learning rate too high.</b> Too low would only make training slow, not explode."},
+
+// ---------- L3-4 ----------
+{g:1,t:"Logistic Regression",s:"A logistic regression outputs <b>0.82</b> for a patient. Which statement is correct?",
+o:["The output is a discrete label, 0.82 means class 82","0.82 is the estimated probability of the positive class","Logistic regression cannot output probabilities","The output must be thresholded at 0.82 exactly","0.82 means the model is 82% accurate overall"],a:1,
+w:"<b>Logistic regression outputs a probability</b> via sigmoid; a threshold (often 0.5) turns it into a label."},
+{g:1,t:"Softmax",s:"A 3-class softmax outputs <b>[0.70, 0.20, 0.10]</b>. Which statement is <b>incorrect</b>?",
+o:["The outputs sum to 1","Class 1 is the predicted class","All three outputs could be 0.90 at the same time for another input","Raising one class score lowers the others' probabilities","The outputs can be read as class probabilities"],a:2,
+w:"<b>Softmax outputs sum to 1</b> — they cannot all be 0.90. That is the sigmoid-per-class case, not softmax."},
+{g:1,t:"Decision Tree / Entropy",s:"A node has 50 positive and 50 negative samples. A split produces two pure child nodes. Which statement is correct?",
+o:["The parent node has low entropy because it is balanced","The split gives high information gain because child impurity drops to zero","Entropy is highest in a pure node","Decision trees split to maximise child entropy","Pure child nodes have maximum entropy"],a:1,
+w:"<b>50/50 = maximum entropy; pure = zero.</b> Trees pick the split with the biggest impurity drop (information gain)."},
+{g:1,t:"KNN",s:"With <b>K = 1</b>, one mislabeled training point flips predictions for a whole region. Increasing K makes the boundary smoother. Which statement is <b>incorrect</b>?",
+o:["KNN stores training data and votes among neighbours at prediction time","Small K is sensitive to noise","Large K can oversmooth and miss local structure","KNN learns model weights during a long training phase, so prediction is fast","Prediction cost grows with training set size"],a:3,
+w:"<b>KNN is lazy:</b> almost no training, slow prediction. It learns no weights."},
+{g:1,t:"Naive Bayes",s:"You duplicate one feature column 5 times and Naive Bayes becomes extremely confident. Why?",
+o:["It assumes features are strongly correlated, so duplicates help","It assumes features are independent given the class, so the same evidence gets counted 5 times","Duplicated features are automatically removed","Naive Bayes needs correlated features to work","Confidence comes from the margin, like SVM"],a:1,
+w:"<b>Independence assumption.</b> Correlated / duplicated features double-count evidence and inflate confidence."},
+{g:1,t:"SVM Margin",s:"An SVM boundary is trained. Removing a training point <b>far from the boundary</b> does not change it, but removing a point <b>on the margin</b> can. Those margin points are:",
+o:["Centroids","Support vectors","Outliers that must be deleted","The validation set","Principal components"],a:1,
+w:"<b>Support vectors</b> define the max-margin boundary; far-away points do not affect it."},
+{g:1,t:"SVM Multiclass",s:"A binary SVM must handle <b>4 classes</b>. How many classifiers do One-vs-Rest and One-vs-One train?",
+o:["OvR: 6, OvO: 4","OvR: 4, OvO: 6","OvR: 4, OvO: 4","OvR: 1, OvO: 1","OvR: 12, OvO: 4"],a:1,
+w:"<b>OvR = 1 per class = 4. OvO = 1 per pair = 6</b> for 4 classes, decided by voting."},
+{g:1,t:"Kernel Trick",s:"Data forms two rings, one inside the other, so no straight line separates the classes. An RBF-kernel SVM succeeds because it:",
+o:["Deletes the inner ring as outliers","Maps data to a higher-dimensional space where a linear boundary can separate them","Uses labels to cluster the data first","Increases K until neighbours vote correctly","Fits a polynomial to the labels directly"],a:1,
+w:"<b>Kernel trick:</b> implicit mapping to higher dimensions makes non-linear data linearly separable."},
+{g:1,t:"Precision / Recall",s:"TP = 80, FN = 20, FP = 10, TN = 90. Which statement is correct?",
+o:["Recall = 80/90, precision = 80/100","Recall = 80/100 = 80%, precision = 80/90 ≈ 89%","Precision = 90/100 = 90%","Recall uses TN in its denominator","Accuracy and recall must be equal here"],a:1,
+w:"<b>Recall = TP/(TP+FN)</b> — of all actual positives. <b>Precision = TP/(TP+FP)</b> — of all predicted positives."},
+{g:1,t:"Accuracy Trap",s:"99% of patients are healthy. A model predicts <b>everyone healthy</b> and scores 99% accuracy. Which statement is correct?",
+o:["The model is excellent for detecting disease","Recall for the disease class is 0, so accuracy hides total failure on the minority class","Precision for disease must also be 99%","The model has high variance","Balanced data would make accuracy lower for this model"],a:1,
+w:"<b>Imbalanced data trap:</b> 99% accuracy with <b>zero recall</b> on the class that matters."},
+{g:1,t:"Threshold",s:"You lower the classification threshold from 0.5 to 0.2 for a disease screening model. The expected effect is:",
+o:["Fewer positive predictions, recall falls","More positive predictions, recall rises but false positives rise too","Precision and recall both always rise","The model's probabilities change","Accuracy must rise"],a:1,
+w:"<b>Lower threshold → more positives.</b> Recall up, false positives up, precision usually down."},
+{g:1,t:"Tree vs Linear",s:"Which statement about decision trees vs logistic regression is <b>incorrect</b>?",
+o:["Trees split on feature thresholds and can capture non-linear boundaries","Logistic regression draws a linear decision boundary in the original features","Trees need feature scaling before they can split","Deep trees can overfit without depth limits","Logistic regression gives probabilities, a plain tree leaf gives class proportions"],a:2,
+w:"<b>Trees do not need scaling</b> — splits use thresholds, so feature magnitude does not matter."},
+
+// ---------- L5-6 ----------
+{g:2,t:"K-Means Steps",s:"One K-Means iteration just finished assigning each point to its nearest centroid. What happens next?",
+o:["K is increased by 1","Each centroid moves to the mean of its assigned points","Labels are compared with ground truth","A dendrogram is cut","Points are projected onto principal components"],a:1,
+w:"<b>Assign → update.</b> Centroids move to the mean of their cluster, then points are reassigned."},
+{g:2,t:"K-Means Stopping",s:"Which is <b>not</b> a standard K-Means stopping criterion?",
+o:["Cluster assignments no longer change","Centroids move less than a small tolerance","Maximum number of iterations reached","The smallest cluster falls below a size threshold","Centroids have converged"],a:3,
+w:"<b>Final trap:</b> labels unchanged, centroid convergence, or max iterations stop K-Means — cluster size does not."},
+{g:2,t:"K-Means Init",s:"Running K-Means twice on the same data gives two different clusterings. The standard remedy is:",
+o:["Use labels to pick the correct run","Run several initialisations and keep the one with lowest inertia (within-cluster sum of squares)","Increase K until results match","Normalise the labels","Switch to logistic regression"],a:1,
+w:"<b>Sensitive to initial centroids.</b> Multiple restarts, keep lowest inertia."},
+{g:2,t:"Choosing K",s:"As K increases, K-Means inertia (within-cluster sum of squares) keeps decreasing, reaching 0 when every point is its own cluster. So choosing K by:",
+o:["Picking the K with minimum inertia is correct","Picking maximum K is correct","Minimum inertia alone is useless — use elbow / validation judgement instead","Inertia increases with K, so pick the smallest","K must equal the number of features"],a:2,
+w:"<b>Inertia always falls as K grows.</b> That is why the elbow method looks for diminishing returns."},
+{g:2,t:"Hierarchical",s:"A dendrogram is cut at a higher level, merging more branches. What happens to the number of clusters, and was K needed upfront?",
+o:["More clusters; K was required upfront","Fewer clusters; no K needed upfront, the cut height decides","Same clusters; K was required upfront","Fewer clusters; K was required upfront","More clusters; no K needed upfront"],a:1,
+w:"<b>Higher cut = fewer, bigger clusters.</b> Hierarchical clustering needs no K upfront — unlike K-Means."},
+{g:2,t:"Linkage",s:"Two elongated clusters get merged early because <b>one pair</b> of points across them is very close, forming a chain. This behaviour is typical of:",
+o:["Complete linkage (maximum distance)","Single linkage (minimum distance between clusters)","Average linkage only","Ward linkage only","K-Means with large K"],a:1,
+w:"<b>Single linkage = minimum pair distance</b> → chaining. Complete linkage uses the maximum pair distance."},
+{g:2,t:"Hierarchical Stopping",s:"Which statement is <b>incorrect</b>?",
+o:["Agglomerative clustering starts with each point as its own cluster","Agglomerative clustering can end with one single cluster","Hierarchical clustering stops when centroids converge","Cutting the dendrogram at different heights gives different cluster counts","Divisive clustering starts from one cluster and splits"],a:2,
+w:"<b>Centroid convergence is K-Means.</b> Hierarchical merging naturally ends at one cluster."},
+{g:2,t:"PCA",s:"The first principal component is the direction that:",
+o:["Best separates the labeled classes","Captures the maximum variance in the data","Has the smallest variance","Points from one centroid to another","Maximises the margin between classes"],a:1,
+w:"<b>PC1 = maximum variance direction.</b> PCA is unsupervised — labels play no role."},
+{g:2,t:"PCA Scaling",s:"One feature is income in dollars (range 0–200,000), another is age (0–90). Running PCA without scaling, PC1 will mostly follow income because:",
+o:["PCA uses labels and income predicts the label","PCA chases variance, and the large-scale feature dominates variance","Age has too many missing values","PCA always picks the first column","Scaling is only needed for KNN"],a:1,
+w:"<b>Scale dominates variance.</b> Standardise features before PCA or the biggest-unit feature wins."},
+{g:2,t:"PCA Variance",s:"Keeping components that explain <b>95% of variance</b> means:",
+o:["95% of the original features are kept","95% of test accuracy is guaranteed","Most of the data's spread is retained with fewer dimensions","95% of points are kept and 5% deleted","The labels are 95% predictable"],a:2,
+w:"<b>Variance retained ≠ features kept.</b> It is about spread preserved after compression."},
+
+// ---------- L7-8 ----------
+{g:3,t:"Perceptron / MLP",s:"A single perceptron fails on XOR, but an MLP with a hidden layer and non-linear activation succeeds. Why?",
+o:["The MLP has more training data","XOR is not linearly separable; hidden units build non-linear features","Perceptrons cannot use a bias term","XOR labels are noisy","The MLP memorises the test set"],a:1,
+w:"<b>XOR is not linearly separable.</b> Hidden layer + non-linearity creates a curved boundary."},
+{g:3,t:"Vanishing Gradient",s:"A very deep network with sigmoid activations barely learns in its early layers. The main reason is:",
+o:["Sigmoid outputs are always negative","Sigmoid gradients are small (max 0.25) and multiply through layers, shrinking toward zero","Early layers receive no input","The learning rate is exactly zero","Sigmoid has no derivative"],a:1,
+w:"<b>Vanishing gradient:</b> small derivatives multiplied many times → early layers get almost no update. ReLU helps."},
+{g:3,t:"Dead ReLU",s:"A ReLU neuron's inputs are always negative after a large update, and it never recovers. Why?",
+o:["ReLU output is 1 for negative inputs","ReLU gradient is 0 for negative inputs, so no update can revive it","ReLU saturates at 1 like sigmoid","The bias term was removed","Dropout turned it off permanently"],a:1,
+w:"<b>Dead ReLU:</b> negative input → output 0, gradient 0, stuck forever."},
+{g:3,t:"Backpropagation",s:"Which statement about backpropagation is <b>incorrect</b>?",
+o:["It applies the chain rule layer by layer","Gradients flow from the loss back to earlier layers","Only the output layer weights get updated","It needs a differentiable loss and activations","Gradient magnitude can vanish or explode in deep nets"],a:2,
+w:"<b>All layers get gradients</b> via the chain rule — not just the output layer."},
+{g:3,t:"CNN Weight Sharing",s:"The same 3×3 kernel slides across the whole image. Which consequence is <b>incorrect</b>?",
+o:["Far fewer parameters than a fully connected layer on the image","A pattern can be detected wherever it appears","Each image position has its own separate kernel weights","The kernel learns a local pattern such as an edge","Feature maps preserve spatial layout"],a:2,
+w:"<b>Weight sharing</b> means one kernel reused everywhere — the opposite of per-position weights."},
+{g:3,t:"Pooling",s:"Max pooling with a 2×2 window replaces each window with its largest value. Its main effects are:",
+o:["Increasing spatial size and parameters","Reducing spatial size while keeping the strongest feature response","Removing the need for convolution","Making the network fully connected","Normalising activations to zero mean"],a:1,
+w:"<b>Pooling shrinks spatial size,</b> keeps the strongest signal, adds small shift tolerance."},
+{g:3,t:"Padding / Stride",s:"You want a 3×3 convolution to keep the <b>same height and width</b> as the input. The standard setting is:",
+o:["Stride 2, padding 0","Stride 1, padding 1","Stride 3, padding 0","Stride 1, padding 0","Kernel 1×1, stride 2"],a:1,
+w:"<b>Padding 1 with stride 1</b> preserves size for a 3×3 kernel. Stride 2 halves it."},
+{g:3,t:"RNN",s:"Shuffling the time steps of each sequence before feeding an RNN destroys performance, while shuffling rows of tabular data does not hurt an MLP. Why?",
+o:["RNNs require sorted labels","The RNN's hidden state carries order information; sequence order is part of the data","MLPs also use hidden state","Shuffling changes the number of features","RNNs cannot process shuffled batches of sequences"],a:1,
+w:"<b>Order is information</b> for RNNs — hidden state summarises the past. Note: shuffling <i>which sequence</i> is in a batch is fine."},
+{g:3,t:"LSTM Gates",s:"In an LSTM, the forget gate outputs values near <b>0</b> for some cell-state entries. The effect is:",
+o:["Those entries are kept unchanged forever","Those entries are mostly erased from the cell state","The output gate opens fully","New input is written at maximum strength","Gradients explode"],a:1,
+w:"<b>Forget gate ≈ 0 → erase.</b> Forget ≈ 1 keeps memory; input gate controls writing; output gate controls reading."},
+{g:3,t:"ResNet",s:"A 100-layer plain network trains worse than a 50-layer one, even on training data. ResNet's skip connection helps mainly because:",
+o:["It adds dropout to every layer","Learning F(x) + x lets layers default to identity and gives gradients a direct path","It reduces the number of layers to 50","It normalises the input images","It removes the need for backpropagation"],a:1,
+w:"<b>Residual connection:</b> identity shortcut eases optimisation and gradient flow — it fixes degradation / vanishing gradient, not just overfitting."},
+{g:3,t:"Dropout",s:"Which statement about dropout is <b>incorrect</b>?",
+o:["During training, units are randomly switched off","At test time dropout is turned off and the full network is used","Dropout should stay randomly active at test time for best predictions","Dropout reduces co-adaptation between neurons","Higher dropout rate means stronger regularization"],a:2,
+w:"<b>Dropout is train-only.</b> Eval uses the full network (with scaling handled by the framework)."},
+{g:3,t:"BatchNorm",s:"A model with BatchNorm behaves differently in train vs eval mode because:",
+o:["Weights are frozen in eval mode","Train uses batch statistics; eval uses stored running statistics","BatchNorm is removed in eval mode","Eval mode applies dropout instead","Batch size must be 1 in eval mode"],a:1,
+w:"<b>Batch stats in train, running stats in eval.</b> Forgetting model.eval() is a classic bug."},
+
+// ---------- L9-10 ----------
+{g:4,t:"AE Latent",s:"Interpolating between two autoencoder latent codes often produces blurry, meaningless images. The root cause is:",
+o:["The decoder is too deep","The AE latent space is deterministic and unstructured — gaps between codes were never trained","Autoencoders cannot compress images","The latent dimension is always too large","Interpolation requires labels"],a:1,
+w:"<b>AE latent = fixed points, no structure.</b> Nothing forces the space between codes to decode sensibly."},
+{g:4,t:"VAE Latent",s:"A VAE encoder outputs <b>μ and log σ²</b> instead of one code. Sampling z from that distribution, plus the KL term, gives:",
+o:["A deterministic code with no randomness","A structured latent space pulled toward N(0,1), so nearby points decode to similar outputs and new samples can be generated","Exact copies of training images only","A classifier with calibrated probabilities","Zero reconstruction error"],a:1,
+w:"<b>VAE = distribution per input + KL to Gaussian.</b> Smooth, structured latent space enables generation."},
+{g:4,t:"Reparameterization",s:"Why write <b>z = μ + σ·ε</b> with ε ~ N(0,1) instead of sampling z directly from N(μ, σ²)?",
+o:["It makes sampling faster on GPU","Sampling directly blocks gradients; this form lets gradients flow to μ and σ","It removes the KL term","It guarantees z equals the input","It converts the VAE into a GAN"],a:1,
+w:"<b>Reparameterization trick:</b> randomness moves to ε, so μ and σ stay differentiable."},
+{g:4,t:"ELBO Trade-off",s:"The KL weight in a VAE is set extremely high. The likely result is:",
+o:["Perfect reconstruction and sharp samples","Latent codes collapse to the prior, decoder ignores z, outputs become generic / blurry","The model becomes a discriminator","Training diverges immediately in all cases","Interpolation becomes impossible but reconstruction improves"],a:1,
+w:"<b>KL too strong → posterior collapse.</b> ELBO balances reconstruction against KL to the prior."},
+{g:4,t:"GAN Discriminator",s:"For the original GAN loss, the discriminator is trained to:",
+o:["Minimise log D(real) and log(1 − D(fake))","Maximise log D(real) + log(1 − D(fake)) — high for real, low for fake","Maximise log D(fake) only","Minimise log D(real) only","Match the generator's noise distribution"],a:1,
+w:"<b>Discriminator maximises both terms:</b> D(real) → 1 and D(fake) → 0. Minimising is the trap answer."},
+{g:4,t:"GAN Generator",s:"Which statement about the generator's objective is correct?",
+o:["It maximises log D(real)","It minimises log(1 − D(fake)), equivalently pushing D(fake) toward 1","It maximises log(1 − D(fake))","It minimises D(real) so real images look fake","It has no loss; only the discriminator trains"],a:1,
+w:"<b>Generator only cares about fake samples:</b> make D(G(z)) → 1. D(real) is not its term."},
+{g:4,t:"Mode Collapse",s:"A GAN trained on handwritten digits only ever generates realistic <b>7s</b>, whatever noise it gets. This failure is:",
+o:["Vanishing gradient in the encoder","Mode collapse — the generator covers only a few modes of the data","Overfitting to the validation set","Posterior collapse","Data leakage"],a:1,
+w:"<b>Mode collapse:</b> generator finds a few outputs that fool D and stops covering the full distribution."},
+{g:4,t:"GAN vs Likelihood",s:"Which statement is <b>incorrect</b>?",
+o:["GAN training is adversarial, generator vs discriminator","GANs can suffer mode collapse and unstable training","GANs directly maximise the exact data likelihood like a VAE's ELBO","The discriminator outputs a probability that input is real","Hinge and least-squares losses are GAN variants"],a:2,
+w:"<b>GANs do not optimise an explicit likelihood.</b> That is VAE territory (ELBO); GANs play a min-max game."},
+{g:4,t:"Diffusion",s:"Which statement about diffusion models is <b>incorrect</b>?",
+o:["The forward process gradually adds noise over many steps","The reverse process learns to denoise step by step","Generation is a single fast step, faster than a GAN","Sampling is slow because many denoising steps are needed","Training teaches the model to predict / remove added noise"],a:2,
+w:"<b>Diffusion sampling is iterative and slow</b> — one-step generation is the GAN, not diffusion."},
+{g:4,t:"Generative Summary",s:"A question describes: <b>iterative denoising, high quality, slow sampling</b>. A second describes: <b>KL to a Gaussian prior, smooth interpolation</b>. Correct pairing?",
+o:["First = VAE, second = diffusion","First = diffusion, second = VAE","First = GAN, second = AE","First = diffusion, second = GAN","Both describe GANs"],a:1,
+w:"<b>Denoising steps = diffusion. KL + structured latent = VAE.</b> AE has no KL; GAN has no denoising chain."},
+
+// ---------- L11-13 ----------
+{g:5,t:"StandardScaler",s:"You fit StandardScaler on the <b>whole dataset</b> before splitting, then train. The problem is:",
+o:["Scaling is never needed","Test data statistics leak into training; scaler must be fit on train only, then transform test","The scaler changes the labels","Features become categorical","The model can no longer overfit"],a:1,
+w:"<b>Fit on train only.</b> Fitting on all data leaks test mean/std into training."},
+{g:5,t:"Stratified Split",s:"Only 5% of samples are positive. A plain random split might put almost no positives in the test set. The fix is:",
+o:["Shuffle harder","Stratified split, keeping class proportions in train and test","Duplicate the test set","Remove positive samples","Use a larger learning rate"],a:1,
+w:"<b>Stratify</b> preserves the 5% positive rate in both splits."},
+{g:5,t:"CrossEntropyLoss",s:"Your model ends with <b>Softmax</b>, then you pass the output to <b>nn.CrossEntropyLoss</b>. What is wrong?",
+o:["Nothing, CrossEntropyLoss requires probabilities","CrossEntropyLoss expects raw logits — it applies log-softmax internally, so your Softmax is double-applied","CrossEntropyLoss is only for regression","Softmax must come after the loss","The labels must be one-hot floats for CrossEntropyLoss in PyTorch"],a:1,
+w:"<b>CrossEntropyLoss takes logits.</b> Remove the final Softmax; keep it only for reading probabilities at inference."},
+{g:5,t:"BCELoss",s:"Which pairing is correct?",
+o:["nn.BCELoss takes raw logits; nn.BCEWithLogitsLoss takes probabilities","nn.BCELoss takes sigmoid probabilities; nn.BCEWithLogitsLoss takes raw logits","Both take raw logits","Both require a Softmax layer","BCELoss is for multi-class with 10 outputs"],a:1,
+w:"<b>BCE = probabilities (sigmoid first). BCEWithLogits = raw logits,</b> sigmoid built in and more stable."},
+{g:5,t:"train() / eval()",s:"During validation you call <b>torch.no_grad()</b> but forget <b>model.eval()</b>. The consequence is:",
+o:["Gradients still accumulate","Dropout and BatchNorm stay in training behaviour, so validation results are noisy / wrong","The model cannot run forward passes","Weights update during validation","no_grad alone switches off dropout"],a:1,
+w:"<b>no_grad ≠ eval.</b> eval() controls dropout/BatchNorm; no_grad only stops gradient tracking."},
+{g:5,t:"Training Loop",s:"You forget <b>optimizer.zero_grad()</b> in the training loop. What happens?",
+o:["Gradients are cleared automatically each step","Gradients accumulate across batches, so updates use stale summed gradients","The loss becomes NaN immediately","Only the bias updates","Backward pass is skipped"],a:1,
+w:"<b>PyTorch accumulates gradients by default.</b> Order: zero_grad → backward → step, every batch."}
+];
+
+var answered = {}, picked = {};
+var filter = -1;
+// Fixed shuffle of option order per question (same every load), so the
+// correct letter is spread across A-E instead of sitting in one slot.
+var ORDERS = QS.map(function(q, qi){
+  var seed = 1234567 + qi * 987654;
+  function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+  var idx = [0,1,2,3,4];
+  for (var i = 4; i > 0; i--){
+    var j = Math.floor(rnd() * (i + 1));
+    var t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+  }
+  return idx;
+});
+var main = document.getElementById("main");
+var filtersEl = document.getElementById("filters");
+var LETTERS = ["A","B","C","D","E"];
+
+function el(tag, cls, html){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+
+function renderFilters(){
+  filtersEl.innerHTML = "";
+  var names = ["All"].concat(GROUPS.map(function(g){ return g.split(" ")[0]; }));
+  names.forEach(function(name, i){
+    var b = el("button", "", name);
+    b.setAttribute("aria-pressed", (filter === i - 1) ? "true" : "false");
+    b.addEventListener("click", function(){ filter = i - 1; render(); });
+    filtersEl.appendChild(b);
+  });
+  var r = el("button", "reset", "Reset");
+  r.addEventListener("click", function(){ answered = {}; picked = {}; render(); });
+  filtersEl.appendChild(r);
+}
+
+function updateScore(){
+  var n = Object.keys(answered).length;
+  var c = 0;
+  for (var k in answered) if (answered[k]) c++;
+  document.getElementById("answered").textContent = n + "/" + QS.length;
+  document.getElementById("correct").textContent = c;
+}
+
+function render(){
+  renderFilters();
+  main.innerHTML = "";
+  var lastGroup = -1;
+  QS.forEach(function(q, qi){
+    if (filter !== -1 && q.g !== filter) return;
+    if (q.g !== lastGroup){
+      main.appendChild(el("h2", "group", GROUPS[q.g]));
+      lastGroup = q.g;
+    }
+    var card = el("section", "q");
+    var meta = el("div", "meta");
+    meta.appendChild(el("span", "no", "Q" + (qi + 1)));
+    meta.appendChild(el("span", "tag", q.t));
+    card.appendChild(meta);
+    card.appendChild(el("p", "stem", q.s));
+    var opts = el("div", "opts");
+    var why = el("div", "why");
+    ORDERS[qi].forEach(function(oi, pos){
+      var b = el("button", "opt");
+      b.appendChild(el("span", "letter", LETTERS[pos]));
+      b.appendChild(el("span", "", q.o[oi]));
+      if (qi in picked){
+        b.disabled = true;
+        if (oi === q.a) b.classList.add("correct");
+        else if (oi === picked[qi]) b.classList.add("wrong");
+        else b.classList.add("dim");
+      }
+      b.addEventListener("click", function(){
+        if (qi in picked) return;
+        picked[qi] = oi;
+        answered[qi] = (oi === q.a);
+        render();
+      });
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+    if (qi in picked){
+      var ok = picked[qi] === q.a;
+      why.innerHTML = "<span class='verdict " + (ok ? "ok" : "no") + "'>" +
+        (ok ? "Correct. " : "Wrong — answer is " + LETTERS[ORDERS[qi].indexOf(q.a)] + ". ") + "</span>" + q.w;
+      why.classList.add("show");
+    }
+    card.appendChild(why);
+    main.appendChild(card);
+  });
+  updateScore();
+}
+render();
+</script>
+</body>
+</html>
