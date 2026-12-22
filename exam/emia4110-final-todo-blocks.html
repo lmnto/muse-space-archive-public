@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>EMIA4110 Final TODO Blocks</title>
+<style>
+  :root{
+    --bg:#f4f4f2; --card:#ffffff; --ink:#16181d; --muted:#555b66;
+    --line:#d9dbe0; --accent:#0b5cad; --accent-bg:#e3eefb;
+    --given-bg:#eef0f3; --trap-bg:#fdecec; --trap-ink:#8f1d1d; --trap-line:#e5a3a3;
+    --ok-bg:#e6f4ea; --ok-ink:#14532d; --mark:#ffe58a; --mark-ink:#16181d;
+    --code-bg:#14171d; --code-ink:#e8eaf0;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101216; --card:#1a1d24; --ink:#f0f1f5; --muted:#a7adb9;
+      --line:#333845; --accent:#7db8f0; --accent-bg:#1d2f47;
+      --given-bg:#23272f; --trap-bg:#3a1f22; --trap-ink:#ffb4b4; --trap-line:#7a3a40;
+      --ok-bg:#1c3325; --ok-ink:#a7e8bd; --mark:#8a6d1a; --mark-ink:#fff3c4;
+      --code-bg:#0b0d11; --code-ink:#e8eaf0;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:17px; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:860px;margin:0 auto;padding:20px 16px 56px}
+  h1{font-size:30px;line-height:1.2;margin:4px 0 6px;font-weight:800;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:0 0 16px;font-size:16px}
+  .sub strong{color:var(--ink)}
+  nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}
+  nav a{
+    display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;
+    border:1.5px solid var(--accent);border-radius:999px;
+    color:var(--accent);background:var(--card);
+    font-weight:700;font-size:15px;text-decoration:none;
+  }
+  h2{font-size:25px;font-weight:800;margin:36px 0 4px;line-height:1.25}
+  h2 .pts{color:var(--accent)}
+  .part-note{margin:0 0 14px;color:var(--muted)}
+  .part-note strong{color:var(--ink)}
+  section.block{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 18px 16px;margin:0 0 18px;scroll-margin-top:14px;
+  }
+  .block h3{font-size:21px;font-weight:800;margin:0 0 2px;line-height:1.3}
+  .block h3 .todo{color:var(--accent)}
+  .where{margin:0 0 12px;color:var(--muted);font-size:15px}
+  .label{
+    display:inline-block;font-size:13px;font-weight:800;letter-spacing:.06em;
+    text-transform:uppercase;padding:2px 9px;border-radius:6px;margin:12px 0 6px;
+  }
+  .label.given{background:var(--given-bg);color:var(--ink)}
+  .label.write{background:var(--ok-bg);color:var(--ok-ink)}
+  .label.check{background:var(--accent-bg);color:var(--accent)}
+  ul{margin:4px 0 4px;padding-left:22px}
+  li{margin:3px 0}
+  li::marker{color:var(--accent);font-weight:700}
+  strong{font-weight:800}
+  mark{background:var(--mark);color:var(--mark-ink);padding:0 3px;border-radius:3px;font-weight:700}
+  code.inline{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.88em;background:var(--given-bg);padding:1px 5px;border-radius:5px;
+    overflow-wrap:anywhere;
+  }
+  .codewrap{position:relative;margin:6px 0 4px}
+  pre{
+    margin:0;background:var(--code-bg);color:var(--code-ink);
+    border-radius:10px;padding:14px 14px 14px;overflow-x:auto;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:14.5px;line-height:1.6;
+  }
+  pre .kw{color:#ff9ecb;font-weight:700}
+  pre .num{color:#ffc46b}
+  pre .fn{color:#8fd3ff}
+  pre .cm{color:#9aa3b2;font-style:italic}
+  pre .self{color:#b5e48c}
+  .copy{
+    position:absolute;top:8px;right:8px;min-height:36px;min-width:64px;
+    border:1px solid #454c5c;border-radius:8px;background:#232833;color:#e8eaf0;
+    font:700 13px/1 inherit;cursor:pointer;padding:6px 10px;
+  }
+  .trap{
+    background:var(--trap-bg);border:1.5px solid var(--trap-line);
+    border-radius:10px;padding:10px 14px;margin:12px 0 2px;color:var(--trap-ink);
+  }
+  .trap strong{color:var(--trap-ink)}
+  .trap ul{margin:2px 0}
+  .trap li::marker{color:var(--trap-ink)}
+  .shape{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;font-weight:700}
+  @media (max-width:560px){
+    body{font-size:16.5px}
+    main{padding:16px 12px 48px}
+    h1{font-size:26px}
+    h2{font-size:22px}
+    section.block{padding:15px 13px 13px}
+    pre{font-size:12px;padding:12px 10px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>EMIA4110 Final — TODO blocks</h1>
+  <p class="sub">Part IV Programming, <strong>30 pts</strong> = <strong>UNet 18</strong> + <strong>GAN 12</strong>. Every block below is filled in.</p>
+
+  <nav aria-label="TODO blocks">
+    <a href="#unet-1">UNet TODO-1</a>
+    <a href="#unet-2">UNet TODO-2</a>
+    <a href="#unet-3">UNet TODO-3</a>
+    <a href="#gan-1">GAN TODO-1</a>
+    <a href="#gan-21">GAN 2.1</a>
+    <a href="#gan-22">GAN 2.2</a>
+    <a href="#gan-23">GAN 2.3</a>
+    <a href="#gan-24">GAN 2.4</a>
+    <a href="#gan-25">GAN 2.5</a>
+  </nav>
+
+  <h2>1. UNet <span class="pts">— 18 pts</span></h2>
+  <p class="part-note">
+    <strong>Task:</strong> segmentation. In <span class="shape">(B, 3, 128, 128)</span>,
+    out <span class="shape">(B, num_classes, 128, 128)</span>. Test: <code class="inline">num_classes=5</code>,
+    in <span class="shape">(2, 3, 128, 128)</span> → out <span class="shape">(2, 5, 128, 128)</span>.
+  </p>
+
+  <section class="block" id="unet-1">
+    <h3><span class="todo">TODO-1</span> · PixelShuffleUpscale.forward</h3>
+    <p class="where">Lines 13–24. Upsample ×2: height and width double.</p>
+
+    <span class="label given">Given</span>
+    <ul>
+      <li><code class="inline">__init__</code> already written: <code class="inline">self.conv</code> = 1×1 conv, <strong>in → out × r²</strong> channels.</li>
+      <li><code class="inline">r = upscale_factor = 2</code>, so conv makes <strong>out × 4</strong> channels.</li>
+      <li>Exam comments give the 3 reshape steps. Follow them in order.</li>
+    </ul>
+
+    <span class="label write">You write</span>
+    <div class="codewrap"><button class="copy" type="button">Copy</button><pre><code>def forward(self, x):
+    x = self.conv(x)      # expand channels
+    B, C, H, W = x.shape  # C = out * r * r
+    r = self.upscale_factor
+    c_out = C // (r * r)
+    # [B,C,H,W] -&gt; [B,r,r,c_out,H,W]
+    x = x.view(B, r, r, c_out, H, W)
+    # -&gt; [B, c_out, H, r, W, r]
+    x = x.permute(0, 3, 4, 1, 5, 2)
+    # -&gt; [B, c_out, H*r, W*r]
+    x = x.reshape(B, c_out, H * r, W * r)
+    return x</code></pre></div>
+
+    <span class="label check">Check the shape</span>
+    <ul>
+      <li>Example <code class="inline">PixelShuffleUpscale(1024, 512)</code>, in <span class="shape">(B, 1024, 8, 8)</span>:</li>
+      <li>conv → <span class="shape">(B, 2048, 8, 8)</span> because 512 × 4 = 2048.</li>
+      <li>shuffle → <span class="shape">(B, 512, 16, 16)</span>. Channels down, size up. ✓</li>
+      <li>Every <strong>4 channels</strong> become one <strong>2×2 pixel block</strong>. Nothing is interpolated.</li>
+    </ul>
+
+    <div class="trap"><strong>Trap</strong>
+      <ul>
+        <li>Last step is <mark>reshape</mark>, not <code class="inline">view</code> — after <code class="inline">permute</code> the tensor is not contiguous, <code class="inline">view</code> errors.</li>
+        <li><code class="inline">out_channels</code> is <strong>not stored</strong> in the given <code class="inline">__init__</code>. Derive it: <code class="inline">C // (r*r)</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="unet-2">
+    <h3><span class="todo">TODO-2</span> · UNet.__init__</h3>
+    <p class="where">Lines 30–42. Declare every layer. Numbers come straight from the config table.</p>
+
+    <span class="label given">Given — the config</span>
+    <ul>
+      <li>Encoder: <strong>3→64, 64→128, 128→256, 256→512</strong>, each block = 2 convs + ReLU after each.</li>
+      <li>Bottleneck: <strong>512→1024</strong>, no pooling.</li>
+      <li>Decoder up: <strong>1024→512, 512→256, 256→128, 128→64</strong> (PixelShuffle).</li>
+      <li>Decoder conv in = up channels <strong>+ skip channels</strong>: 1024, 512, 256, 128.</li>
+      <li>All convs <strong>kernel 3, padding 1</strong> (size unchanged). Pool <strong>kernel 2, stride 2</strong> (size ÷2).</li>
+      <li>Final: <strong>64 → num_classes, kernel 1</strong>.</li>
+    </ul>
+
+    <span class="label write">You write</span>
+    <div class="codewrap"><button class="copy" type="button">Copy</button><pre><code>def __init__(self, num_classes):
+    super(UNet, self).__init__()
+
+    def block(c_in, c_out):
+        return nn.Sequential(
+            nn.Conv2d(c_in, c_out, 3,
+                      padding=1),
+            nn.ReLU(),
+            nn.Conv2d(c_out, c_out, 3,
+                      padding=1),
+            nn.ReLU())
+
+    self.pool = nn.MaxPool2d(2, stride=2)
+
+    # Encoder
+    self.enc1 = block(3, 64)
+    self.enc2 = block(64, 128)
+    self.enc3 = block(128, 256)
+    self.enc4 = block(256, 512)
+
+    # Bottleneck (no max pooling)
+    self.bottleneck = block(512, 1024)
+
+    # Decoder upsampling
+    self.up1 = PixelShuffleUpscale(
+        1024, 512)
+    self.up2 = PixelShuffleUpscale(512, 256)
+    self.up3 = PixelShuffleUpscale(256, 128)
+    self.up4 = PixelShuffleUpscale(128, 64)
+
+    # Decoder convs (after concat)
+    self.dec1 = block(1024, 512)
+    self.dec2 = block(512, 256)
+    self.dec3 = block(256, 128)
+    self.dec4 = block(128, 64)
+
+    # Final convolution
+    self.final = nn.Conv2d(
+        64, num_classes, 1)</code></pre></div>
+
+    <span class="label check">Why dec1 takes 1024 in</span>
+    <ul>
+      <li><code class="inline">up1</code> outputs <strong>512</strong> channels. Skip from enc4 is <strong>512</strong>.</li>
+      <li>Concat → 512 + 512 = <strong>1024</strong> in, conv back down to <strong>512</strong> out.</li>
+      <li>Same pattern every level: <strong>dec in = 2 × dec out</strong>.</li>
+    </ul>
+
+    <div class="trap"><strong>Trap</strong>
+      <ul>
+        <li><code class="inline">Conv2d</code> order is <mark>in, out</mark>, kernel, padding. Not out, in.</li>
+        <li>Config writes <code class="inline">num_class</code>, skeleton writes <code class="inline">num_classes</code>. Use the skeleton name.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="unet-3">
+    <h3><span class="todo">TODO-3</span> · UNet.forward</h3>
+    <p class="where">Lines 44–56. Run encoder, save skips, run decoder, concat skips back.</p>
+
+    <span class="label given">Given</span>
+    <ul>
+      <li>Layer names are yours from TODO-2. Forward must use the <strong>same names</strong>.</li>
+      <li><code class="inline">torch.cat([a, b], dim=1)</code> joins on the <strong>channel</strong> dim. H, W must already match.</li>
+    </ul>
+
+    <span class="label write">You write</span>
+    <div class="codewrap"><button class="copy" type="button">Copy</button><pre><code>def forward(self, x):
+    # Encoder: save skip BEFORE pooling
+    s1 = self.enc1(x)          # 64,  128x128
+    x = self.pool(s1)          # 64,  64x64
+    s2 = self.enc2(x)          # 128, 64x64
+    x = self.pool(s2)          # 128, 32x32
+    s3 = self.enc3(x)          # 256, 32x32
+    x = self.pool(s3)          # 256, 16x16
+    s4 = self.enc4(x)          # 512, 16x16
+    x = self.pool(s4)          # 512, 8x8
+
+    # Bottleneck
+    x = self.bottleneck(x)     # 1024, 8x8
+
+    # Decoder: up, concat skip, conv
+    x = self.up1(x)            # 512, 16x16
+    x = torch.cat([x, s4], dim=1)   # 1024
+    x = self.dec1(x)           # 512, 16x16
+
+    x = self.up2(x)            # 256, 32x32
+    x = torch.cat([x, s3], dim=1)   # 512
+    x = self.dec2(x)           # 256, 32x32
+
+    x = self.up3(x)            # 128, 64x64
+    x = torch.cat([x, s2], dim=1)   # 256
+    x = self.dec3(x)           # 128, 64x64
+
+    x = self.up4(x)            # 64, 128x128
+    x = torch.cat([x, s1], dim=1)   # 128
+    x = self.dec4(x)           # 64, 128x128
+
+    output = self.final(x)     # num_classes
+    return output</code></pre></div>
+
+    <span class="label check">Check the shape</span>
+    <ul>
+      <li>Size: 128 → 64 → 32 → 16 → <strong>8</strong> → 16 → 32 → 64 → <strong>128</strong>. Back to input size. ✓</li>
+      <li>Skip pairing is <strong>reverse order</strong>: up1↔s4, up2↔s3, up3↔s2, up4↔s1.</li>
+      <li>At each concat, H×W of up output = H×W of skip. That is how you know the pairing is right.</li>
+    </ul>
+
+    <div class="trap"><strong>Trap — the one the config does not say</strong>
+      <ul>
+        <li>Skip = <mark>pre-pool</mark> output (<code class="inline">s1 = enc1(x)</code>), <strong>not</strong> the pooled tensor.</li>
+        <li>Post-pool skip is half the size → <code class="inline">cat</code> shape error.</li>
+      </ul>
+    </div>
+  </section>
+
+  <h2>2. GAN <span class="pts">— 12 pts</span></h2>
+  <p class="part-note">
+    <strong>Task:</strong> generate MNIST digits from noise. <strong>Generator</strong> and
+    <strong>Discriminator</strong> are fully given — you only write the <strong>hinge loss</strong>
+    and the <strong>alternating training</strong> lines. Adam lr <code class="inline">2e-4</code>,
+    epochs 50, batch 128, noise_dim 100 are given in <code class="inline">main</code>.
+  </p>
+
+  <section class="block" id="gan-1">
+    <h3><span class="todo">TODO-1</span> · Hinge loss functions</h3>
+    <p class="where">Lines 18–27, inside train_gan.</p>
+
+    <span class="label given">Given — the formulas</span>
+    <ul>
+      <li>Real loss = <strong>max(0, 1 − D(x))</strong>. Push real score up to at least 1.</li>
+      <li>Fake loss = <strong>max(0, 1 + D(G(z)))</strong>. Push fake score down to at most −1.</li>
+      <li>Generator loss = <strong>−D(G(z))</strong>. Push fake score as high as possible.</li>
+      <li><code class="inline">max(0, ·)</code> in PyTorch is <code class="inline">torch.relu(·)</code>.</li>
+      <li>Discriminator ends in <code class="inline">Linear(256, 1)</code>, <strong>no sigmoid</strong> — scores are raw, can be any number.</li>
+    </ul>
+
+    <span class="label write">You write</span>
+    <div class="codewrap"><button class="copy" type="button">Copy</button><pre><code>def d_loss_fn(real_scores, fake_scores):
+    real_loss = torch.relu(
+        1 - real_scores).mean()
+    fake_loss = torch.relu(
+        1 + fake_scores).mean()
+    return real_loss + fake_loss
+
+def g_loss_fn(fake_scores):
+    return -fake_scores.mean()</code></pre></div>
+
+    <span class="label check">Check the signs</span>
+    <ul>
+      <li>D(x) = 2 (real, confident) → real loss = relu(1−2) = <strong>0</strong>. Margin met, no penalty.</li>
+      <li>D(G(z)) = 2 (fake scored as real) → fake loss = relu(1+2) = <strong>3</strong>. Big penalty. ✓</li>
+      <li>Generator: fake score up → −score down → loss down. ✓</li>
+    </ul>
+
+    <div class="trap"><strong>Trap</strong>
+      <ul>
+        <li>Fake loss is <mark>1 + fake</mark>, real loss is <mark>1 − real</mark>. Swapping the sign is the classic error.</li>
+        <li>No sigmoid, no BCE. Hinge works on the <strong>raw score</strong>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="gan-21">
+    <h3><span class="todo">TODO-2.1</span> · Freeze G, unfreeze D</h3>
+    <p class="where">Lines 48–51. Start of the Discriminator step. zero_grad / backward / step are already given.</p>
+
+    <span class="label given">Given</span>
+    <ul>
+      <li>This step trains <strong>only the Discriminator</strong>. Generator must not change.</li>
+      <li>Freeze = <code class="inline">requires_grad = False</code> on every parameter.</li>
+    </ul>
+
+    <span class="label write">You write</span>
+    <div class="codewrap"><button class="copy" type="button">Copy</button><pre><code>for p in generator.parameters():
+    p.requires_grad = False
+for p in discriminator.parameters():
+    p.requires_grad = True</code></pre></div>
+  </section>
+
+  <section class="block" id="gan-22">
+    <h3><span class="todo">TODO-2.2</span> · Train D with real images</h3>
+    <p class="where">Lines 55–58. real_images already moved to device.</p>
+
+    <span class="label write">You write</span>
+    <div class="codewrap"><button class="copy" type="button">Copy</button><pre><code>real_scores = discriminator(real_images)</code></pre></div>
+
+    <span class="label check">Check</span>
+    <ul>
+      <li>In <span class="shape">(batch, 1, 28, 28)</span> → D flattens to 784 → out <span class="shape">(batch, 1)</span>.</li>
+      <li>One raw score per image. High = looks real.</li>
+    </ul>
+  </section>
+
+  <section class="block" id="gan-23">
+    <h3><span class="todo">TODO-2.3</span> · Train D with fake images</h3>
+    <p class="where">Lines 60–66. Noise line and the no_grad block are given; you fill the two None lines.</p>
+
+    <span class="label given">Given</span>
+    <ul>
+      <li><code class="inline">noise = torch.randn(batch_size, noise_dim)</code> — shape <span class="shape">(batch, 100)</span>.</li>
+      <li><code class="inline">with torch.no_grad():</code> wraps the generator call.</li>
+    </ul>
+
+    <span class="label write">You write</span>
+    <div class="codewrap"><button class="copy" type="button">Copy</button><pre><code>noise = torch.randn(
+    batch_size, noise_dim).to(device)
+with torch.no_grad():
+    fake_images = generator(noise)
+fake_scores = discriminator(fake_images)</code></pre></div>
+
+    <span class="label check">Why no_grad here</span>
+    <ul>
+      <li>This step trains <strong>D only</strong>. Fake images are just input data for D.</li>
+      <li><code class="inline">no_grad</code> stops gradients flowing into G, saves memory.</li>
+      <li>Then given code: <code class="inline">d_loss → backward → d_optimizer.step()</code>.</li>
+    </ul>
+
+    <div class="trap"><strong>Trap — bug in the given code</strong>
+      <ul>
+        <li><code class="inline">noise_dim</code> is used but <mark>never defined</mark> in train_gan.</li>
+        <li>Add <code class="inline">noise_dim = 100</code> at the top of train_gan (Generator default is 100).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="gan-24">
+    <h3><span class="todo">TODO-2.4</span> · Freeze D, unfreeze G</h3>
+    <p class="where">Lines 73–76. Start of the Generator step. Exact opposite of 2.1.</p>
+
+    <span class="label write">You write</span>
+    <div class="codewrap"><button class="copy" type="button">Copy</button><pre><code>for p in discriminator.parameters():
+    p.requires_grad = False
+for p in generator.parameters():
+    p.requires_grad = True</code></pre></div>
+
+    <span class="label check">Check</span>
+    <ul>
+      <li>Frozen D still <strong>passes gradient through</strong> to G. It just does not update its own weights.</li>
+      <li>That gradient-through-D is exactly how G learns.</li>
+    </ul>
+  </section>
+
+  <section class="block" id="gan-25">
+    <h3><span class="todo">TODO-2.5</span> · Generate fake images, score them</h3>
+    <p class="where">Lines 80–85. Noise line given; you fill the two None lines.</p>
+
+    <span class="label write">You write</span>
+    <div class="codewrap"><button class="copy" type="button">Copy</button><pre><code>noise = torch.randn(
+    batch_size, noise_dim).to(device)
+fake_images = generator(noise)
+g_scores = discriminator(fake_images)</code></pre></div>
+
+    <span class="label check">Check</span>
+    <ul>
+      <li>Noise <span class="shape">(batch, 100)</span> → G → <span class="shape">(batch, 1, 28, 28)</span> → D → <span class="shape">(batch, 1)</span>.</li>
+      <li>Then given code: <code class="inline">g_loss = −g_scores.mean() → backward → g_optimizer.step()</code>.</li>
+    </ul>
+
+    <div class="trap"><strong>Trap</strong>
+      <ul>
+        <li><mark>No no_grad here.</mark> Opposite of 2.3 — gradient must flow D → fake image → G, or G learns nothing.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+// Lightweight Python highlighting for the code blocks.
+(function () {
+  var KW = /\b(def|return|for|in|with|class|import|from|None|True|False|if|else)\b/g;
+  var FN = /\b(nn|torch|super|PixelShuffleUpscale|MaxPool2d|Conv2d|Sequential|ReLU|generator|discriminator)\b/g;
+  var NUM = /\b(\d+(?:\.\d+)?(?:e-?\d+)?)\b/g;
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  document.querySelectorAll('pre code').forEach(function (el) {
+    var lines = el.textContent.split('\n').map(function (line) {
+      var hash = line.indexOf('#');
+      var code = hash === -1 ? line : line.slice(0, hash);
+      var comment = hash === -1 ? '' : line.slice(hash);
+      var html = esc(code)
+        .replace(/\bself\b/g, 'SELF')
+        .replace(KW, '<span class="kw">$1</span>')
+        .replace(FN, '<span class="fn">$1</span>')
+        .replace(NUM, '<span class="num">$1</span>')
+        .replace(/SELF/g, '<span class="self">self</span>');
+      if (comment) html += '<span class="cm">' + esc(comment) + '</span>';
+      return html;
+    });
+    el.innerHTML = lines.join('\n');
+  });
+
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var code = btn.parentElement.querySelector('code').textContent;
+      function done() {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done, done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+        done();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
