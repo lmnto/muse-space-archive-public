@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>HUMA1210 Learn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f3ec; --surface:#fffdf8; --surface2:#efe8da; --ink:#1c1917; --muted:#5c554b; --line:#ddd2bf;
+  --accent:#b3352b; --accent-ink:#fff; --accent-soft:#fbeae8; --gold:#8a6d1b; --gold-soft:#f5ecd0;
+  --chip:#fffdf8; --shadow:0 1px 3px rgba(28,25,23,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#161311; --surface:#211d1a; --surface2:#2a2521; --ink:#f2ece3; --muted:#b8ad9e; --line:#3d362f; --accent:#e05a4f; --accent-soft:#3a2320; --gold:#d9b64a; --gold-soft:#332c18; --chip:#211d1a; --shadow:0 1px 3px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button{min-height:44px;cursor:pointer}
+h1,h2,h3{font-family:"IBM Plex Serif",Georgia,serif;line-height:1.15;margin:0}
+a{color:var(--accent)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 64px}
+
+/* Tabs */
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--ink);padding:12px 0 0}
+.tabs-inner{max-width:1060px;margin:0 auto;padding:0 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.tab{border:1.5px solid var(--ink);border-bottom:none;border-radius:10px 10px 0 0;background:var(--surface2);color:var(--ink);padding:10px 18px;font-weight:700;font-size:15px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.tab small{display:block;font-weight:500;font-size:11px;opacity:.75;letter-spacing:.02em}
+.exam-line{max-width:1060px;margin:0 auto;padding:8px 16px 0;font-size:13px;color:var(--muted)}
+.exam-line strong{color:var(--ink)}
+
+/* Filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px}
+.chip{border:1.5px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:600;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.search{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:16px;min-height:48px}
+.search:focus{outline:2px solid var(--accent);outline-offset:1px}
+.count{font-size:13px;color:var(--muted);margin:10px 0 0;font-family:"IBM Plex Mono",monospace}
+
+/* Films */
+.era-label{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:26px 0 10px;display:flex;align-items:center;gap:10px}
+.era-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.film-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.film{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:6px;box-shadow:var(--shadow);padding:18px;text-align:left;width:100%;color:var(--ink)}
+.film:hover{border-top-color:var(--accent)}
+.film .yr{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted)}
+.film h3{font-size:21px;margin:4px 0 2px}
+.film .zh{font-size:14px;color:var(--muted);margin-bottom:8px}
+.film p{margin:0;font-size:14.5px;color:var(--muted)}
+.film-detail{grid-column:1/-1;background:var(--surface);border:1.5px solid var(--ink);border-radius:6px;padding:20px;box-shadow:var(--shadow)}
+.film-detail h3{font-size:24px;margin-bottom:4px}
+.film-detail .meta{font-size:13px;color:var(--muted);font-family:"IBM Plex Mono",monospace;margin-bottom:12px}
+.film-detail p{font-size:15.5px;max-width:68ch}
+.detail-h{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-family:"IBM Plex Mono",monospace;color:var(--accent);margin:16px 0 8px}
+.term-chips{display:flex;flex-wrap:wrap;gap:8px}
+.term-chip{border:1.5px solid var(--accent);color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;min-height:38px}
+.close-btn{float:right;border:1.5px solid var(--line);background:var(--surface2);border-radius:8px;padding:8px 14px;font-weight:700;color:var(--ink)}
+
+/* Terms */
+.term-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:14px}
+.term{background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:8px}
+.term .num{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+.term h3{font-size:19px}
+.term .author{font-size:13px;color:var(--gold);font-weight:700}
+.term .meaning{font-size:14.5px}
+.term .example{font-size:14px;background:var(--surface2);border-radius:6px;padding:10px 12px}
+.term .example strong{color:var(--accent)}
+.term .full{display:none;font-size:14px;border-top:1px dashed var(--line);padding-top:10px;white-space:pre-line}
+.term.open .full{display:block}
+.reveal-btn{margin-top:auto;align-self:flex-start;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;padding:9px 16px;font-weight:700;font-size:14px}
+.group-tag{align-self:flex-start;font-size:11px;font-family:"IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;background:var(--gold-soft);color:var(--gold);padding:3px 8px;border-radius:4px;font-weight:700}
+
+/* Test mode */
+.test-card{max-width:680px;margin:22px auto 0;background:var(--surface);border:1.5px solid var(--ink);border-radius:8px;box-shadow:var(--shadow);padding:28px 22px;text-align:center}
+.test-card .qnum{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted)}
+.test-card h2{font-size:30px;margin:10px 0 6px}
+.test-card .hint{color:var(--muted);font-size:14px}
+.test-answer{text-align:left;background:var(--surface2);border-radius:8px;padding:16px;margin:18px 0;font-size:15px}
+.test-answer p{margin:0 0 8px}
+.test-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.btn{border-radius:8px;padding:11px 20px;font-weight:700;border:1.5px solid var(--ink)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-ghost{background:var(--surface);color:var(--ink)}
+.btn-know{background:#2e7d46;border-color:#2e7d46;color:#fff}
+@media (prefers-color-scheme: dark){.btn-know{background:#3a9a5c;border-color:#3a9a5c}}
+.progress{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;margin:14px auto 0;max-width:680px;border:1px solid var(--line)}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.progress-label{text-align:center;font-size:13px;color:var(--muted);margin-top:8px;font-family:"IBM Plex Mono",monospace}
+[hidden]{display:none !important}
+.empty{padding:32px 16px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:8px;margin-top:14px}
+@media (max-width:560px){ .film-grid,.term-grid{grid-template-columns:1fr} .test-card h2{font-size:25px} .tab{padding:10px 13px;font-size:14px} }
+@media (prefers-reduced-motion: reduce){ *{transition:none !important;scroll-behavior:auto !important} }
+</style>
+</head>
+<body>
+
+<nav class="tabs" aria-label="Study sections">
+  <div class="tabs-inner" role="tablist">
+    <button class="tab" role="tab" id="tab-films" aria-selected="true" data-view="films">Films<small>Start here — 12 films by era</small></button>
+    <button class="tab" role="tab" id="tab-terms" aria-selected="false" data-view="terms">Keywords<small>50 terms, explained</small></button>
+    <button class="tab" role="tab" id="tab-test" aria-selected="false" data-view="test">Test yourself<small>Flashcards, one term at a time</small></button>
+  </div>
+  <p class="exam-line">Final: <strong>Sat 12 Dec, 16:30–19:30, LTL CYT Bldg 354</strong> · Part 1 — explain <strong>6 terms from 20</strong>, 5 marks each, <strong>150 words max</strong>: meaning + one film example.</p>
+</nav>
+
+<main class="wrap">
+
+  <!-- FILMS VIEW -->
+  <section id="view-films" role="tabpanel" aria-labelledby="tab-films">
+    <div class="filters" id="eraFilters" aria-label="Filter films by era"></div>
+    <div id="filmList"></div>
+    <p class="count" id="filmCount"></p>
+  </section>
+
+  <!-- TERMS VIEW -->
+  <section id="view-terms" role="tabpanel" aria-labelledby="tab-terms" hidden>
+    <div style="margin-top:18px"><input class="search" id="termSearch" type="search" placeholder="Search a term, author or film — e.g. Mulvey, cyborg, Goddess…" aria-label="Search terms"></div>
+    <div class="filters" id="groupFilters" aria-label="Filter terms by topic"></div>
+    <p class="count" id="termCount"></p>
+    <div class="term-grid" id="termGrid"></div>
+    <div class="empty" id="termEmpty" hidden>No term matches. Clear the search or pick another topic.</div>
+  </section>
+
+  <!-- TEST VIEW -->
+  <section id="view-test" role="tabpanel" aria-labelledby="tab-test" hidden>
+    <div class="progress" aria-hidden="true"><i id="progBar"></i></div>
+    <p class="progress-label" id="progLabel"></p>
+    <div class="test-card" id="testCard"></div>
+    <div class="test-row">
+      <button class="btn btn-ghost" id="shuffleBtn">Shuffle deck</button>
+      <button class="btn btn-ghost" id="restartBtn">Restart</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+var FILMS = [
+ {id:"chinesewomen", title:"Chinese Women: The Great Step Forward", zh:"", year:"2001", era:"Course Introduction", about:"A documentary survey of Chinese women from Confucius to Mao, screened in week 1 to open the course.", learn:"Sets up the whole course: women on screen against women in history, and the funü / guojia / jiating frame — woman, state, family — that every later week returns to.", terms:["Funü, guojia, jiating","Visuality","Women and nation"]},
+ {id:"goddess", title:"The Goddess", zh:"神女", year:"1934", director:"Wu Yonggang", era:"1930s Shanghai", about:"A Shanghai prostitute works at night to raise her son and pay for his schooling, while a gambler exploits her and respectable society shames her.", learn:"The course's starting point for the male gaze, surveillance of the female body, and left-wing cinema's social critique of the city.", terms:["Male gaze","Prostitution and urban imagination","Surveillance of female sexualities","Left-wing cinema","Visuality"]},
+ {id:"newwomen", title:"New Women", zh:"新女性", year:"1935", director:"Cai Chusheng", era:"1930s Shanghai", about:"Wei Ming, an educated, modern woman writer, is hounded by a predatory school principal, tabloid scandal and poverty, and dies — based on the suicide of actress Ai Xia.", learn:"Where modern girl vs new woman, the Nora figure, and the hard / soft film debate all meet. The film itself became part of the scandal it criticises.", terms:["Modern girl","New woman","Nora","Hard and soft films","Visual pleasure","Scopophilia","Fetishism"]},
+ {id:"princess", title:"Princess Iron Fan", zh:"鐵扇公主", year:"1941", director:"Wan brothers", era:"Wartime & Animation", about:"China's first feature-length animation, by the Wan brothers. Monkey and his companions must borrow the Iron Fan to cross the Flaming Mountains, made under wartime conditions in occupied Shanghai.", learn:"Rotoscoping and plasmaticness in practice, Disney technique turned to a Chinese story, and animation as wartime national resistance.", terms:["Rotoscoping","Plasmaticness","Women and nation","Wartime nationalism"]},
+ {id:"spring", title:"Spring in a Small Town", zh:"小城之春", year:"1948", director:"Fei Mu", era:"Postwar", about:"In a ruined small town, a wife cares for her sick husband; her former lover, now a doctor, visits, and restrained desire builds in long takes and voice-over.", learn:"The key film for the female voice: her voice-over tells the story, but it stays tied to her confined body and the damaged house.", terms:["Female voice","Voice-over","Diegesis","Close-up"]},
+ {id:"flowers", title:"Five Golden Flowers", zh:"五朵金花", year:"1959", director:"Wang Jiayi", era:"Socialist Era", about:"A Bai youth, A Peng, searches Dali for the girl he met at a festival — but there are five girls all named Golden Flower, in a musical tour of minority Yunnan.", learn:"The ethnic girl as exotic, singing spectacle for the Han gaze, inside socialist realism and a road-movie structure.", terms:["Ethnic girl","Socialist realism","Road movie"]},
+ {id:"spark", title:"Spark of Life", zh:"", year:"1962", director:"Dong Fang", era:"Socialist Era", about:"The story world of the female tractor driver: Liang Jun, the real first female tractor driver in the Northeast, becomes the model of the new socialist woman at the wheel of the iconic machine.", learn:"Socialist modernity made visible: woman + tractor breaks the male / female and human / machine binaries. Liang Jun later appeared on the 1962 one-yuan banknote.", terms:["Female tractor driver","Socialist modernity","Cyborg","State feminism","Maternal figure","Agency","Fetishism"]},
+ {id:"red", title:"Red Detachment of Women", zh:"紅色娘子軍", year:"1971", director:"Fu Jie and Pan Wenzhan", era:"Socialist Era", about:"Wu Qinghua escapes a tyrant landlord and joins the women's detachment of the Red Army, in the version canonised as a Cultural Revolution model work.", learn:"Tests the gender-erasure argument: women soldiers are desexualised and masculinised — yet Roberts argues the ballet keeps femininity visible, so the reading is contested.", terms:["Gender erasure and desexualisation","Model works","Action heroine"]},
+ {id:"wdh", title:"Woman, Demon, Human", zh:"人·鬼·情", year:"1987", director:"Huang Shuqin", era:"Women Directors", about:"Huang Shuqin directs the story of Zhong Kui actress Qiu Yun: a woman who plays a male demon-exorcist on stage and is treated as neither fully woman nor man off it.", learn:"Counter cinema from inside: a woman director, a female gaze, and a spectral journey between human, woman and ghost.", terms:["Counter cinema","Invisible women","Female gaze","Spectral journey"]},
+ {id:"ermo", title:"Ermo", zh:"二嫫", year:"1994", director:"Zhou Xiaowen", era:"Migration & Independent", about:"A rural woman works obsessively — selling noodles, doing odd jobs — to buy a television bigger than her neighbour's, while her husband is disabled and a truck driver courts her.", learn:"Migration and desire read through everyday technology: the TV is the object of competition, status and the economy of impotence.", terms:["Female migrant worker","Economy of impotence","Travel metaphor"]},
+ {id:"fish", title:"Fish and Elephant", zh:"今年夏天", year:"2001", director:"Li Yu", era:"Migration & Independent", about:"Li Yu's feature about a lesbian zookeeper and her girlfriend, pressured by her mother to marry, shot with non-professional actors in a near-documentary style.", learn:"Often cited as mainland China's first lesbian feature: queering the screen from outside the state studio system.", terms:["Queering and lesbian on screen","Underground film"]},
+ {id:"bingai", title:"Bingai", zh:"秉愛", year:"2007", director:"Feng Yan", era:"Migration & Independent", about:"Feng Yan's documentary follows Zhang Bingai, a Three Gorges farmer who refuses to move for years as the dam resettlement takes her land and home.", learn:"Displacement as lived experience: one woman's stubborn voice against a state megaproject — exile and migration without leaving home.", terms:["Underground film","Exile, nomad, migrant","Displacement and citizenship"]}
+];
+
+var TERMS = [
+ {n:1,t:"Male gaze",a:"Mulvey",g:"1930s & Gaze",m:"The camera and narrative treat woman as an image to be looked at by a presumed male viewer. Woman is spectacle; man carries the look and the action.",f:"The Goddess",x:"The prostitute is framed for the street's and the audience's looking, while she has almost no look of her own.",full:"Laura Mulvey, 1975. Classical cinema is built for a male looker. The camera lines up with the male character, and the woman on screen is shown as an object to be looked at, not as a person who looks back. Her body is put on display while the story moves through the man. Example: The Goddess. The camera lingers on Ruan Lingyu as a prostitute on the street, so the audience watches her the way the men in the film do, even while the story asks us to pity her as a mother."},
+ {n:2,t:"Visual pleasure",a:"Mulvey",g:"1930s & Gaze",m:"Cinema's pleasure in looking — voyeurism and identification with the hero — built into classical Hollywood form. Mulvey calls for analysing and disrupting it.",f:"New Women",x:"The film both offers Wei Ming as spectacle and exposes the looking that destroys her.",full:"Mulvey. The pleasure of looking at a film comes in two ways. Scopophilia is pleasure in watching another person as an object. Narcissistic identification is pleasure in recognising yourself in the hero on screen. Both are organised around the male viewer in classical cinema. Example: New Women. The audience watches Wei Ming suffer as a spectacle, and at the same time is asked to identify with her as a wronged woman, so looking itself becomes the pleasure and the problem of the film."},
+ {n:3,t:"Funü, guojia, jiating",a:"Barlow",g:"1930s & Gaze",m:"Woman (funü), state (guojia) and family (jiating): in Chinese feminism the category 'woman' was produced through state and family discourse, not outside them.",f:"Course intro — frame for all films",x:"Use it to argue that every heroine in the course is defined against family duty and national duty at once.",full:"Tani Barlow. Woman, state, family. In modern China the idea of woman was built together with the idea of the state and the family, so a change in one changes the others. Women were used as a sign of whether China was modern or backward. Example: the course intro film, Chinese Women: The Great Step Forward. It traces Chinese women from Confucius to Mao to show how each new state remade what a woman should be."},
+ {n:4,t:"Modern girl",a:"Stevens / Silverberg line of scholarship",g:"1930s & Gaze",m:"The fashionable, urban, consumer young woman of the 1920s–30s — bobbed hair, qipao with modern cut, dance halls — read as both modernity's promise and its threat.",f:"New Women",x:"Wei Ming's modern dress, writing career and independence mark her as modern — and make her a target.",full:"Sarah E. Stevens. The fashionable young urban woman of 1930s Shanghai: bobbed hair, make up, high heels, a job, and a public life. She was admired as a sign of modernity and attacked as a sign of moral decay, often in the same film. Example: New Women. Wei Ming dresses and lives as a modern city woman, and the men around her treat that modernity as proof she is available and unrespectable."},
+ {n:5,t:"New woman",a:"Stevens",g:"1930s & Gaze",m:"The educated, independent woman who seeks work, free love and a life outside the family — the Nora figure. Distinct from the merely fashionable modern girl: she has ideas and a vocation.",f:"New Women",x:"Wei Ming is a new woman — teacher and author — not just a modern girl, which is why her fall is a social critique, not gossip.",full:"Stevens. The educated, independent woman who works, reads and refuses the old family role. Her model is Nora in Ibsen's A Doll's House, who walks out of her marriage. The new woman claims the right to choose her own life. Example: New Women. Wei Ming is a writer and teacher who supports herself, and the film shows how the press, her boss and her lover close every door on her independence."},
+ {n:6,t:"Left-wing cinema",a:"Pang Laikwan",g:"1930s & Gaze",m:"1930s Shanghai films that turned commercial cinema toward social critique: prostitution, unemployment, class inequality, under national-crisis pressure.",f:"The Goddess",x:"A star vehicle on the surface; underneath, an indictment of the society that uses the prostitute then condemns her.",full:"Laikwan Pang. The film movement of 1932 to 1937 in Shanghai that used cinema to criticise society: landlords, bosses, the rich, and the treatment of the poor. Its films side with workers, peasants and oppressed women. Example: The Goddess and New Women. Both are left wing films. They show a poor woman crushed by money, men and the law, and ask the audience to blame society, not her."},
+ {n:7,t:"Hard and soft films",a:"Zhang Zhen",g:"1930s & Gaze",m:"The 1930s debate: 'hard' films carried political content; 'soft' films offered urban pleasure and spectacle. Critics attacked soft film as escapist — Zhang Zhen re-reads it as modern sensory experience.",f:"New Women",x:"The film mixes both: hard social message carried by soft attractions — song, fashion, star image.",full:"Zhang Zhen. A debate in 1930s Shanghai. Hard films were supposed to carry a social message and wake people up. Soft films were entertainment: romance, beauty, pleasure. The fight was really about what cinema is for. Example: New Women. It is a hard film in soft form: a melodrama about a modern girl that also attacks the press, the film industry and male power."},
+ {n:8,t:"Women and nation",a:"Kandiyoti · Mosse",g:"Animation & War",m:"Women's bodies and virtues are made to symbolise the nation — its purity, honour and continuity — so controlling women becomes a national project.",f:"Princess Iron Fan",x:"Made in wartime, the film's female figures and its very production became a symbol of Chinese endurance under invasion.",full:"Deniz Kandiyoti and George Mosse. The female body is used as a symbol of the nation. A virtuous woman stands for a pure nation, a fallen woman for a nation in danger. Control of women becomes a way to defend national honour. Example: Princess Iron Fan. The heroine fights demons to save her people, so a woman's body and courage carry the fate of the nation in wartime."},
+ {n:9,t:"Prostitution and urban imagination",a:"Zhang Yingjin",g:"1930s & Gaze",m:"The prostitute maps the modern city: she crosses public and private, desire and money, and lets cinema imagine urban modernity through her body.",f:"The Goddess",x:"The goddess is both mother in the private home and commodity in the public street — the city is read through that split.",full:"Zhang Yingjin. In 1930s Shanghai films the prostitute stands for the city itself: modern, commercial, public and morally suspect. Her movement between the street and the home maps the boundary between public and private in the modern city. Example: The Goddess. The heroine lives in two spaces, the street where she earns and the home where she mothers, and the film punishes her for crossing between them."},
+ {n:10,t:"Rotoscoping",a:"Wan brothers",g:"Animation & War",m:"Animation made by tracing live-action footage frame by frame, giving drawn figures lifelike movement.",f:"Princess Iron Fan (1941)",x:"Bai Hong posed in live action for Princess Iron Fan; Han Langen played Monkey. Animators traced that footage, following Disney's Snow White procedure in full — while Japanese animators of the period skipped steps.",full:"Rotoscoping is animation made by tracing live action frame by frame. It gives lifelike movement to drawn figures. In Princess Iron Fan (1941), the Wan brothers filmed Bai Hong in live action as Princess Iron Fan and Han Langen as Monkey, then traced the footage. The method follows Disney's work on Snow White: Chinese animators followed the full procedure, while Japanese animators in the same period skipped steps. So the technique itself carries the course point — imported Hollywood method, fully mastered, put to a Chinese story in wartime."},
+ {n:11,t:"Plasmaticness",a:"Eisenstein",g:"Animation & War",m:"Eisenstein's term for animation's fluid life: forms stretch, squash, morph and refuse fixed shape — a freedom from ossified form that feels primal and comic.",f:"Princess Iron Fan",x:"Monkey recalls Mickey Mouse, Fox Spirit recalls Betty Boop: squash-and-stretch gags and slapstick in Disney style, used while the film asserts Asianness against Hollywood.",full:"Plasmaticness is Eisenstein's term for the fluid quality of animation: a being that can stretch, squash, morph and change shape at will. It gives a sense of life and humour because it breaks fixed form. Princess Iron Fan uses it throughout — Monkey is drawn close to Mickey Mouse and Fox Spirit close to Betty Boop, with squash-and-stretch, gags and slapstick in the Disney manner. The Wan brothers adopted that plasmatic style while asserting Asianness against Hollywood, so the term names both a technique and a cultural negotiation."},
+ {n:12,t:"Female voice",a:"Doane · Silverman",g:"Postwar & Voice",m:"How a woman's voice is placed in film — synchronised to her body, used as voice-over, or withheld. Doane and Silverman show the female voice is usually contained by the body and the narrative.",f:"Spring in a Small Town",x:"The wife's voice-over narrates the whole film — rare authority — yet it speaks from inside her confinement, so voice and body stay in tension.",full:"Mary Ann Doane and Kaja Silverman. In classical cinema a woman's voice is tied to her body and her place in the home, while the male voice floats free as narration and authority. When a woman speaks for herself, the link between her voice and her body becomes the question of the film. Example: Spring in a Small Town. The wife's voiceover carries the film. She speaks her desire for the visitor and her duty to her husband, and her voice is the one place she is free."},
+ {n:13,t:"Ethnic girl",a:"Clark · Ling Zhang",g:"Socialist Era",m:"The minority woman on socialist screens: colourful costume, song and dance, exotic and desirable, displayed for the Han audience as the nation's charming border.",f:"Five Golden Flowers",x:"Five Bai girls, all singers in festival dress — ethnicity as spectacle that also performs national unity.",full:"Paul Clark and Ling Zhang. Minority women in socialist films are shown as exotic, musical, colourful and free, in contrast to Han women. The ethnic girl stands for a beautiful, backward place that socialism will modernise, and her song and dance make that message pleasurable. Example: Five Golden Flowers. The Yi heroine sings, dances and moves across Yunnan, and the film treats her ethnicity as colour and charm while the story moves her toward a socialist marriage."},
+ {n:14,t:"Socialist realism",a:"Official doctrine",g:"Socialist Era",m:"The official heroic style: reality shown in its revolutionary development — model heroes, clear class positions, optimistic endings, art serving politics.",f:"Five Golden Flowers",x:"Collective work, cheerful labour and a harmonious multi-ethnic ending, with romance subordinated to the collective.",full:"The official art style of socialist China: heroic workers, peasants and soldiers, clear good and bad, optimistic endings, art that teaches the people. Realism here means showing life as it should be under socialism, not as it is. Example: Five Golden Flowers. Everyone is healthy, cheerful and productive, the lovers meet through labour, and the film ends with songs about the new society."},
+ {n:15,t:"Socialist modernity",a:"Du Wenwei",g:"Socialist Era",m:"Modernity defined by socialist industrialisation: machines, production and the collective — not by consumption or the bourgeois city. The tractor is its icon.",f:"Spark of Life",x:"The tractor, not the department store, marks the modern — and a woman drives it.",full:"Daisy Yan Du. In the 1950s and early 1960s, modernity in China meant machines, tractors and science, not fashion or the city. A woman who drives a tractor is modern because she works with a machine for the collective. Example: Spark of Life. The heroine leaves the home to drive a tractor on wasteland, and the film presents her as the new modern woman."},
+ {n:16,t:"Cyborg",a:"Haraway (1991)",g:"Socialist Era",m:"A hybrid of human and machine, and of social reality and fiction. It breaks the binaries human / machine, male / female, nature / culture, and offers a feminist subject not fixed by 'woman' as a natural category.",f:"Spark of Life",x:"The female tractor driver joins woman to a machine coded male; she works in the public sphere like a man, and the driver-plus-tractor becomes the new socialist woman.",full:"The cyborg, in Haraway (1991), is a hybrid of human and machine — a creature of social reality and of fiction. It breaks binaries: human and machine, male and female, nature and culture. It therefore offers a feminist subject beyond a fixed, natural idea of woman. The female tractor driver in Spark of Life and in Du's essay on socialist modernity works as a cyborg figure: a woman drives the tractor, a machine coded as male work, in the public sphere. The tractor becomes the iconic machine of socialist society, and the driver becomes a new socialist woman."},
+ {n:17,t:"Gender erasure and desexualisation",a:"Meng Yue · Yang",g:"Socialist Era",m:"Socialist rhetoric put class above gender and sexual difference. Women were shown as masculine, gender-neutral and desexualised to figure equality in the public sphere.",f:"Red Detachment of Women / female tractor driver",x:"Liang Jun is stalwart, assertive and desexualised, and appeared on the 1962 one-yuan banknote as a symbol of socialist modernity. Later 1950s representations shifted toward maternal figures — and Roberts argues against a simple erasure reading of Red Detachment of Women, so present it as a debate, not a fact.",full:"Gender erasure and desexualisation name the socialist rhetoric that put class difference above gender and sexual difference. Women were shown as masculine, gender-neutral and desexualised to demonstrate equality in the public sphere. The female tractor driver of the early 1950s is the model case: Liang Jun is stalwart, assertive and desexualised, and appears on the one-yuan banknote in 1962 as a symbol of socialist modernity. The idea changed over time — late-1950s representations shifted toward maternal figures — and Roberts argues against a simple erasure reading for Red Detachment of Women."},
+ {n:18,t:"Female tractor driver",a:"Du · Chen",g:"Socialist Era",m:"Liang Jun and her screen versions: the woman who masters the tractor masters modern production, and becomes the poster figure of socialist modernity.",f:"Spark of Life",x:"One image carries state feminism, socialist modernity and the cyborg at once — a high-yield example if any of those terms comes up.",full:"Daisy Yan Du and Tina Mai Chen. Liang Jun, China's first woman tractor driver, became the model for socialist womanhood: strong, plain, desexualised, equal to men through labour. Her image was used to show that socialism had freed women. Example: Spark of Life. The heroine follows Liang Jun's path, learns to drive a tractor, and is judged by her work, not by her looks or her family role."},
+ {n:19,t:"Model works",a:"Clark · Harris",g:"Socialist Era",m:"The yangbanxi: a small canon of revolutionary operas, ballets and symphonies fixed during the Cultural Revolution as the only permitted models for all art.",f:"Red Detachment of Women",x:"The ballet version canonised Wu Qinghua's story — heroes heightened, class enemies flattened, every gesture politically coded.",full:"Kristine Harris and Paul Clark. The revolutionary model operas and ballets of the Cultural Revolution, yangbanxi. Only eight were allowed. They show heroic workers, peasants and soldiers defeating clear enemies, with song, dance and martial arts. Example: Red Detachment of Women. The ballet film is a model work. Wu Qionghua goes from slave girl to Red Army soldier, and every gesture is heroic and correct."},
+ {n:20,t:"Action heroine",a:"Brown",g:"Socialist Era",m:"The hardbody female hero who fights like an action star — her body is weapon and spectacle at once, troubling the male-action monopoly.",f:"Red Detachment of Women",x:"Qinghua learns to shoot, march and fight; her competence, not her romance, drives the plot.",full:"Jeffrey A. Brown. A woman who fights with a hard, muscular body, using the action codes of male heroes. She is strong and sexualised at once, and the film both admires and controls her power. Example: Red Detachment of Women. Wu Qionghua fights in trousers with a rifle, kicks and shoots like a male soldier, and her hard body is the proof of her politics."},
+ {n:21,t:"Counter cinema",a:"Claire Johnston",g:"Women Directors",m:"Johnston's call for women's cinema that works against Hollywood's ideology from inside film form — not just positive images, but a different language of film.",f:"Woman, Demon, Human",x:"Huang Shuqin refuses the usual woman's-film melodrama and builds meaning from opera, doubling and the ghost role instead.",full:"Claire Johnston. Women's cinema made against Hollywood: it refuses the male gaze, the happy ending and the passive heroine, and finds new forms for women's experience. It is cinema as criticism, not just cinema by women. Example: Woman, Demon, Human. A woman director films a woman opera performer who lives as a man on stage, and the film refuses to settle her into wife or victim."},
+ {n:22,t:"Invisible women",a:"Dai Jinhua",g:"Women Directors",m:"Dai's argument that women vanish in Chinese film history — as directors written out of the record, and as characters who carry men's stories rather than their own.",f:"Woman, Demon, Human",x:"Qiu Yun is visible only inside a male role (Zhong Kui); as a woman she is unseen — the film makes that invisibility its subject.",full:"Dai Jinhua. In contemporary Chinese cinema women directors and women's stories are pushed to the margins. Women appear on screen, but the cinema that speaks for them is missing. Example: Woman, Demon, Human. The performer is famous on stage yet invisible at home, where her husband and family cannot see the woman behind the male roles she plays."},
+ {n:23,t:"Underground film",a:"Pickowicz",g:"Migration & Independent",m:"Film made outside the state studio and approval system — independent DV work that circulates at festivals and informally rather than in official cinemas.",f:"Bingai",x:"A one-woman camera follows a resettlement resister for years; no studio would have approved or funded that gaze.",full:"Paul Pickowicz. Films made outside the state studio system, without permits, often with handheld cameras and non actors. They show the China the official cinema hides: migrants, the poor, the displaced. Example: Bingai. Feng Yan follows one woman's family for years as the dam floods her home, a film the studio system would never have made."},
+ {n:24,t:"Exile, nomad, migrant",a:"Braidotti",g:"Migration & Independent",m:"Three figures of displacement: the exile is cut from home, the migrant moves between homes, the nomad treats movement itself as identity. Braidotti values the nomad as a critical position.",f:"Bingai",x:"Bingai is displaced without travelling — the river and the state move, she stays: exile at home.",full:"Rosi Braidotti. Three ways of being displaced. The exile is forced out and longs for home. The nomad moves by choice and belongs nowhere. The migrant moves for work and lives between places. Women migrants carry home with them while building a new life. Example: Bingai. The heroine is a migrant by force: the dam takes her land, and she moves her family by boat, neither settled nor gone."},
+ {n:25,t:"Female migrant worker",a:"Farquhar · Wolff",g:"Migration & Independent",m:"The woman who leaves the village for work or trade: mobility gives income and a new self, but the journey is policed by family, money and male desire.",f:"Ermo",x:"Ermo's labour and travel are all aimed back at the village — the TV she buys is status at home, not escape from it.",full:"Janet Wolff and Judith Farquhar. Women who leave the village to work in the city carry the cost of modernisation: low pay, hard work, separation from family. Their travel is not adventure but survival. Example: Ermo. Ermo leaves her village to earn money for a television, takes any work she can find, and returns changed by the city she served."},
+ {n:26,t:"Close-up",a:"Bordwell",g:"Film Language",m:"A shot that fills the frame with a face or detail. It directs attention and emotion — in an exam answer, always say what the close-up makes us notice and feel.",f:"Any film — name the moment",x:"In Spring in a Small Town, close-ups of hands and objects carry desire the dialogue cannot say.",full:"David Bordwell. A shot that fills the frame with a face or a small detail. It shows feeling that words cannot say and makes the audience look closely at what the character feels. Example: The Goddess. Close ups on Ruan Lingyu's face show her fear and love as a mother, against the street scenes that judge her as a prostitute."},
+ {n:27,t:"Dissolve",a:"Bordwell",g:"Film Language",m:"A transition where one shot fades out as the next fades in, overlapping briefly — usually signalling time passing, memory or a soft link between scenes.",f:"Any film — name the moment",x:"Use it where a film moves between past and present without a hard cut.",full:"Bordwell. One shot fades into the next, so two times or places overlap for a moment. It marks a passage of time or a link between two ideas. Example: Spring in a Small Town. Dissolves carry the film between the ruined present and the remembered past, so memory and the house blend together."},
+ {n:28,t:"Low angle and high angle",a:"Bordwell",g:"Film Language",m:"Camera below the subject makes it loom powerful; camera above makes it look small or vulnerable. Angle is power drawn in space.",f:"Any film — name the moment",x:"Low angle on the tractor driver monumentalises her; high angle on the Goddess diminishes her against the street.",full:"Bordwell. A low angle shoots up at a character and makes them look powerful. A high angle shoots down and makes them look small and weak. Angle is a direct way to show power in a shot. Example: Red Detachment of Women. The heroine is shot from below when she fights, and her enemies are shot from above when they fall."},
+ {n:29,t:"Voice-over",a:"Doane",g:"Film Language",m:"A voice heard without its body shown speaking. It claims knowledge and interiority — who gets a voice-over is a question of power.",f:"Spring in a Small Town",x:"The wife's voice-over is the film's narration itself: female interiority organises everything we see.",full:"Doane. A voice heard without the body on screen. It can belong to a narrator outside the story, or to a character thinking aloud. It gives a film an inner life and a point of view that the image alone does not show. Example: Spring in a Small Town. The wife's voiceover tells us what she feels while her face stays still, so we hear the desire the house and the camera will not let her show."},
+ {n:30,t:"Diegesis",a:"Bordwell",g:"Film Language",m:"The story world of the film. Diegetic sound comes from inside that world (a radio in the room); non-diegetic sound is added from outside (the score).",f:"Any film — name the moment",x:"In Five Golden Flowers the festival songs are diegetic — the girls sing in the world — which is why they work as ethnic spectacle.",full:"Bordwell. The world of the story: the people, places and events the characters live in. Sound and music are diegetic when they come from inside that world, and non diegetic when only the audience hears them. Example: Five Golden Flowers. The songs are part of the story world: the characters sing to each other, so the music belongs to the film's world, not just to us."},
+ {n:31,t:"Scopophilia",a:"Mulvey / Freud",g:"1930s & Gaze",m:"Pleasure in looking itself — taking another person as an object of visual, erotic curiosity. One half of Mulvey's visual pleasure, with identification as the other.",f:"New Women",x:"The tabloid gaze at Wei Ming turns her private life into public looking-pleasure.",full:"Mulvey. Pleasure in looking. The audience enjoys watching another person on screen as an object, often without that person knowing or returning the look. It is the pleasure that the male gaze organises. Example: New Women. The audience is invited to watch Wei Ming's suffering and her body as a spectacle, and the film turns that pleasure back on us."},
+ {n:32,t:"Fetishism",a:"Mulvey · Du",g:"1930s & Gaze",m:"Disavowal through a fetish object: anxiety about difference is covered by over-valuing an object or image. Mulvey uses it for the female star image; Du extends it to the tractor as socialist fetish.",f:"New Women / Spark of Life",x:"The tractor is fetishised as the shining proof of modernity, covering the contradictions of the woman who drives it.",full:"Mulvey. A way to handle the threat of female difference: the film turns part of a woman, her clothes, her legs, an object she holds, into a fetish that can be looked at safely. Example: New Women. The camera turns Wei Ming's modern dress and make up into objects of display, so the audience can enjoy looking while the story punishes the woman underneath."},
+ {n:33,t:"Female gaze",a:"Women directors — response to Mulvey",g:"Women Directors",m:"A looking position built by women filmmakers and characters: woman as subject who looks, judges and desires, rather than image to be looked at.",f:"Woman, Demon, Human",x:"The camera stays with Qiu Yun's own assessment of the men and the stage world around her.",full:"Women directors look back. Instead of the camera treating a woman as an object, a woman looks, judges and desires, and the film is built around her way of seeing. Example: Woman, Demon, Human. Huang Shuqin films her heroine watching men, choosing roles and refusing to be only looked at, so the gaze belongs to the woman for once."},
+ {n:34,t:"Surveillance of female sexualities",a:"Week 2 lectures",g:"1930s & Gaze",m:"The watching and policing of women's sexual conduct — by clients, police, press and respectable society — as a mechanism of urban control.",f:"The Goddess",x:"The school, the gambler and the neighbours all watch the mother; one rumour expels her son from school.",full:"The state, the press and the neighbourhood watch and control how women use their bodies, especially prostitutes. A woman who earns money with her body is treated as a threat to public order. Example: The Goddess. The mother is watched by the gambler, the police and the school, and her night work is used to take her son away from her."},
+ {n:35,t:"Visuality",a:"Rey Chow",g:"1930s & Gaze",m:"The modern regime of seeing: to be modern is to be visible, lit, displayed — and to be trapped by that visibility. Chow reads Chinese modernity through this visual field.",f:"The Goddess",x:"The neon street makes the prostitute hyper-visible as modern spectacle and invisible as a person.",full:"Rey Chow. Modernity is a way of seeing. New visual technologies like cinema taught people to look at China, and at Chinese women, as objects of knowledge and desire. To be seen became a way of being known and judged. Example: The Goddess. The film itself is the new visual machine: it puts a prostitute on screen for a mass audience to look at, judge and pity."},
+ {n:36,t:"Nora",a:"Ibsen, A Doll's House",g:"1930s & Gaze",m:"Nora slamming the door on husband and family became the template for China's new woman: leaving home as the first act of female selfhood.",f:"New Women",x:"Wei Ming tries the Nora exit — work, writing, independence — and the film asks what 1930s China does to a Nora.",full:"Ibsen. The heroine of A Doll's House (1879) who leaves her husband and children to find herself. In China in the 1920s and 1930s Nora became the symbol of the new woman: a woman who refuses a life written for her. Example: New Women. Wei Ming is a Nora figure. She tries to live on her own terms as a writer, and the film ends with her suicide when society gives her no way out."},
+ {n:37,t:"Wartime nationalism",a:"Hung · Fu",g:"Animation & War",m:"Under invasion, culture becomes resistance: national symbols, folk stories and female figures are mobilised to figure a China that endures.",f:"Princess Iron Fan",x:"A Journey to the West story, produced in occupied Shanghai, read by audiences as an allegory of resisting the invader.",full:"Hung Chang-tai and Poshek Fu. During the war with Japan, female figures on stage and screen became symbols of resistance. A woman who fights or suffers for the country stands for China itself refusing to surrender. Example: Princess Iron Fan. Made in Japanese occupied Shanghai in 1941, it turns a folk heroine into a figure of Chinese endurance, a safe way to speak about resistance under occupation."},
+ {n:38,t:"Road movie",a:"Ling Zhang",g:"Socialist Era",m:"A film structured by a journey: movement across space drives the plot and lets the film tour landscapes, peoples and a changing nation.",f:"Five Golden Flowers",x:"A Peng's search moves village to village — the love plot is the vehicle, the tour of Dali is the payload.",full:"Ling Zhang. A film built around travel: the journey is the plot. On the road the characters meet strangers, cross regions and change. In Five Golden Flowers the road also maps the nation, joining different peoples into one country. Example: Five Golden Flowers. The hero rides, walks and searches across Yunnan for the woman he met once, and each stop is a new song, a new place and a new piece of socialist China."},
+ {n:39,t:"Maternal figure",a:"Du",g:"Socialist Era",m:"The late-1950s shift: the desexualised woman worker is re-feminised as a mother — care and reproduction return as her sanctioned public role.",f:"Spark of Life (later representations)",x:"Use it to show gender erasure was a phase, not a constant: driver first, mother after.",full:"Du. In the late 1950s the image of the socialist woman shifted from the desexualised tractor driver to the mother. The maternal figure lets the state praise women for care and reproduction while still claiming equality. Example: Spark of Life. The heroine is both a driver and a mother figure to the farm, and the film softens her machine image with care for others."},
+ {n:40,t:"State feminism",a:"Yang",g:"Socialist Era",m:"Equality delivered from above by the socialist state: women are mobilised into production as policy, which grants public roles while the state defines their limits.",f:"Female tractor driver",x:"Liang Jun's opportunity, training and fame are all state-made — emancipation as a state project.",full:"Yang. Equality given by the state from above, rather than won by a women's movement. The party declared men and women equal and put women into public work, but kept control of what equality meant. Example: Spark of Life. The heroine's freedom comes through a state farm and a state machine, not through her own rebellion, so her emancipation is a state project."},
+ {n:41,t:"Agency",a:"Chen",g:"Socialist Era",m:"The capacity to act within constraints. Chen's reading stresses that socialist women were not only erased or mobilised — they negotiated, chose and pushed inside the rhetoric.",f:"Spark of Life",x:"The driver actively claims the machine and the public role; she is an agent, not only a symbol.",full:"Tina Mai Chen. The ability to act within limits. Socialist women were not free, but they used the roles the state gave them to make choices, resist, and shape their own lives. Agency is action inside a system, not outside it. Example: Spark of Life. The tractor driver accepts the socialist role, then uses it to leave an arranged marriage and claim a life of her own."},
+ {n:42,t:"Spectral journey",a:"Haiyan Lee",g:"Women Directors",m:"A ghost's or ghost-like figure's return journey: the spectral traveller crosses life / death and male / female, exposing what the living order represses.",f:"Woman, Demon, Human",x:"Qiu Yun's Zhong Kui is a demon-exorcist; her life becomes a journey among human, woman and ghost.",full:"Haiyan Lee. A ghost returns home. The dead woman comes back to the place that wronged her, and her return lets the film speak about what history buried. The spectral is a way to tell women's history when the official record leaves them out. Example: Woman, Demon, Human. The performer is haunted by the roles she played and the life she did not live, and the film moves like a return to a home that no longer fits her."},
+ {n:43,t:"Displacement and citizenship",a:"Du",g:"Migration & Independent",m:"When the state moves people for development, it also remakes their citizenship: compensation, hukou and home decide who counts and who belongs.",f:"Bingai",x:"Bingai's refusal is a citizenship claim — her house and fields are her standing, and she litigates with her own body and voice.",full:"Daisy Yan Du. The Three Gorges Dam displaced over a million people. To be moved is to lose not only a house but a place in the state: papers, land, work and belonging all have to be remade. Example: Bingai. The heroine fights officials for compensation and a new home while living on a boat, showing how displacement is also a fight over who counts as a citizen."},
+ {n:44,t:"Economy of impotence",a:"Farquhar",g:"Migration & Independent",m:"Everyday technologies and consumer goods organise desire where other power is blocked: people compete through objects because direct power is unavailable.",f:"Ermo",x:"The biggest TV in the village is Ermo's battlefield — status fought through an appliance.",full:"Judith Farquhar. In reform China, power works through everyday life: who can buy, who can move, who is left waiting. The poor feel the new economy as a lack: they want the goods of modern life and cannot reach them. Example: Ermo. Ermo wants the biggest television in the village and sells her blood to buy it, turning her own body into the price of a modern object."},
+ {n:45,t:"Travel metaphor",a:"Wolff",g:"Migration & Independent",m:"Travel as a figure for cultural criticism: the journey exposes home from outside. Wolff also warns travel writing historically coded the traveller male.",f:"Ermo",x:"Ermo's trips to town re-price everything at home — marriage, labour, the neighbour's TV.",full:"Janet Wolff. Travel in cultural criticism is never just movement. It stands for change, escape, modernity or loss, and who gets to travel says who has power. Example: Ermo. Ermo's trips to the city are her claim on modern life: each journey takes her further from the village and closer to the television she wants."},
+ {n:46,t:"Queering and lesbian on screen",a:"Independent cinema lectures",g:"Migration & Independent",m:"Representing lesbian desire in a cinema that had no place for it: coded, marginal or — in independent film — direct, queering both story and production method.",f:"Fish and Elephant",x:"Non-professional actors, real locations, a lesbian couple at the centre: queerness in content and in how the film was made.",full:"Li Yu's Fish and Elephant. Queering means refusing the straight story: two women love each other without a man at the centre, and the film refuses to punish or explain them. Example: Fish and Elephant. Xiao Qun loves her girlfriend and fights with her mother about it, and the film treats their love as ordinary life, not as a problem to solve."},
+ {n:47,t:"Mise-en-scène",a:"Bordwell",g:"Film Language",m:"Everything placed in front of the camera: setting, costume, lighting, staging and movement within the shot. Analyse it by asking what the arrangement expresses.",f:"Any film — name the moment",x:"The Goddess's cramped home versus the bright street stages her double life without a word.",full:"Bordwell. Everything placed in front of the camera: setting, costume, lighting, actors and movement. It is how a film shows meaning through what we see, not only through plot. Example: Spring in a Small Town. The ruined house, the cracked walls and the dim light stage the wife's trapped life without a word of dialogue."},
+ {n:48,t:"Montage",a:"Bordwell",g:"Film Language",m:"Editing as meaning-making: shots juxtaposed produce an idea none carries alone — collision or continuity, depending on the school.",f:"Any film — name the moment",x:"Cutting between the prostitute's night street and her son's school day builds the film's whole argument.",full:"Bordwell. Editing that joins shots together to make a new meaning. Two images side by side say more than either alone. Example: Princess Iron Fan. The fight scenes cut between Monkey, the fan and the flames, so the editing itself builds the battle."},
+ {n:49,t:"Tracking shot and panning",a:"Bordwell",g:"Film Language",m:"Tracking moves the camera with or toward the subject; panning rotates it from a fixed point. Movement decides whether we follow a character or survey a space.",f:"Any film — name the moment",x:"Spring in a Small Town's slow movements through the ruined house make the space itself a state of mind.",full:"Bordwell. The camera moves with the action. A tracking shot moves forward or sideways with a character. A pan turns left or right from one place. Both follow a look or a journey. Example: Five Golden Flowers. The camera tracks the hero across Yunnan as he searches, so the audience travels with him."},
+ {n:50,t:"Fade in and fade out",a:"Bordwell",g:"Film Language",m:"The image gradually appears from, or disappears to, black — a gentle chapter break, often marking time, memory or a closing of consciousness.",f:"Any film — name the moment",x:"Use a fade where a film lets a scene die away instead of cutting — then say what the softness means.",full:"Bordwell. The image appears from black or disappears into black. It marks the start or end of a scene, or a passage of time. Example: Spring in a Small Town. Fades open and close the film like a memory beginning and ending."}
+];
+
+var ERAS = ["All films","Course Introduction","1930s Shanghai","Wartime & Animation","Postwar","Socialist Era","Women Directors","Migration & Independent"];
+var GROUPS = ["All topics","1930s & Gaze","Animation & War","Postwar & Voice","Socialist Era","Women Directors","Migration & Independent","Film Language"];
+
+var state = { era:"All films", group:"All topics", query:"", openFilm:null, deck:[], deckIdx:0, revealed:false, known:0, seen:0, learning:[] };
+
+var SAVE_KEY='huma1210-test-v1';
+function saveProgress(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({deck:state.deck.map(function(t){return t.n;}), deckIdx:state.deckIdx, known:state.known, seen:state.seen, learning:state.learning})); }catch(e){}
+}
+function loadProgress(){
+  try{ var raw=localStorage.getItem(SAVE_KEY); if(!raw) return false; var s=JSON.parse(raw); if(!s||!s.deck||!s.deck.length) return false;
+    var deck=s.deck.map(function(n){ for(var i=0;i<TERMS.length;i++){ if(TERMS[i].n===n) return TERMS[i]; } return null; }).filter(Boolean);
+    if(!deck.length) return false;
+    state.deck=deck; state.deckIdx=Math.min(s.deckIdx||0,deck.length); state.known=s.known||0; state.seen=s.seen||0; state.learning=s.learning||[]; state.revealed=false; return true;
+  }catch(e){ return false; }
+}
+
+function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function termByName(name){ for(var i=0;i<TERMS.length;i++){ if(TERMS[i].t===name) return TERMS[i]; } return null; }
+
+/* ---------- Films ---------- */
+function renderEraFilters(){
+  var box=document.getElementById('eraFilters'); box.innerHTML='';
+  ERAS.forEach(function(era){
+    var b=el('button','chip',era); b.type='button'; b.setAttribute('aria-pressed', state.era===era?'true':'false');
+    b.addEventListener('click',function(){ state.era=era; state.openFilm=null; renderEraFilters(); renderFilms(); });
+    box.appendChild(b);
+  });
+}
+function renderFilms(){
+  var list=document.getElementById('filmList'); list.innerHTML='';
+  var films = FILMS.filter(function(f){ return state.era==='All films'||f.era===state.era; });
+  var currentEra=null, grid=null;
+  films.forEach(function(f){
+    if(f.era!==currentEra){ currentEra=f.era; list.appendChild(el('div','era-label',currentEra)); grid=el('div','film-grid'); list.appendChild(grid); }
+    var card=el('button','film'); card.type='button';
+    card.appendChild(el('span','yr',f.year));
+    card.appendChild(el('h3',null,f.title));
+    if(f.zh) card.appendChild(el('div','zh',f.zh));
+    card.appendChild(el('p',null,f.about));
+    card.addEventListener('click',function(){ state.openFilm = state.openFilm===f.id?null:f.id; renderFilms(); });
+    grid.appendChild(card);
+    if(state.openFilm===f.id){
+      var d=el('div','film-detail');
+      var close=el('button','close-btn','Close ✕'); close.type='button';
+      close.addEventListener('click',function(){ state.openFilm=null; renderFilms(); });
+      d.appendChild(close);
+      d.appendChild(el('h3',null,f.title+(f.zh?' · '+f.zh:'')));
+      d.appendChild(el('div','meta',f.era+' · '+f.year+(f.director?' · Dir. '+f.director:'')));
+      d.appendChild(el('p',null,f.about));
+      d.appendChild(el('div','detail-h','Why it matters in this course'));
+      d.appendChild(el('p',null,f.learn));
+      d.appendChild(el('div','detail-h','Keywords from this film — tap to study'));
+      var chips=el('div','term-chips');
+      f.terms.forEach(function(name){
+        var t=termByName(name); if(!t) return;
+        var c=el('button','term-chip',t.t); c.type='button';
+        c.addEventListener('click',function(){ goToTerm(t); });
+        chips.appendChild(c);
+      });
+      d.appendChild(chips);
+      grid.appendChild(d);
+    }
+  });
+  document.getElementById('filmCount').textContent = films.length+' film'+(films.length===1?'':'s')+' shown · tap a film to open it';
+}
+function goToTerm(t){
+  switchView('terms');
+  state.group='All topics'; state.query=t.t;
+  document.getElementById('termSearch').value=t.t;
+  renderGroupFilters(); renderTerms();
+  setTimeout(function(){ window.scrollTo({top:0,behavior:'smooth'}); },50);
+}
+
+/* ---------- Terms ---------- */
+function renderGroupFilters(){
+  var box=document.getElementById('groupFilters'); box.innerHTML='';
+  GROUPS.forEach(function(g){
+    var b=el('button','chip',g); b.type='button'; b.setAttribute('aria-pressed', state.group===g?'true':'false');
+    b.addEventListener('click',function(){ state.group=g; renderGroupFilters(); renderTerms(); });
+    box.appendChild(b);
+  });
+}
+function filteredTerms(){
+  var q=state.query.trim().toLowerCase();
+  return TERMS.filter(function(t){
+    if(state.group!=='All topics' && t.g!==state.group) return false;
+    if(!q) return true;
+    return (t.t+' '+t.a+' '+t.f+' '+t.m).toLowerCase().indexOf(q)>-1;
+  });
+}
+function renderTerms(){
+  var grid=document.getElementById('termGrid'); grid.innerHTML='';
+  var terms=filteredTerms();
+  terms.forEach(function(t){
+    var card=el('article','term');
+    card.appendChild(el('span','num','TERM '+t.n+' / 50'));
+    card.appendChild(el('span','group-tag',t.g));
+    card.appendChild(el('h3',null,t.t));
+    card.appendChild(el('div','author',t.a));
+    card.appendChild(el('p','meaning',t.m));
+    var ex=el('div','example'); var s=el('strong',null,'Film: '+t.f+' — '); ex.appendChild(s); ex.appendChild(document.createTextNode(t.x)); card.appendChild(ex);
+    if(t.full){
+      var full=el('div','full',t.full); card.appendChild(full);
+      var btn=el('button','reveal-btn','Show exam version (≤150 words)'); btn.type='button';
+      btn.addEventListener('click',function(){
+        var open=card.classList.toggle('open');
+        btn.textContent = open?'Hide exam version':'Show exam version (≤150 words)';
+      });
+      card.appendChild(btn);
+    }
+    grid.appendChild(card);
+  });
+  document.getElementById('termCount').textContent = terms.length+' of 50 terms · Part 1 answer = meaning + one film example';
+  document.getElementById('termEmpty').hidden = terms.length>0;
+}
+
+/* ---------- Test ---------- */
+function newDeck(shuffle){
+  state.deck = TERMS.slice();
+  if(shuffle){ for(var i=state.deck.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=state.deck[i]; state.deck[i]=state.deck[j]; state.deck[j]=tmp; } }
+  state.deckIdx=0; state.revealed=false; state.known=0; state.seen=0; state.learning=[]; saveProgress();
+}
+function renderTest(){
+  var card=document.getElementById('testCard'); card.innerHTML='';
+  var total=state.deck.length;
+  document.getElementById('progBar').style.width = total? Math.round(state.seen/total*100)+'%':'0%';
+  document.getElementById('progLabel').textContent = 'Seen '+state.seen+' / '+total+' · Knew it: '+state.known;
+  if(state.deckIdx>=total){
+    card.appendChild(el('h2',null,'Deck finished'));
+    card.appendChild(el('p','hint','You marked '+state.known+' of '+total+' as “I know this”. Restart to go again, or shuffle for a new order.'));
+    var row=el('div','test-row');
+    if(state.learning.length){
+      var retry=el('button','btn btn-primary','Review still learning ('+state.learning.length+')'); retry.type='button';
+      retry.addEventListener('click',function(){
+        var reviewDeck = state.learning.map(function(n){ for(var i=0;i<TERMS.length;i++){ if(TERMS[i].n===n) return TERMS[i]; } return null; }).filter(Boolean);
+        if(!reviewDeck.length) return;
+        state.deck=reviewDeck; state.learning=[]; state.deckIdx=0; state.revealed=false; state.known=0; state.seen=0; saveProgress(); renderTest();
+      });
+      row.appendChild(retry);
+    }
+    var again=el('button','btn '+(state.learning.length?'btn-ghost':'btn-primary'),'Go again'); again.type='button';
+    again.addEventListener('click',function(){ newDeck(false); renderTest(); });
+    row.appendChild(again); card.appendChild(row);
+    return;
+  }
+  var t=state.deck[state.deckIdx];
+  card.appendChild(el('div','qnum','Card '+(state.deckIdx+1)+' of '+total+' · '+t.g+' · '+t.a));
+  card.appendChild(el('h2',null,t.t));
+  card.appendChild(el('p','hint','Say the meaning out loud, then name one film example — like the exam. Then reveal and check.'));
+  if(state.revealed){
+    var ans=el('div','test-answer');
+    ans.appendChild(el('p',null,'Meaning: '+t.m));
+    var p2=el('p'); var st=el('strong',null,'Film: '+t.f+' — '); p2.appendChild(st); p2.appendChild(document.createTextNode(t.x)); ans.appendChild(p2);
+    if(t.full) ans.appendChild(el('p',null,t.full));
+    card.appendChild(ans);
+    var row2=el('div','test-row');
+    var know=el('button','btn btn-know','✓ I knew this'); know.type='button';
+    var miss=el('button','btn btn-ghost','Still learning'); miss.type='button';
+    know.addEventListener('click',function(){ state.known++; state.seen++; state.deckIdx++; state.revealed=false; saveProgress(); renderTest(); });
+    miss.addEventListener('click',function(){ state.seen++; if(state.learning.indexOf(t.n)===-1) state.learning.push(t.n); state.deckIdx++; state.revealed=false; saveProgress(); renderTest(); });
+    row2.appendChild(know); row2.appendChild(miss); card.appendChild(row2);
+  } else {
+    var row3=el('div','test-row');
+    var rev=el('button','btn btn-primary','Reveal answer'); rev.type='button';
+    rev.addEventListener('click',function(){ state.revealed=true; renderTest(); });
+    row3.appendChild(rev); card.appendChild(row3);
+  }
+}
+
+/* ---------- Views ---------- */
+function switchView(name){
+  ['films','terms','test'].forEach(function(v){
+    document.getElementById('view-'+v).hidden = v!==name;
+    document.getElementById('tab-'+v).setAttribute('aria-selected', v===name?'true':'false');
+  });
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('.tab').forEach(function(tab){
+  tab.addEventListener('click',function(){ switchView(tab.getAttribute('data-view')); });
+});
+document.getElementById('termSearch').addEventListener('input',function(e){ state.query=e.target.value; renderTerms(); });
+document.getElementById('shuffleBtn').addEventListener('click',function(){ newDeck(true); renderTest(); });
+document.getElementById('restartBtn').addEventListener('click',function(){ newDeck(false); renderTest(); });
+
+renderEraFilters(); renderFilms(); renderGroupFilters(); renderTerms(); if(!loadProgress()){ newDeck(false); } renderTest();
+</script>
+</body>
+</html>
