@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Inference Runtimes for 8GB VRAM</title>
+<style>
+:root{
+  --bg:#faf6f0; --surface:#ffffff; --surface2:#f3ede3; --ink:#1c1917; --muted:#5c554d; --faint:#8a8178;
+  --line:#e3d9c8; --accent:#b45309; --accent-ink:#92400e; --accent-bg:#fef3c7;
+  --good:#166534; --good-bg:#dcfce7; --bad:#991b1b; --bad-bg:#fee2e2; --warn:#854d0e; --warn-bg:#fef9c3;
+  --code-bg:#1c1917; --code-ink:#fde68a;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#171412; --surface:#221e1b; --surface2:#2a2521; --ink:#f5efe6; --muted:#c4b8a8; --faint:#9c8f81;
+    --line:#3a332c; --accent:#f59e0b; --accent-ink:#fbbf24; --accent-bg:#422006;
+    --good:#86efac; --good-bg:#14532d; --bad:#fca5a5; --bad-bg:#450a0a; --warn:#fde68a; --warn-bg:#422006;
+    --code-bg:#0c0a09; --code-ink:#fde68a;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.6}
+a{color:var(--accent-ink);text-underline-offset:2px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px 64px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:700;line-height:1.15;margin:0}
+h1{font-size:40px;letter-spacing:-.02em}
+h2{font-size:28px;letter-spacing:-.01em;margin-bottom:10px}
+h3{font-size:20px}
+p{margin:0 0 12px}
+.small{font-size:13px;color:var(--muted)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+
+/* hero */
+.hero{padding:36px 0 8px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);font-weight:700;margin-bottom:12px}
+.hero p.lede{font-size:18px;color:var(--muted);max-width:720px;margin-top:14px}
+.verdict{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:var(--radius);padding:22px 22px 10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.verdict h2{font-size:24px}
+.verdict strong{color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.stat{background:var(--surface2);border-radius:8px;padding:12px 14px;min-width:150px;flex:1}
+.stat b{display:block;font-size:22px;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+
+/* nav */
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 8px}
+nav.toc a{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;background:var(--surface);border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600}
+nav.toc a:hover{border-color:var(--accent)}
+
+section{margin-top:44px}
+.sec-head{max-width:760px;margin-bottom:18px}
+.sec-head p{color:var(--muted)}
+
+/* ranked */
+.rank{display:flex;flex-direction:column;gap:12px}
+.rank-item{display:flex;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.rank-n{flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:22px;font-weight:700}
+.rank-item:nth-child(n+4) .rank-n{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.rank-item h3{margin-bottom:4px}
+.rank-item p{color:var(--muted);margin-bottom:6px}
+.rank-item p:last-child{margin-bottom:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;vertical-align:middle}
+.tag-good{background:var(--good-bg);color:var(--good)}
+.tag-warn{background:var(--warn-bg);color:var(--warn)}
+.tag-bad{background:var(--bad-bg);color:var(--bad)}
+.tag-neutral{background:var(--surface2);color:var(--muted)}
+
+/* filters + table */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filters button{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:12px 14px;border-bottom:2px solid var(--line);background:var(--surface2)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.name{font-weight:700;white-space:nowrap}
+@media (max-width:760px){
+  h1{font-size:32px} h2{font-size:24px}
+  .table-wrap{border:none;background:transparent;box-shadow:none;overflow:visible}
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;padding:6px 0}
+  td{border-bottom:none;padding:6px 14px}
+  td.name{font-size:16px;padding-top:10px}
+  td::before{content:attr(data-l);display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:700}
+  td.name::before{display:none}
+  .rank-item{flex-direction:row}
+}
+
+/* ollama deep dive */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.panel h3{margin-bottom:10px}
+.panel ul{margin:0;padding-left:18px;color:var(--muted)}
+.panel li{margin-bottom:8px}
+.panel li strong{color:var(--ink)}
+.bench{background:var(--surface2);border-radius:8px;padding:14px 16px;margin-top:14px;font-size:14px}
+.bench p{margin-bottom:6px}
+
+/* code */
+.cmd{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:16px}
+.cmd-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.cmd-head h3{font-size:17px}
+.cmd-head p{font-size:13px;color:var(--muted);margin:2px 0 0}
+.copy-btn{min-height:40px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:700;cursor:pointer;font-size:14px}
+.copy-btn:active{transform:translateY(1px)}
+pre{margin:0;background:var(--code-bg);color:var(--code-ink);padding:16px;overflow-x:auto;font-size:13.5px;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.notes{font-size:14px;color:var(--muted);padding:12px 16px;border-top:1px solid var(--line)}
+.notes li{margin-bottom:4px}
+
+/* not use / hosted */
+.list-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:6px 20px}
+.list-card dl{margin:0}
+.list-card .row{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.list-card .row:last-child{border-bottom:none}
+.list-card dt{font-weight:700;flex:0 0 210px}
+.list-card dd{margin:0;color:var(--muted)}
+@media (max-width:760px){.list-card .row{flex-direction:column;gap:2px}.list-card dt{flex:none}}
+
+.callout{background:var(--accent-bg);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-top:16px}
+.callout p{margin:0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:4px 18px;margin-top:12px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;padding:8px 0}
+details ul{color:var(--muted);padding-left:18px}
+details li{margin-bottom:8px}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:20px}
+footer ul{columns:2;column-gap:32px;padding-left:18px;font-size:13px;color:var(--muted)}
+@media (max-width:760px){footer ul{columns:1}}
+footer li{margin-bottom:6px;break-inside:avoid}
+.src{font-size:12px;color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">Research · 20 Nov 2026 · 8GB VRAM + 32GB RAM, Windows</div>
+  <h1>Ollama isn't outdated.<br>It's just the wrong tool for an agent.</h1>
+  <p class="lede">You asked for a replacement for Ollama — llama.cpp, Strata, or something newer. The research checked the claim fairly: the engine underneath Ollama is current. What breaks your coding / security subagent is its defaults and missing controls. Here's what to run instead, per model, with the exact commands.</p>
+
+  <div class="verdict">
+    <h2>The verdict — half right</h2>
+    <p><strong>Not outdated:</strong> since May–June 2026 (v0.30) Ollama runs upstream llama.cpp's <span class="mono">llama-server</span> as its sole GGUF engine. Its pin lags upstream by <strong>days, not months</strong> — b11232 vs b11312 (~3 days, Sep–Oct 2026); b12177 in Ollama 0.40.16 (9 Nov 2026) was 3 days old. It shipped 33+ stable releases Aug–Nov 2026, now at v0.40.16.</p>
+    <p><strong>Still wrong for this job:</strong> 1 parallel request by default, 4,096-token context on under 23 GiB VRAM, silent prompt truncation on overflow (HTTP 200, warning only in the log), no per-model <span class="mono">--n-cpu-moe</span> / KV-cache-type / <span class="mono">--moe-cache-mib</span> / API-key controls, and an OpenAI <span class="mono">/v1</span> subset without <span class="mono">tool_choice</span> / <span class="mono">logprobs</span> / <span class="mono">n</span>.</p>
+    <p style="margin-bottom:8px"><strong>Use Ollama to try models. Do not run the daily-driver agent on it.</strong> The fix is llama.cpp directly — not a different wrapper.</p>
+    <div class="stats">
+      <div class="stat"><b class="num">306 vs 39</b><span>tok/s aggregate at 32 concurrent — llama.cpp vs Ollama, RTX 4090, Qwen3.8-27B (Oct 2026). Single-stream is close: 49.5 vs 39.9.</span></div>
+      <div class="stat"><b class="num">101.7s</b><span>Ollama time-to-first-token at 32 concurrent in the same test, vs 6.5s for llama.cpp. Matters for parallel tool loops, little for one serial agent.</span></div>
+      <div class="stat"><b class="num">Unmeasured</b><span>No tok/s was found published for Ornith-1.5-9B or Qwen3.5-9B on an 8GB Windows GPU. Every speed on this page names its hardware.</span></div>
+    </div>
+    <p class="src">Sources: EdgeWisely &amp; QuantaCloud comparisons; ComputingForGeeks Oct 2026 benchmark (RTX 4090). Full links at the bottom.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#ranked">Ranked pick</a>
+  <a href="#compare">All runtimes</a>
+  <a href="#ollama">Why Ollama loses</a>
+  <a href="#models">Best runtime per model</a>
+  <a href="#stack">Your stack &amp; commands</a>
+  <a href="#avoid">What not to use</a>
+  <a href="#hosted">Hosted free tiers</a>
+</nav>
+
+<section id="ranked">
+  <div class="sec-head">
+    <h2>Ranked for this machine</h2>
+    <p>Windows, one 8GB NVIDIA card (exact model not specified in the research — if yours is AMD or Intel Arc, the CUDA-only engines below drop out and llama.cpp's Vulkan path is the fallback), 32GB RAM, one coding/security subagent calling tools over an OpenAI-compatible API.</p>
+  </div>
+  <div class="rank">
+    <article class="rank-item">
+      <div class="rank-n">1</div>
+      <div>
+        <h3>llama.cpp / llama-server <span class="tag tag-good">Daily driver</span></h3>
+        <p>v1.0.0, 13 Nov 2026 — MIT, GGUF only. Nightly builds plus semver tags since Aug 2026 (v0.5.0–v1.0.0 in under two months). v1.0.0 added FP8 KV caches (<span class="mono">-ctk/-ctv f8_e4m3</span>), a host-memory MoE expert cache, and server hardening. v0.7.0 added <span class="mono">--moe-cache-mib</span> — a GPU LRU cache for experts held in RAM, up to ~2.2× decode (typically 1.5–1.8×, decode only).</p>
+        <p>Full fit with <span class="mono">-ngl all</span>, layer spill when a model doesn't fit, <span class="mono">--n-cpu-moe</span> expert-only spill for MoE, quantised q8_0 KV, <span class="mono">--jinja</span> tool calling, <span class="mono">--api-key</span>, MTP via <span class="mono">--spec-type draft-mtp</span>. Cost: you own the flags. Pin v1.0.0 and don't auto-update mid-project. Note: the default port moved 8080 → 9931 in v0.7.0 — always pass <span class="mono">--port</span>.</p>
+      </div>
+    </article>
+    <article class="rank-item">
+      <div class="rank-n">2</div>
+      <div>
+        <h3>ik_llama.cpp <span class="tag tag-neutral">Quant specialist</span></h3>
+        <p>ikawrakow's fork, MIT. The reason to install it: IQ-series quants mainline doesn't have — IQ4_K / IQ4_KS / IQ3_K, Trellis IQ1_KT–IQ4_KT — the smallest high-quality way to squeeze a 12B or 35B MoE into 8GB. Repo-measured on an RTX 3090 (Qwopus3.6-27B-Coder): IQ4_KS 42.8 tok/s decode, ~40% faster sustained than Q4_K_S at similar perplexity — treat that 40% as that model and GPU, not general.</p>
+        <p><strong>Lock-in warning:</strong> IQ*_K / IQ*_KS files require ik_llama.cpp — mainline llama.cpp, Ollama and LM Studio will not load them correctly. Only CPU (AVX2+) and CUDA (Turing+) are fully supported; it's a one-maintainer fork that can lag mainline by days–weeks on new architectures.</p>
+      </div>
+    </article>
+    <article class="rank-item">
+      <div class="rank-n">3</div>
+      <div>
+        <h3>FreeToken <span class="tag tag-neutral">MoE-spill experiment</span></h3>
+        <p>New Aug 2026, FlashML (UC Berkeley / MIT), Apache-2.0. MoE only — safetensors NVFP4/MXFP4, 20+ MoE models. OpenAI + Anthropic API on port 1919. NVIDIA only (RTX 30/40/50, driver r580+ / CUDA 13); the CLI is Linux x86_64, the desktop app covers Windows.</p>
+        <p>Why it's here: <span class="num">39.3 tok/s</span> for Qwen3.6-35B-A3B NVFP4 on an <strong>8GB RTX 4060 laptop</strong> (paper) — the only published 8GB MoE number this good. Its weakness is prefill, which streams the whole expert pool: ~2s on a 5090, ~5s on PCIe 4.0, 10s+ on a laptop x8 link. Young — v0.2.0-beta, ~124 open issues.</p>
+      </div>
+    </article>
+    <article class="rank-item">
+      <div class="rank-n">4</div>
+      <div>
+        <h3>LM Studio <span class="tag tag-warn">GUI only</span></h3>
+        <p>Proprietary app (free for personal/internal use), v0.4.28, 31 Oct 2026. Underneath it's llama.cpp for GGUF on Windows — plus MLX and Splash on Mac only, neither applies here. Its llama.cpp runtime updates separately from the app (runtime 2.67.0 by 5 Nov 2026 vs upstream b12189 on 7 Nov), so judge an install by its runtime version, not the app version.</p>
+        <p>Good for browsing and downloading GGUFs and quick chat tests. MTP works through the runtime since 0.4.14. On this machine it's a prettier llama.cpp with a lagging runtime — not the agent backend.</p>
+      </div>
+    </article>
+    <article class="rank-item">
+      <div class="rank-n">5</div>
+      <div>
+        <h3>Ollama <span class="tag tag-warn">Quick tries only</span></h3>
+        <p>MIT, Windows native. <span class="mono">ollama run ornith-1.5:9b</span> gets you a model in two minutes, with auto offload and auto-unload after 5 min idle. That is its job. The next section is why it stops there.</p>
+      </div>
+    </article>
+    <article class="rank-item">
+      <div class="rank-n">6</div>
+      <div>
+        <h3>Strata <span class="tag tag-bad">Doesn't fit — yet</span></h3>
+        <p>MIT, first commit 24 Sep 2026, now v0.2.16. It is essentially one model family — Qwen3.8-Flash-Next (125B MoE) — via hand-written kernels, a CPU expert pool and SSD reads; the live README also lists Qwen3.6-35B-A3B packs and DeepSeek V4.1-Flash (terminal only). On its target hardware it's genuinely fast: Q2_0 at 94 tok/s decode / 2,650 tok/s prefill on an RTX 5070 12GB + 64GB RAM.</p>
+        <p><strong>Your machine fails its floor: 12GB VRAM minimum</strong> + 32GB RAM, ~80GB SSD, ~70GB download. The README's smaller Gyro-S size (27.6GB RAM+VRAM) might start on 8GB + 32GB, but it's unmeasured and outside the main sizing tables (32GB total → Coder only, with half the experts removed). Revisit if VRAM reaches 12GB.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="sec-head">
+    <h2>All runtimes, compared</h2>
+    <p>Every engine with real 2026 activity that the research covered. Filter by whether it belongs on an 8GB Windows box at all.</p>
+  </div>
+  <div class="filters" role="group" aria-label="Filter runtimes">
+    <button type="button" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" data-filter="fits" aria-pressed="false">Use on 8GB</button>
+    <button type="button" data-filter="specialist" aria-pressed="false">Specialist / experiment</button>
+    <button type="button" data-filter="no" aria-pressed="false">Not for this machine</button>
+  </div>
+  <div class="table-wrap">
+    <table id="runtimeTable">
+      <thead><tr><th>Runtime</th><th>Verdict</th><th>Formats</th><th>Windows</th><th>8GB handling &amp; notes</th></tr></thead>
+      <tbody>
+        <tr data-cat="fits"><td class="name">llama.cpp / llama-server</td><td data-l="Verdict"><span class="tag tag-good">Daily driver</span></td><td data-l="Formats">GGUF</td><td data-l="Windows">Native — CUDA / Vulkan / ROCm / SYCL</td><td data-l="Notes">Full fit, layer spill, <span class="mono">--n-cpu-moe</span>, <span class="mono">--moe-cache-mib</span>, q8/FP8 KV. Full OpenAI API, <span class="mono">--jinja</span>, <span class="mono">--api-key</span>, MTP. MIT. v1.0.0, 13 Nov 2026.</td></tr>
+        <tr data-cat="fits"><td class="name">ik_llama.cpp</td><td data-l="Verdict"><span class="tag tag-good">Specialist</span></td><td data-l="Formats">GGUF incl. IQ*_K/KS/KT</td><td data-l="Windows">Native — CUDA/CPU only fully supported</td><td data-l="Notes">Same offload flags as mainline plus better CPU MoE. IQ files won't load in mainline/Ollama/LM Studio. MIT fork, one maintainer.</td></tr>
+        <tr data-cat="fits"><td class="name">Ollama</td><td data-l="Verdict"><span class="tag tag-warn">Tries only</span></td><td data-l="Formats">GGUF (+ MLX on Mac)</td><td data-l="Windows">Native</td><td data-l="Notes">Auto offload, no MoE-expert control, one KV type server-wide, 4K default context, no API auth. MIT. v0.40.16.</td></tr>
+        <tr data-cat="fits"><td class="name">LM Studio</td><td data-l="Verdict"><span class="tag tag-warn">GUI only</span></td><td data-l="Formats">GGUF via bundled llama.cpp</td><td data-l="Windows">Native</td><td data-l="Notes">Same behaviour as its bundled runtime, which lags upstream. 4 parallel requests per model. Proprietary app; <span class="mono">lms</span> CLI is MIT.</td></tr>
+        <tr data-cat="specialist"><td class="name">FreeToken</td><td data-l="Verdict"><span class="tag tag-neutral">Experiment</span></td><td data-l="Formats">MoE safetensors NVFP4/MXFP4</td><td data-l="Windows">Desktop app yes; CLI Linux-only</td><td data-l="Notes">Dynamic CPU/GPU split. 39.3 tok/s, Qwen3.6-35B-A3B on 8GB RTX 4060 laptop (paper). Slow prefill. Apache-2.0, Aug 2026.</td></tr>
+        <tr data-cat="specialist"><td class="name">ExLlamaV3</td><td data-l="Verdict"><span class="tag tag-neutral">Experiment</span></td><td data-l="Formats">EXL3 only — not GGUF</td><td data-l="Windows">Native wheels</td><td data-l="Notes">Only credible raw-speed challenger on consumer NVIDIA; Qwen3.5 dense supported incl. embedded MTP. No published 8GB tok/s vs llama.cpp was found. MIT, v1.4.5, 31 Aug 2026.</td></tr>
+        <tr data-cat="specialist"><td class="name">KoboldCPP</td><td data-l="Verdict"><span class="tag tag-neutral">Works, no edge</span></td><td data-l="Formats">GGUF</td><td data-l="Windows">Native, single exe</td><td data-l="Notes">llama.cpp wrapper, roleplay/story-focused. No advantage over llama-server for an agent. AGPL-3.0, v1.123.1. Real site is koboldcpp.net.</td></tr>
+        <tr data-cat="specialist"><td class="name">Jan / Llamafile / oobabooga</td><td data-l="Verdict"><span class="tag tag-neutral">Not a backend</span></td><td data-l="Formats">GGUF</td><td data-l="Windows">Native</td><td data-l="Notes">All llama.cpp-derived. Jan (v0.8.7) is a chat GUI with MCP; Llamafile is a portable single file; Text Generation WebUI (v4.9) is a heavy Python UI. None beats llama-server as an API server.</td></tr>
+        <tr data-cat="no"><td class="name">Strata</td><td data-l="Verdict"><span class="tag tag-bad">12GB floor</span></td><td data-l="Formats">Own packs — Qwen3.8-Flash-Next, Qwen3.6-35B, DeepSeek V4.1-Flash</td><td data-l="Windows">Native desktop app</td><td data-l="Notes">Needs 12GB VRAM + 32GB RAM. One request at a time. 40–70GB per size. MIT, v0.2.16, two months old.</td></tr>
+        <tr data-cat="no"><td class="name">vLLM</td><td data-l="Verdict"><span class="tag tag-bad">Linux server engine</span></td><td data-l="Formats">safetensors, AWQ/GPTQ/FP8/FP4; GGUF via plugin</td><td data-l="Windows">No — WSL2 / Docker (community native fork: 12GB min)</td><td data-l="Notes">BF16-first (~2GB per B params — a 9B is ~19GB) and preallocates ~90% of VRAM for KV. Built for many concurrent users, not one. Best tool parsers (<span class="mono">qwen3_xml</span>) — in WSL2 only. Apache-2.0.</td></tr>
+        <tr data-cat="no"><td class="name">SGLang</td><td data-l="Verdict"><span class="tag tag-bad">Linux server engine</span></td><td data-l="Formats">safetensors</td><td data-l="Windows">No — WSL2 only</td><td data-l="Notes">RadixAttention uses ~15% more VRAM than vLLM. Best Qwen parser story (<span class="mono">qwen3_coder</span>) — but only in WSL2 on a bigger GPU. Apache-2.0.</td></tr>
+        <tr data-cat="no"><td class="name">KTransformers</td><td data-l="Verdict"><span class="tag tag-bad">Wrong hardware</span></td><td data-l="Formats">safetensors MoE</td><td data-l="Windows">Server-focused docs</td><td data-l="Notes">Docs pair it with ≥24GB GPU + 256–512GB RAM. v0.7.0, 17 Aug 2026. Apache-2.0.</td></tr>
+        <tr data-cat="no"><td class="name">TensorRT-LLM</td><td data-l="Verdict"><span class="tag tag-bad">Datacenter</span></td><td data-l="Formats">safetensors, AWQ/GPTQ/FP8/FP4</td><td data-l="Windows">No — Linux only</td><td data-l="Notes">Recompile per model/config, no GGUF. Apache-2.0.</td></tr>
+        <tr data-cat="no"><td class="name">PowerInfer-2 / exo / MLC LLM / llama-box</td><td data-l="Verdict"><span class="tag tag-bad">Skip</span></td><td data-l="Formats">Various</td><td data-l="Windows">No / n/a</td><td data-l="Notes">PowerInfer-2 is a smartphone system. exo shards across multiple machines. MLC compiles per model with no Windows-NVIDIA benefit. llama-box was dropped in GPUStack v2.0.0 — a dead end. Colibrì (pure-C MoE streaming) is a niche FreeToken/Strata alternative with no 8GB speed evidence for your models.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small" style="margin-top:10px">Tool-calling parsers, for reference: Ornith / Qwen3.5 in vLLM uses <span class="mono">--tool-call-parser qwen3_xml --reasoning-parser qwen3</span>; in SGLang, <span class="mono">--tool-call-parser qwen3_coder --reasoning-parser qwen3</span>. llama.cpp has no equivalent flag — the model's Jinja template decides, which is why <span class="mono">--jinja</span> is mandatory and Unsloth GGUFs (developer role, fixed tool-call parsing) are preferred.</p>
+</section>
+
+<section id="ollama">
+  <div class="sec-head">
+    <h2>Why Ollama loses — the specifics</h2>
+    <p>Same engine, worse dials. Single-stream speed is roughly the same as llama.cpp because it <em>is</em> llama.cpp. Everything below is about control an agent needs.</p>
+  </div>
+  <div class="cols">
+    <div class="panel">
+      <h3>Where it actually lags</h3>
+      <ul>
+        <li><strong>Context:</strong> default 4,096 tokens under 23 GiB VRAM (32,768 at 23–48 GiB; 262,144 at 48+ GiB). Over-long prompts are <strong>silently truncated with HTTP 200</strong> — llama-server returns HTTP 400. A truncated log dump looks like a successful run.</li>
+        <li><strong>Concurrency:</strong> <span class="mono">OLLAMA_NUM_PARALLEL</span> defaults to 1; the queue is 512, then 503s.</li>
+        <li><strong>Offload control:</strong> only <span class="mono">num_gpu</span> / <span class="mono">main_gpu</span> per model and one KV-cache type for the whole server. No <span class="mono">--n-cpu-moe</span>, no <span class="mono">--moe-cache-mib</span> — MoE spill tuning is impossible.</li>
+        <li><strong>API:</strong> a subset of OpenAI <span class="mono">/v1</span> (no <span class="mono">tool_choice</span>, <span class="mono">logprobs</span>, <span class="mono">n</span>), a subset of Anthropic <span class="mono">/v1/messages</span>, and <strong>no authentication</strong> — keep it on 127.0.0.1.</li>
+        <li><strong>New flags wait:</strong> a new llama-server flag does nothing in Ollama until Ollama wires it through; new models must land in its library or as a GGUF its pinned build can read.</li>
+        <li><strong>Quant choice:</strong> library tags pick the quant (typically Q4_K_M). Name it explicitly, or import via Modelfile / <span class="mono">ollama run hf.co/…</span> — Ollama does not quantise on import.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Where it's still fine</h3>
+      <ul>
+        <li><strong>Trying a model in two minutes:</strong> <span class="mono">ollama run ornith-1.5:9b</span>, <span class="mono">qwen3.5:9b</span>, <span class="mono">gemma4:12b</span>.</li>
+        <li><strong>Model library</strong>, automatic GPU offload, auto-unload after 5 min idle.</li>
+        <li><strong>Single-user chat</strong> and a single serial subagent — the concurrency gap barely matters there.</li>
+        <li>If you keep it at all, set <span class="mono">OLLAMA_CONTEXT_LENGTH=32768</span> and <span class="mono">OLLAMA_NUM_PARALLEL</span> deliberately — raising context multiplies memory per parallel slot.</li>
+      </ul>
+      <div class="bench">
+        <p><strong>Oct 2026 benchmark</strong> — RTX 4090 24GB, Qwen3.8-27B UD-Q4_K_M:</p>
+        <p>llama.cpp: <span class="num">49.5</span> tok/s single-stream, <span class="num">306</span> tok/s aggregate at 32 concurrent, <span class="num">6.5s</span> TTFT at 32.</p>
+        <p>Ollama: <span class="num">39.9</span> tok/s single-stream (draft off), <span class="num">39</span> tok/s aggregate at 32, <span class="num">101.7s</span> TTFT. With its default MTP draft: 76.2 tok/s single-stream (not run at 32).</p>
+        <p class="src" style="margin:0">Source: ComputingForGeeks. Different GPU from yours — direction, not a promise.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="models">
+  <div class="sec-head">
+    <h2>Best runtime for each of your Top 10</h2>
+    <p>Sizes are weights only for the named quant; add ~1–2GB of KV cache at 32K context with q8_0. “Best” means best on 8GB VRAM + 32GB RAM Windows for a tool-calling subagent.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Model</th><th>Best runtime</th><th>Quant &amp; why</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td class="name">Ornith-1.5-9B</td><td data-l="Best runtime">llama.cpp (ik_llama.cpp if using an IQ file)</td><td data-l="Quant & why"><strong>IQ4_XS (~5GB)</strong> or UD-Q4_K_XL — fits fully on GPU at 32K ctx. llama.cpp gives <span class="mono">--jinja</span>, q8 KV, MTP control and <span class="mono">--api-key</span>. The vLLM/SGLang recipes on its card assume an 80GB GPU (BF16 ~19GB). Reasoning is on by default — budget for it; precise coding at temp 0.6 / top_p 0.95 per the card.</td></tr>
+        <tr><td class="num">2</td><td class="name">Qwen3.5-9B</td><td data-l="Best runtime">llama.cpp</td><td data-l="Quant & why"><strong>UD-Q4_K_XL (~6GB)</strong> or IQ4_XS. Hybrid Gated DeltaNet needs a recent build (support merged in PR #19435) — use v1.0.0, and <span class="mono">--jinja</span> is mandatory or output is garbage. Open question: a Jul 2026 report said Ollama didn't support Qwen3.5 GGUF + mmproj (vision); unverified whether 0.40.x fixed it — use llama-server + <span class="mono">--mmproj</span> if you need vision.</td></tr>
+        <tr><td class="num">3</td><td class="name">Qwen3.5-4B</td><td data-l="Best runtime">llama.cpp sidecar</td><td data-l="Quant & why"><strong>UD-Q4_K_XL ~2.7GB</strong> — fits entirely in VRAM with room for 64–128K context. Fastest of the list; run as a second server on another port. Same <span class="mono">--jinja</span> / DeltaNet notes as #2.</td></tr>
+        <tr><td class="num">4</td><td class="name">Mellum2.1-12B-A2.5B MoE</td><td data-l="Best runtime">llama.cpp only</td><td data-l="Quant & why">No Ollama library tag found (Oct 2026). Q4_K_M is <strong>8.1GB — does not fit</strong> 8GB with KV. Use <strong>IQ4_XS (~6.5–7GB, exact size unverified — check the file listing)</strong> or IQ3_XXS, or partial offload. Only 2.5B active per token is why it's fast despite 12B total.</td></tr>
+        <tr><td class="num">5</td><td class="name">Gemma 4 12B</td><td data-l="Best runtime">llama.cpp (Ollama <span class="mono">gemma4:12b</span> OK for chat)</td><td data-l="Quant & why">Q4_K_M ~8GB is borderline; <strong>IQ4_XS</strong> is the 8GB pick. Slowest per token here — a ~12 tok/s figure circulating is an M4 Air estimate, not Windows; don't quote it as one. Multimodal needs mmproj in llama.cpp.</td></tr>
+        <tr><td class="num">6</td><td class="name">Ministral 3 8B</td><td data-l="Best runtime">llama.cpp or Ollama</td><td data-l="Quant & why">Q4_K_M ~5–6GB fits comfortably with 32–64K context. No special architecture risk — pick llama.cpp for consistency with the rest of the stack.</td></tr>
+        <tr><td class="num">7</td><td class="name">Granite 4.2 8B</td><td data-l="Best runtime">llama.cpp or Ollama</td><td data-l="Quant & why">Q4_K_M 5.35GB fits comfortably. Same reasoning as #6.</td></tr>
+        <tr><td class="num">8</td><td class="name">Gemma 4 E4B</td><td data-l="Best runtime">llama.cpp</td><td data-l="Quant & why">Q8_0 is 8.68GB — too big for comfort with KV. Use <strong>Q4_K_M / IQ4_XS</strong>. Don't confuse it with NVIDIA's Nemotron 3.5 Bolt E4B (Ollama <span class="mono">e4b</span>) — a different model.</td></tr>
+        <tr><td class="num">9</td><td class="name">GLM-4.7-Flash MoE (spill)</td><td data-l="Best runtime">llama.cpp with <span class="mono">--n-cpu-moe</span></td><td data-l="Quant & why">Q4_K_M 17.0GB: on 8GB at 32K ctx needs <span class="mono">--n-cpu-moe 36</span>, 11.9GB RAM; UD-Q4_K_XL 16.3GB: 35 layers, 11.1GB RAM (MoE offload calculator, GGUF headers read 28 Sep 2026). Add <span class="mono">--moe-cache-mib</span>. Use a post-21-Jan quant + <span class="mono">--jinja</span> — earlier quants loop and break tools. FreeToken support for this model specifically is unverified.</td></tr>
+        <tr><td class="num">10</td><td class="name">Qwen3.6-35B-A3B MoE (spill)</td><td data-l="Best runtime">llama.cpp first; FreeToken as the speed experiment</td><td data-l="Quant & why">UD-Q4_K_M 20.6GB: <span class="mono">--n-cpu-moe 31</span>, 14.6GB RAM at 32K; UD-IQ4_XS 16.5GB: 28, 10.2GB RAM (same calculator). FreeToken hit 39.3 tok/s on an 8GB RTX 4060 laptop (NVFP4 safetensors, not GGUF, young beta). MTP with a <span class="mono">-MTP</span> GGUF was 67% faster decode on an RTX 4080 16GB in one test, with context halved — test on your box.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout">
+    <p><strong>Test tool calls end-to-end on the exact build you install.</strong> There's a known historical bug (llama.cpp issue #22684, Jul 2026) where Qwen3.5 tool calls landed in <span class="mono">reasoning_content</span> instead of <span class="mono">delta.tool_calls</span> on DeltaNet layers. Don't assume — run one real tool call before wiring the subagent up.</p>
+  </div>
+</section>
+
+<section id="stack">
+  <div class="sec-head">
+    <h2>Your stack — copy, paste, run</h2>
+    <p>Install once: <span class="mono">winget install llama.cpp</span>, then check <span class="mono">llama-server --version</span> reports v1.0.0 or a b12xxx nightly. If winget gives you a CPU/Vulkan build, use the explicit CUDA release zip instead and confirm your NVIDIA card appears in <span class="mono">llama cli --list-devices</span>. In v1.0.0 the unified spelling is <span class="mono">llama serve …</span>; <span class="mono">llama-server</span> is still shipped — use whichever your install provides.</p>
+  </div>
+
+  <div class="cmd">
+    <div class="cmd-head">
+      <div><h3>Daily driver — Ornith-1.5-9B IQ4_XS</h3><p>Fallback: Qwen3.5-9B UD-Q4_K_XL, same shape. Point the subagent at http://127.0.0.1:8080/v1 with the key.</p></div>
+      <button type="button" class="copy-btn" data-copy="cmd-driver">Copy</button>
+    </div>
+    <pre id="cmd-driver">llama-server -hf ornith-ai/Ornith-1.5-9B-GGUF:IQ4_XS `
+  --host 127.0.0.1 --port 8080 --alias ornith-1.5-9b `
+  -ngl all -c 32768 -fa on `
+  -ctk q8_0 -ctv q8_0 `
+  --jinja --parallel 1 `
+  --api-key "local-only-change-me"</pre>
+    <ul class="notes">
+      <li>If <span class="mono">IQ4_XS</span> isn't listed in <span class="mono">ornith-ai/Ornith-1.5-9B-GGUF</span>, use <span class="mono">unsloth/Ornith-1.5-9B-GGUF:UD-Q4_K_XL</span> (the Unsloth repo named on the HF card). Exact quant availability wasn't re-verified — the <span class="mono">-hf …:QUANT</span> form fails loudly if it doesn't exist, so it's safe to test.</li>
+      <li><span class="mono">-c 32768</span> is deliberate. The card's <span class="mono">-c 262144</span> example will not fit 8GB. Raise to 65536 only if the load log shows VRAM headroom.</li>
+      <li>For Qwen3.5-9B, swap in <span class="mono">-hf Qwen/Qwen3.5-9B-GGUF:UD-Q4_K_XL</span> — verify the exact repo/quant name on HF first.</li>
+      <li>Optional MTP (only with a <span class="mono">-MTP</span> GGUF): append <span class="mono">--spec-type draft-mtp --spec-draft-n-max 2</span>.</li>
+    </ul>
+  </div>
+
+  <div class="cmd">
+    <div class="cmd-head">
+      <div><h3>Sidecar — Qwen3.5-4B</h3><p>Second process, port 8081. ~2.7GB of weights.</p></div>
+      <button type="button" class="copy-btn" data-copy="cmd-sidecar">Copy</button>
+    </div>
+    <pre id="cmd-sidecar">llama-server -hf unsloth/Qwen3.5-4B-GGUF:UD-Q4_K_XL `
+  --host 127.0.0.1 --port 8081 --alias qwen3.5-4b `
+  -ngl all -c 65536 -fa on `
+  -ctk q8_0 -ctv q8_0 `
+  --jinja --parallel 1 `
+  --api-key "local-only-change-me"</pre>
+    <ul class="notes">
+      <li>Running both at once is tight: 9B IQ4_XS ~5GB + 4B ~2.7GB + two KV caches ≈ 8GB. Expect one to spill layers to CPU — in practice run one at a time, or drop the sidecar to <span class="mono">-c 32768</span>.</li>
+    </ul>
+  </div>
+
+  <div class="cmd">
+    <div class="cmd-head">
+      <div><h3>MoE spill — Qwen3.6-35B-A3B</h3><p>One at a time, never alongside the driver. Port 8082.</p></div>
+      <button type="button" class="copy-btn" data-copy="cmd-qwen36">Copy</button>
+    </div>
+    <pre id="cmd-qwen36">llama-server -hf unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M `
+  --host 127.0.0.1 --port 8082 --alias qwen3.6-35b `
+  -ngl 99 -c 32768 -fa on -ctk q8_0 -ctv q8_0 `
+  --n-cpu-moe 31 --moe-cache-mib 1024 `
+  --jinja --parallel 1 --api-key "local-only-change-me"</pre>
+    <ul class="notes">
+      <li><span class="mono">--n-cpu-moe 31</span> and 14.6GB RAM come from the MoE offload calculator for this file at 32K ctx — verify against your load log; <span class="mono">--fit</span> will also find a split automatically.</li>
+    </ul>
+  </div>
+
+  <div class="cmd">
+    <div class="cmd-head">
+      <div><h3>MoE spill — GLM-4.7-Flash</h3><p>UD-Q4_K_XL (16.3GB): 35 expert layers in RAM, 11.1GB RAM at 32K ctx.</p></div>
+      <button type="button" class="copy-btn" data-copy="cmd-glm">Copy</button>
+    </div>
+    <pre id="cmd-glm">llama-server -hf unsloth/GLM-4.7-Flash-GGUF:UD-Q4_K_XL `
+  --host 127.0.0.1 --port 8082 --alias glm-4.7-flash `
+  -ngl 99 -c 32768 -fa on -ctk q8_0 -ctv q8_0 `
+  --n-cpu-moe 35 --moe-cache-mib 1024 `
+  --jinja --parallel 1 --api-key "local-only-change-me"</pre>
+    <ul class="notes">
+      <li><strong>Prefill warning for both spill commands:</strong> prefill streams the whole expert pool over PCIe (~5s on PCIe 4.0 desktops, 10s+ on laptop x8 links for a full prefill, per the FreeToken paper). Long log dumps will feel slow to first token even if decode is fine — keep spill prompts short or pre-chunk them.</li>
+      <li><strong>ik_llama.cpp variant:</strong> when the best file for a model is an IQ*_K/KS quant, build ik_llama.cpp with CUDA and run the same commands with its <span class="mono">llama-server</span> pointed at the IQ file. Never point mainline at IQ*_K files.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="avoid">
+  <div class="sec-head">
+    <h2>What not to use on 8GB Windows</h2>
+  </div>
+  <div class="list-card">
+    <dl>
+      <div class="row"><dt>vLLM / SGLang as daily driver</dt><dd>Linux-only (WSL2 on Windows); BF16-first plus ~90% VRAM preallocation means a 9B model doesn't fit 8GB in BF16. Built for multi-user concurrency you don't have. WSL2 experiments only.</dd></div>
+      <div class="row"><dt>Strata as daily driver</dt><dd>12GB VRAM floor, single-model engine, 40–70GB downloads, two months old. Gyro-S/Coder on 8GB is unmeasured and below the documented floor.</dd></div>
+      <div class="row"><dt>KTransformers / PowerInfer-2 / TensorRT-LLM / exo</dt><dd>Wrong hardware profile: ≥24GB GPU + huge RAM, a smartphone, datacenter Linux, or multiple machines, respectively.</dd></div>
+      <div class="row"><dt>Ollama with stock defaults</dt><dd>4K context + silent truncation + 1 parallel request will silently corrupt long log and agent prompts.</dd></div>
+      <div class="row"><dt>Full 262K context</dt><dd>On any 8–12B model on 8GB, the KV cache alone exceeds VRAM. Cap at 32K (64K for the 4B sidecar).</dd></div>
+      <div class="row"><dt>Q8_0 / Q6_K for 12B dense</dt><dd>Weights alone (~10–14GB) force heavy CPU spill. Use IQ4_XS / Q4_K_M for 12B dense, IQ3 for MoE spill.</dd></div>
+      <div class="row"><dt>Old llama.cpp builds &amp; old guides</dt><dd>Qwen3.5 DeltaNet and Qwen3.8 <span class="mono">qwen4exp</span> need 2026 builds; the old <span class="mono">--draft-max</span> flags were renamed to <span class="mono">--spec-draft-n-max</span> and error out otherwise. Pin v1.0.0+.</dd></div>
+      <div class="row"><dt>llama-box / GPUStack v2</dt><dd>The llama-box backend was dropped in GPUStack v2.0.0. Don't build on it.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="hosted">
+  <div class="sec-head">
+    <h2>Hosted providers — when local is too slow</h2>
+    <p>Only free / no-card options, under your strict no-payment-card rule. The trade-off for all of them: prompts, logs and code leave the machine, free tiers are rate-limited, and the model isn't yours. Latency is usually far better than local 8GB decode. Terms as compiled Nov 2026 from secondary sources — providers rarely state card requirements on their own docs pages (12 of 14 unstated in one check), so read “no card” as “no card stated at check time”, and re-check before signing up.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Provider</th><th>Free, no card?</th><th>Terms &amp; verdict</th></tr></thead>
+      <tbody>
+        <tr><td class="name">Groq</td><td data-l="Free, no card?"><span class="tag tag-good">Yes</span></td><td data-l="Terms">Best no-card fallback — fast, large open models (gpt-oss-120B, Llama-3.3-70B, Kimi K2, Qwen3-32B). Per-model limits, e.g. gpt-oss-120b: 30 req/min, 1,000/day, 200,000 tok/day.</td></tr>
+        <tr><td class="name">OpenRouter</td><td data-l="Free, no card?"><span class="tag tag-good">Yes — :free models</span></td><td data-l="Terms">Best breadth. 20 req/min across <span class="mono">:free</span> models; 50 req/day until the account has bought $10 lifetime credit, then 1,000/day. That top-up needs payment — skip it under the no-card rule, so 50/day is your cap.</td></tr>
+        <tr><td class="name">SambaNova Cloud</td><td data-l="Free, no card?"><span class="tag tag-good">Yes</span></td><td data-l="Terms">Good second fallback (Llama-3.3-70B, DeepSeek V3.1/V3.2, gpt-oss-120B, Gemma 4 31B). 20 req/min but only 20 req/day per model — thin for an agent loop.</td></tr>
+        <tr><td class="name">Google Gemini API (AI Studio)</td><td data-l="Free, no card?"><span class="tag tag-good">Yes — free tier</span></td><td data-l="Terms">Capable Flash models, and you already have a free-tier key connected. One compilation notes it's the only one of 14 checked that says free-tier data may improve its products — <strong>do not send private code or logs</strong>.</td></tr>
+        <tr><td class="name">Mistral AI</td><td data-l="Free, no card?"><span class="tag tag-good">Yes — phone verification</span></td><td data-l="Terms">Free mode with a monthly budget and capped req/s and tok/min (numbers shown only in console). Usable for Codestral-class coding.</td></tr>
+        <tr><td class="name">Cohere / Cloudflare Workers AI</td><td data-l="Free, no card?"><span class="tag tag-warn">Yes — thin</span></td><td data-l="Terms">Cohere: 1,000 trial API calls/month per new account. Cloudflare: 10,000 Neurons/day, card not stated, smaller model catalogue. Backups only.</td></tr>
+        <tr><td class="name">Cerebras</td><td data-l="Free, no card?"><span class="tag tag-bad">No</span></td><td data-l="Terms">The $5 trial credit <strong>requires a verified payment method</strong> and expires in 30 days. Fails the no-card rule — do not use.</td></tr>
+        <tr><td class="name">Together AI</td><td data-l="Free, no card?"><span class="tag tag-bad">No</span></td><td data-l="Terms">No free trial; a $15 minimum credit purchase is required. Fails the no-card rule — do not use.</td></tr>
+        <tr><td class="name">Fireworks AI</td><td data-l="Free, no card?"><span class="tag tag-bad">No</span></td><td data-l="Terms">~$1 trial credit only, then paid. Fails the no-card rule — do not use.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <details>
+    <summary>Open questions the research could not verify</summary>
+    <ul>
+      <li><strong>No published tok/s for Ornith-1.5-9B or Qwen3.5-9B on an 8GB Windows GPU</strong> — measure locally with <span class="mono">llama-bench</span> before quoting a number for the daily driver.</li>
+      <li>Exact GGUF quant availability in <span class="mono">ornith-ai/Ornith-1.5-9B-GGUF</span> (IQ4_XS) and <span class="mono">Qwen/Qwen3.5-9B-GGUF</span> (UD-Q4_K_XL) — check the HF file listings before running the commands above.</li>
+      <li>Whether Ollama 0.40.x now supports Qwen3.5 GGUF + mmproj (vision) — a Jul 2026 source says it did not; no newer confirmation found.</li>
+      <li>A claim that native Windows vLLM “requires CUDA 13.0 and an RTX 6000 Ada or newer” conflicts with the community fork evidence (12GB minimum, RTX 3090/3060 tested) — treat it as unestablished.</li>
+      <li>FreeToken support for GLM-4.7-Flash specifically (it lists GLM-5.2), and its Windows desktop-app maturity on 8GB — the paper numbers are Linux laptop runs.</li>
+      <li>Strata Gyro-S / Coder speed on 8GB VRAM — below the 12GB floor, no measurement found.</li>
+      <li>Exact IQ4_XS file size for Mellum2.1-12B-A2.5B.</li>
+    </ul>
+  </details>
+</section>
+
+<footer>
+  <h3 style="margin-bottom:10px">Sources</h3>
+  <ul>
+    <li><a href="https://www.edgewisely.com/ollama-vs-llama-cpp/">EdgeWisely — Ollama vs llama.cpp</a></li>
+    <li><a href="https://quantacloud.net/guides/llama-cpp-vs-ollama">QuantaCloud — llama.cpp vs Ollama</a></li>
+    <li><a href="https://computingforgeeks.com/ollama-vs-vllm-vs-llama-cpp/">ComputingForGeeks — Ollama vs vLLM vs llama.cpp benchmark</a></li>
+    <li><a href="https://ollamaherd.com/guides/ollama-release-notes">Ollama release notes (OllamaHerd)</a></li>
+    <li><a href="https://www.posixai.com/blog/llama-cpp-1-0-0-release-breaking-api-changes-fp8-kv-cache-llama-server-security">llama.cpp v1.0.0 release notes (PosixAI)</a></li>
+    <li><a href="https://www.aicoderscope.com/blog/llama-cpp-v0-7-0-coding-backend-guide-2026/">llama.cpp v0.7.0 guide (AICoderScope)</a></li>
+    <li><a href="https://www.rizamarhaban.com/cheatsheets/llama-cpp-windows.html">llama.cpp on Windows cheatsheet</a></li>
+    <li><a href="https://github.com/Niko1221/Strata/blob/main/README.md">Strata README (GitHub)</a></li>
+    <li><a href="https://www.neoteric.no/blog/strata-qwen3-8-flash-next-125b-12gb-consumer-gpu">Strata on a 12GB GPU (Neoteric)</a></li>
+    <li><a href="https://carteakey.dev/blog/local-inference/running-qwen3-8-flash-next-locally/">Running Qwen3.8-Flash-Next locally (Carteakey)</a></li>
+    <li><a href="https://arxiv.org/html/2608.16157v1">FreeToken paper (arXiv)</a></li>
+    <li><a href="https://huggingface.co/ornith-ai/Ornith-1.5-9B-GGUF">Ornith-1.5-9B-GGUF (Hugging Face)</a></li>
+    <li><a href="https://huggingface.co/AnthonyL1996/Qwopus3.6-27B-Coder-ik-MTP-GGUF">Qwopus3.6-27B-Coder ik MTP GGUF (HF)</a></li>
+    <li><a href="https://github.com/wayazi/adtc-2026/blob/HEAD/docs/15-qwen3-5-architecture-primer.md">Qwen3.5 architecture primer</a></li>
+    <li><a href="https://github.com/lele-maxwell/ai-helm/blob/HEAD/docs/models/qwen3.5-4b-q4.md">Qwen3.5-4B Q4 recipe (ai-helm)</a></li>
+    <li><a href="https://modelfit.io/blog/best-llm-macbook-air-m4-16gb/">ModelFit — Mellum / Gemma sizes</a></li>
+    <li><a href="https://modelvram.com/moe-offload-calculator/?file=unsloth/Qwen3-Coder-Next-GGUF/Qwen3-Coder-Next-IQ4_XS.gguf&gpu=RTX+5070+Ti+16GB&ctx=32768">MoE offload calculator (ModelVRAM)</a></li>
+    <li><a href="https://dev.to/rosgluk/qwen-36-27b-and-35b-mtp-vs-standard-on-16gb-gpu-42jd">Qwen3.6 MTP vs standard, 16GB GPU (dev.to)</a></li>
+    <li><a href="https://refusalrate.com/speculative-decoding-llama-cpp">Speculative decoding in llama.cpp</a></li>
+    <li><a href="https://octomind.run/blog/lm-studio-vs-ollama">LM Studio vs Ollama (Octomind)</a></li>
+    <li><a href="https://gpuwerk.com/blog/lm-studio-vs-ollama/">LM Studio vs Ollama (GPUWerk)</a></li>
+    <li><a href="https://dev.to/aivrar/running-vllm-natively-on-windows-4ahm">vLLM natively on Windows (dev.to)</a></li>
+    <li><a href="https://convly.ai/sglang-vs-vllm-comparison/">SGLang vs vLLM (Convly)</a></li>
+    <li><a href="https://www.aifoss.dev/blog/ktransformers-vllm-cpu-inference-open-source-2026/">KTransformers overview (AIFOSS)</a></li>
+    <li><a href="https://docs.gpustack.ai/2.1/migration/">GPUStack v2 migration — llama-box dropped</a></li>
+    <li><a href="https://buildforpeople.dev/articles/run-llms-locally-open-source">Run LLMs locally, open source (BuildForPeople)</a></li>
+    <li><a href="https://broadrouter.com/data/llm-api-free-tiers-and-rate-limits/">LLM API free tiers &amp; rate limits (BroadRouter)</a></li>
+    <li><a href="https://www.benchleader.com/free-llm-api">Free LLM APIs (BenchLeader)</a></li>
+  </ul>
+  <p class="small">Research compiled 20 Nov 2026. Speeds are quoted only with the hardware they were measured on; anything not measured on an 8GB Windows GPU is labelled as such. Hosted-provider terms are secondary compilations from 2–14 Nov 2026 — re-check on the provider's own page before signing up.</p>
+</footer>
+
+</div>
+<script>
+(function(){
+  // Runtime table filter
+  var btns = document.querySelectorAll('.filters button');
+  var rows = document.querySelectorAll('#runtimeTable tbody tr');
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      btns.forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+      b.setAttribute('aria-pressed','true');
+      var f = b.getAttribute('data-filter');
+      rows.forEach(function(r){
+        r.style.display = (f === 'all' || r.getAttribute('data-cat') === f) ? '' : 'none';
+      });
+    });
+  });
+  // Copy buttons
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var el = document.getElementById(btn.getAttribute('data-copy'));
+      if(!el) return;
+      var text = el.textContent;
+      function done(){
+        var old = btn.textContent;
+        btn.textContent = 'Copied ✓';
+        setTimeout(function(){ btn.textContent = old; }, 1800);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+      } else { fallback(); }
+      function fallback(){
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch(e){}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
