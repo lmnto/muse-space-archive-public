@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>HUMA1210 Visualization</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,500;0,600;1,500&family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --ink:#1b1b18; --muted:#5c5c55; --line:#d9d6cf;
+    --card:#f4f3ef; --card2:#eceae4;
+    --red:#b42318; --red-ink:#ffffff;
+    --teal:#0f766e;
+    --chip:#ffffff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#151513; --ink:#ece9e1; --muted:#a8a49a; --line:#33322d;
+      --card:#1e1e1b; --card2:#262622;
+      --red:#e05247; --red-ink:#ffffff;
+      --teal:#2dd4bf;
+      --chip:#1e1e1b;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  button{font:inherit;min-height:44px;cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 56px}
+  h1{font-family:"IBM Plex Serif",Georgia,serif;font-size:26px;line-height:1.15;margin:4px 0 2px;font-weight:600}
+  h2{font-family:"IBM Plex Serif",Georgia,serif;font-size:21px;margin:40px 0 4px;font-weight:600}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .zh{font-family:"Noto Serif SC","Songti SC",serif}
+
+  /* ---------- Route map ---------- */
+  .route{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:relative}
+  .stop{
+    text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:12px 12px 10px;color:var(--ink);width:100%;
+    display:flex;flex-direction:column;gap:2px;align-items:flex-start;
+  }
+  .stop:hover{border-color:var(--red)}
+  .stop.active{background:var(--red);border-color:var(--red);color:var(--red-ink)}
+  .stop.active .room,.stop.active .sname-sub{color:var(--red-ink);opacity:.85}
+  .stop .num{font-size:11px;font-weight:700;letter-spacing:.08em}
+  .stop .room{font-size:12px;color:var(--muted);font-weight:600}
+  .stop .sname{font-size:15px;font-weight:600;line-height:1.25}
+  .stop .sname-sub{font-size:12px;color:var(--muted)}
+  .stop .cue{font-size:20px;line-height:1;margin-bottom:2px}
+  @media (max-width:560px){ .route{grid-template-columns:1fr 1fr} }
+
+  .walkbar{display:flex;gap:8px;margin:14px 0 0;flex-wrap:wrap}
+  .walkbar button{
+    border:1px solid var(--line);background:var(--chip);color:var(--ink);
+    border-radius:999px;padding:8px 18px;font-weight:600;font-size:14px;
+  }
+  .walkbar button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .walkcount{align-self:center;color:var(--muted);font-size:13px;font-weight:600}
+
+  /* ---------- Detail panel ---------- */
+  .detail{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
+  .detail .d-top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+  .detail h3{font-family:"IBM Plex Serif",Georgia,serif;font-size:22px;margin:0;line-height:1.2}
+  .detail .theory{color:var(--red);font-weight:700;font-size:13px;white-space:nowrap}
+  .detail .def{font-size:16px;line-height:1.55;margin:10px 0 0}
+  .detail .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  @media (max-width:640px){ .detail .cols{grid-template-columns:1fr} }
+  .box{background:var(--card);border-radius:10px;padding:12px 14px}
+  .box h4{margin:0 0 6px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .box p{margin:0;font-size:14.5px;line-height:1.55}
+  .box ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.6}
+  .palace{border:1px dashed var(--red);background:transparent}
+  .palace p{font-family:"IBM Plex Serif",Georgia,serif;font-style:italic}
+
+  /* ---------- Films timeline ---------- */
+  .films{position:relative;margin-top:18px;padding-left:26px}
+  .films::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .film{position:relative;padding:0 0 22px}
+  .film::before{content:"";position:absolute;left:-24px;top:8px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid var(--bg)}
+  .film .year{font-weight:700;font-size:13px;color:var(--red);letter-spacing:.04em}
+  .film .fname{font-size:17px;font-weight:600;line-height:1.3;margin:1px 0}
+  .film .fzh{font-family:"Noto Serif SC","Songti SC",serif;font-size:26px;font-weight:900;line-height:1.25}
+  .film .fnote{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .tag{
+    border:1px solid var(--line);background:var(--chip);color:var(--ink);
+    border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;min-height:32px;
+  }
+  .tag:hover{border-color:var(--teal);color:var(--teal)}
+  @media (min-width:760px){
+    .films{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;padding-left:0}
+    .films::before{display:none}
+    .film{border-top:2px solid var(--line);padding-top:12px}
+    .film::before{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>The 9 phases — memory palace route</h1>
+  <p class="sub">Front door → back door, in course order (Week 1 → Week 13). Tap a room to open it.</p>
+
+  <div class="route" id="route" role="group" aria-label="Memory palace route"></div>
+
+  <div class="walkbar">
+    <button type="button" id="prevBtn">← Previous room</button>
+    <button type="button" class="primary" id="nextBtn">Walk to next room →</button>
+    <span class="walkcount" id="walkCount"></span>
+  </div>
+
+  <section class="detail" id="detail" aria-live="polite"></section>
+
+  <h2>The 9 films</h2>
+  <p class="sub">In year order. Tap a concept tag to jump back to that room.</p>
+
+  <div class="films" id="films"></div>
+
+</div>
+
+<script>
+var PHASES = [
+  {
+    room:"Front door", cue:"👁", name:"Male gaze", theory:"Mulvey · 1975",
+    def:"The camera looks at a woman as an object for male pleasure — through looking (scopophilia) and fetish. The woman is displayed; the man looks.",
+    examples:["The Goddess — the camera lingers on the prostitute mother as men watch her.","New Women — Wei Ming is watched by press men, and by the camera, as an actress."],
+    palace:"A giant eye is stuck on your front door. It watches a woman poster on the door and will not blink."
+  },
+  {
+    room:"Living room · sofa", cue:"🧳", name:"Modern girl & new woman — Nora", theory:"Stevens · Ibsen, A Doll's House 1879",
+    def:"The modern girl is fashionable and urban. The new woman is educated and independent. Nora leaves her husband's home to make a life of her own.",
+    examples:["New Women — Wei Ming escapes an arranged marriage and works as a writer: a Chinese Nora.","Center Stage — Ruan Lingyu plays a modern actress caught by gossip."],
+    palace:"Nora sits on your sofa in a 1930s dress. She holds a suitcase and a door key. She is ready to leave."
+  },
+  {
+    room:"Living room · TV", cue:"✏️", name:"Rotoscoping", theory:"Wan brothers",
+    def:"Animators trace live action frame by frame, so drawn movement looks lifelike.",
+    examples:["Princess Iron Fan — Bai Hong posed in live action for the Princess, and the animators traced her.","Princess Iron Fan — Han Langen played Monkey in live action and was traced the same way."],
+    palace:"Your TV shows a live actor. A hand traces the actor with a pencil, frame by frame, and the drawing moves."
+  },
+  {
+    room:"Kitchen", cue:"🫕", name:"Plasmaticness", theory:"Eisenstein",
+    def:"Animation forms can stretch, squash and morph — fixed form breaks, like a plasmatic being that can take any shape.",
+    examples:["Princess Iron Fan — Monkey stretches like Mickey Mouse.","Princess Iron Fan — the Fox Spirit morphs like Betty Boop."],
+    palace:"A pot in your kitchen stretches like rubber. It squashes flat, then pops back tall. It will not stay one shape."
+  },
+  {
+    room:"Bedroom", cue:"🛏", name:"Female voice", theory:"Doane · Silverman",
+    def:"Voice can leave the body and fill space. A voice off screen, in whisper or silence, still carries meaning — voice without a visible body.",
+    examples:["Spring in a Small Town — Yuwen speaks in whispers, and her silence says a lot.","Spring in a Small Town — her voice floats over empty rooms and the ruined house."],
+    palace:"A voice comes from your bedroom pillow with no mouth. It whispers, and the room listens."
+  },
+  {
+    room:"Study · desk", cue:"🚜", name:"Cyborg", theory:"Haraway · 1991",
+    def:"A hybrid of human and machine. It breaks the line between human and machine, and between male and female.",
+    examples:["Spark of Life — Liu Haiying drives a tractor to open up wasteland.","Five Golden Flowers — Jin Hua drives a tractor and works like a man."],
+    palace:"A tractor sits on your desk. A woman driver merges with the wheel, and the engine hums."
+  },
+  {
+    room:"Bathroom · mirror", cue:"🪞", name:"Gender erasure & desexualisation", theory:"Meng · Yang",
+    def:"Socialist rhetoric puts class above gender. Women appear masculine and desexualised — short hair, uniform, no romance — to show equality with men.",
+    examples:["Red Detachment of Women — Wu Qinghua wears trousers and short hair and fights as a soldier.","Spark of Life — the early tractor drivers appear stalwart, assertive and desexualised."],
+    palace:"Your mirror shows a woman in uniform. The uniform erases hair and curves. Only the red scarf stays bright."
+  },
+  {
+    room:"Hallway", cue:"🎥", name:"Counter cinema", theory:"Johnston · 1973",
+    def:"Women film against Hollywood male cinema — stories told from a female point of view, with women behind the camera.",
+    examples:["Woman, Demon, Human — Huang Shuqin directs; Qiu Yun plays male roles on stage all her life.","Bingai — Feng Yan directs a documentary about a peasant woman, filmed over 7 years."],
+    palace:"Your hallway is a cinema screen. The screen flips. A woman holds the camera and films the men."
+  },
+  {
+    room:"Back door", cue:"⛵", name:"Exile, nomad, migrant", theory:"Braidotti · 1992",
+    def:"A person moves and loses home and citizenship. Displacement and movement shape who she becomes.",
+    examples:["Bingai — Zhang Bingai moves her family by boat as the dam floods her home.","Ermo — Ermo travels to town, works, sells blood, and returns to buy a TV."],
+    palace:"Your back door opens to a boat. A woman packs a house into the boat and sails away. The door will not close behind her."
+  }
+];
+
+var FILMS = [
+  { year:1941, en:"Princess Iron Fan", zh:"铁扇公主", note:"Wan brothers animation.", concepts:[2,3] },
+  { year:1959, en:"Five Golden Flowers", zh:"五朵金花", note:"Jin Hua drives a tractor.", concepts:[5] },
+  { year:1962, en:"Spark of Life", zh:"生命的火花", note:"Liu Haiying, tractor driver on the wasteland.", concepts:[5,6] },
+  { year:1971, en:"Red Detachment of Women", zh:"红色娘子军", note:"Wu Qinghua, woman soldier.", concepts:[6] },
+  { year:1987, en:"Woman, Demon, Human", zh:"人·鬼·情", note:"Directed by Huang Shuqin.", concepts:[7] },
+  { year:1994, en:"Ermo", zh:"二嫫", note:"Ermo works and sells blood to buy a TV.", concepts:[8] },
+  { year:2001, en:"Fish and Elephant", zh:"今年夏天", note:"", concepts:[] },
+  { year:2001, en:"Chinese Women, The Great Step Forward", zh:"", note:"English documentary — no Chinese title found.", concepts:[] },
+  { year:2007, en:"Bingai", zh:"秉爱", note:"Directed by Feng Yan; Zhang Bingai and the dam.", concepts:[7,8] }
+];
+
+var current = 0;
+var routeEl = document.getElementById('route');
+var detailEl = document.getElementById('detail');
+var walkCount = document.getElementById('walkCount');
+
+PHASES.forEach(function(p, i){
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'stop';
+  b.setAttribute('aria-label', 'Room ' + (i+1) + ': ' + p.room + ' — ' + p.name);
+  b.innerHTML = '<span class="cue" aria-hidden="true">' + p.cue + '</span>' +
+    '<span class="num">STOP ' + (i+1) + ' / 9</span>' +
+    '<span class="room">' + p.room + '</span>' +
+    '<span class="sname">' + p.name + '</span>';
+  b.addEventListener('click', function(){ select(i, false); });
+  routeEl.appendChild(b);
+});
+
+function select(i, scroll){
+  current = i;
+  var stops = routeEl.children;
+  for (var k = 0; k < stops.length; k++) stops[k].classList.toggle('active', k === i);
+  var p = PHASES[i];
+  var ex = p.examples.map(function(e){ return '<li>' + e + '</li>'; }).join('');
+  detailEl.innerHTML =
+    '<div class="d-top"><h3>' + (i+1) + '. ' + p.name + '</h3><span class="theory">' + p.theory + '</span></div>' +
+    '<p class="def">' + p.def + '</p>' +
+    '<div class="cols">' +
+      '<div class="box"><h4>Film examples</h4><ul>' + ex + '</ul></div>' +
+      '<div class="box palace"><h4>Palace image — ' + p.room + '</h4><p>' + p.palace + '</p></div>' +
+    '</div>';
+  walkCount.textContent = 'Room ' + (i+1) + ' of 9 — ' + p.room;
+  if (scroll) detailEl.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+document.getElementById('prevBtn').addEventListener('click', function(){
+  select((current + PHASES.length - 1) % PHASES.length, true);
+});
+document.getElementById('nextBtn').addEventListener('click', function(){
+  select((current + 1) % PHASES.length, true);
+});
+
+var filmsEl = document.getElementById('films');
+FILMS.forEach(function(f){
+  var d = document.createElement('div');
+  d.className = 'film';
+  var tags = f.concepts.map(function(ci){
+    return '<button type="button" class="tag" data-c="' + ci + '">' + (ci+1) + '. ' + PHASES[ci].name + '</button>';
+  }).join('');
+  d.innerHTML =
+    '<div class="year">' + f.year + '</div>' +
+    (f.zh ? '<div class="fzh zh">' + f.zh + '</div>' : '') +
+    '<div class="fname">' + f.en + '</div>' +
+    (f.note ? '<div class="fnote">' + f.note + '</div>' : '') +
+    (tags ? '<div class="tags">' + tags + '</div>' : '');
+  filmsEl.appendChild(d);
+});
+filmsEl.addEventListener('click', function(ev){
+  var t = ev.target.closest ? ev.target.closest('.tag') : null;
+  if (!t) return;
+  select(parseInt(t.getAttribute('data-c'), 10), true);
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+select(0, false);
+</script>
+</body>
+</html>
