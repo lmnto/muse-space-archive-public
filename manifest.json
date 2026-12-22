@@ -1,0 +1,119 @@
+[
+  {
+    "slug": "emia4110-cnn-layer-2-q3",
+    "group": "public/exam",
+    "path": "public/exam/emia4110-cnn-layer-2-q3.html",
+    "bytes": 15985,
+    "sha256": "880051bc9a44cc2d2ff1bb1ac527591d1d5a370f6484f829f34ad0ef1b7d8874",
+    "capture": "artifact.export exact static HTML",
+    "captured": "2026-12-22"
+  },
+  {
+    "slug": "emia4110-concepts-mcqs",
+    "group": "public/exam",
+    "path": "public/exam/emia4110-concepts-mcqs.html",
+    "bytes": 36846,
+    "sha256": "2bdaa8149761f3d9c704c04e9bc25eb79a3f65a2519b27f8ccb480dd6ec32a71",
+    "capture": "artifact.export exact static HTML",
+    "captured": "2026-12-22"
+  },
+  {
+    "slug": "emia4110-final-todo-blocks",
+    "group": "public/exam",
+    "path": "public/exam/emia4110-final-todo-blocks.html",
+    "bytes": 22118,
+    "sha256": "446964c7d22109412693b68fd8352b76b89b158f2ac776a841ee8a7ece3a9a5d",
+    "capture": "artifact.export exact static HTML",
+    "captured": "2026-12-22"
+  },
+  {
+    "slug": "emia4110-maths",
+    "group": "public/exam",
+    "path": "public/exam/emia4110-maths.html",
+    "bytes": 141222,
+    "sha256": "8ffef407d0f7726c61c92fc9bba7a67a0a8452ffd27ee6d31d65b6901f8190f9",
+    "capture": "artifact.export exact static HTML",
+    "captured": "2026-12-22"
+  },
+  {
+    "slug": "huma1210-essays",
+    "group": "public/exam",
+    "path": "public/exam/huma1210-essays.html",
+    "bytes": 84765,
+    "sha256": "3546f8baa128c66c64ae22fa604b93eaa16de8be3d60742d9c3c4cef295c6e14",
+    "capture": "artifact.export exact static HTML",
+    "captured": "2026-12-22"
+  },
+  {
+    "slug": "huma1210-extra-essays",
+    "group": "public/exam",
+    "path": "public/exam/huma1210-extra-essays.html",
+    "bytes": 201802,
+    "sha256": "e67cd35e5001b41e537707160242a134310e96d890aadc898def9229019d1e49",
+    "capture": "artifact.export exact static HTML",
+    "captured": "2026-12-22"
+  },
+  {
+    "slug": "huma1210-learn",
+    "group": "public/exam",
+    "path": "public/exam/huma1210-learn.html",
+    "bytes": 64526,
+    "sha256": "e70f6e5e6a066bfc6fa81fb4ade3ea6e5e1b64b3b21ab548df01a9af83eb97dc",
+    "capture": "artifact.export exact static HTML",
+    "captured": "2026-12-22"
+  },
+  {
+    "slug": "huma1210-top-30-terms",
+    "group": "public/exam",
+    "path": "public/exam/huma1210-top-30-terms.html",
+    "bytes": 53752,
+    "sha256": "19f45dce88b4b1b2e853251a81c68a9c642cca5221de88169d488f2b05a73d47",
+    "capture": "artifact.export exact static HTML",
+    "captured": "2026-12-22"
+  },
+  {
+    "slug": "huma1210-visualization",
+    "group": "public/exam",
+    "path": "public/exam/huma1210-visualization.html",
+    "bytes": 14774,
+    "sha256": "6d5c19f97d28337fac36955296184f562476b9ebb9ab6ea64204151ef4b68dc8",
+    "capture": "artifact.export exact static HTML",
+    "captured": "2026-12-22"
+  },
+  {
+    "slug": "8gb-vram-local-models-research",
+    "group": "public/research",
+    "path": "public/research/8gb-vram-local-models-research.html",
+    "bytes": 80678,
+    "sha256": "c54e486b117d62dc780e430cd040dd958dbb7c5522375e6d95b6db5e38d2574f",
+    "capture": "artifact.export exact static HTML",
+    "captured": "2026-12-22"
+  },
+  {
+    "slug": "inference-runtimes-for-8gb-vram",
+    "group": "public/research",
+    "path": "public/research/inference-runtimes-for-8gb-vram.html",
+    "bytes": 49541,
+    "sha256": "5d23811a2ebe50bbc623f4b58a0e430c1dee4f513c1b535ba3e7a31f93a88b9e",
+    "capture": "artifact.export exact static HTML",
+    "captured": "2026-12-22"
+  },
+  {
+    "slug": "local-llm-optimizations",
+    "group": "public/research",
+    "path": "public/research/local-llm-optimizations.html",
+    "bytes": 69709,
+    "sha256": "ff23d0684f78bb498ccadc5cdca9de9b64a312031321d3a6e7e035ce2439db24",
+    "capture": "artifact.export exact static HTML",
+    "captured": "2026-12-22"
+  },
+  {
+    "slug": "free-ai-models-in-hong-kong",
+    "group": "public/research",
+    "path": "public/research/free-ai-models-in-hong-kong.html",
+    "bytes": 69874,
+    "sha256": "4726f92829390ee6ee1bd7f37755dd59445b8e71eb3932aa9bdec436c1559b50",
+    "capture": "artifact.export exact static HTML",
+    "captured": "2026-12-22"
+  }
+]
